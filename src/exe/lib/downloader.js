@@ -184,10 +184,22 @@ async function queryYtDlp(url, platform = 'Video') {
 }
 
 /**
- * Resolves shortlinks / mobile redirects (e.g. facebook.com/share/v/..., fb.watch/...)
+ * Resolves shortlinks / mobile redirects (e.g. facebook.com/share/v/..., fb.watch/..., pin.it/...)
  */
 async function resolveRedirectUrl(url) {
   try {
+    if (/pin\.it\//i.test(url)) {
+      const res = await fetch(url, {
+        method: 'GET',
+        redirect: 'follow',
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
+        },
+        signal: AbortSignal.timeout(4500)
+      });
+      if (res.url && res.url.startsWith('http')) return res.url;
+      return url;
+    }
     if (!/facebook\.com\/share\/|fb\.watch\//i.test(url)) return url;
     const res = await fetch(url, {
       method: 'GET',
@@ -864,29 +876,118 @@ async function raceFacebook(url) {
   }
 }
 
+async function scrapePinterest(url) {
+  const res = await fetch(url, {
+    method: 'GET',
+    redirect: 'follow',
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+      'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      'Accept-Language': 'en-US,en;q=0.9'
+    },
+    signal: AbortSignal.timeout(8000)
+  });
+  if (!res.ok) throw new Error(`Pinterest HTTP ${res.status}`);
+  const html = await res.text();
+
+  const rawTitle =
+    html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
+    html.match(/<title>([^<]+)<\/title>/i)?.[1] ||
+    'Pinterest Media';
+  const title = rawTitle.replace(/\s*[\|\-–]\s*Pinterest.*$/i, '').trim() || 'Pinterest Media';
+
+  const thumbMatch = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1] || null;
+  const videoMeta =
+    html.match(/<meta[^>]+property=["']og:video:secure_url["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
+    html.match(/<meta[^>]+property=["']og:video["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
+    html.match(/<meta[^>]+name=["']twitter:player:stream["'][^>]+content=["']([^"']+)["']/i)?.[1];
+
+  if (videoMeta && /^https?:\/\/.+\.mp4/i.test(videoMeta)) {
+    return {
+      success: true,
+      source: 'Pinterest (Direct)',
+      title,
+      videoUrl: videoMeta,
+      thumbnail: thumbMatch
+    };
+  }
+
+  const mp4Matches = html.match(/https:\/\/v\d*\.pinimg\.com\/videos\/[^"'\s<>\\]+\.mp4/gi) || [];
+  if (mp4Matches.length > 0) {
+    const preferred =
+      mp4Matches.find(u => /720p/i.test(u)) ||
+      mp4Matches.find(u => /480p/i.test(u)) ||
+      mp4Matches[0];
+    return {
+      success: true,
+      source: 'Pinterest (Direct)',
+      title,
+      videoUrl: preferred,
+      thumbnail: thumbMatch
+    };
+  }
+
+  // Fallback for Image / Photo pins (only from meta tags or embedded JSON, never CSS assets)
+  const jsonOrigImg = html.match(/"orig"\s*:\s*\{\s*"url"\s*:\s*"(https:\/\/i\.pinimg\.com\/originals\/[^"]+)"/i)?.[1];
+  const twitterImg = html.match(/<meta[^>]+name=["']twitter:image:src["'][^>]+content=["']([^"']+)["']/i)?.[1];
+  const validPinImg =
+    (jsonOrigImg || null) ||
+    (thumbMatch && /i\.pinimg\.com/i.test(thumbMatch) && !/pinterest_logo|favicon/i.test(thumbMatch) ? thumbMatch : null) ||
+    (twitterImg && /i\.pinimg\.com/i.test(twitterImg) ? twitterImg : null);
+
+  if (validPinImg) {
+    return {
+      success: true,
+      source: 'Pinterest (Photo)',
+      mediaType: 'image',
+      title,
+      videoUrl: validPinImg,
+      thumbnail: validPinImg
+    };
+  }
+
+  throw new Error('No Pinterest media found in page');
+}
+
 async function racePinterest(url) {
   const tasks = [];
+  const resolvedUrlPromise = resolveRedirectUrl(url);
 
+  // Engine 1: Local yt-dlp extractor (reliable for Pinterest video pins)
+  tasks.push(
+    resolvedUrlPromise.then(resolved => queryYtDlp(resolved || url, 'Pinterest'))
+  );
+
+  // Engine 2: Direct Pinterest HTML / Meta / Video & Image scraper
+  tasks.push(
+    resolvedUrlPromise.then(resolved => scrapePinterest(resolved || url))
+  );
+
+  // Engine 3: Cobalt API
   tasks.push(queryCobalt(url, 'Pinterest'));
 
+  // Engine 4: btch-downloader (reads wrapped data.result as well as top-level fields)
   tasks.push(
     Promise.race([
       pinterest(url).then(data => {
-        if (data.status && (data.url || data.video)) {
+        const res = data?.result && typeof data.result === 'object' ? data.result : data;
+        const mediaUrl = res?.url || res?.video || res?.media || res?.image;
+        if (data?.status && mediaUrl && typeof mediaUrl === 'string' && mediaUrl.startsWith('http')) {
           return {
             success: true,
             source: 'Pinterest (btch)',
-            title: data.title || 'Pinterest Video',
-            videoUrl: data.url || data.video,
-            thumbnail: null
+            title: res.title || data.title || 'Pinterest Video',
+            videoUrl: mediaUrl,
+            thumbnail: res.thumbnail || null
           };
         }
         throw new Error('pinterest empty');
       }),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3500))
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 6000))
     ])
   );
 
+  // Engine 5: Rahad all-downloader
   if (alldl) {
     tasks.push(
       Promise.race([
@@ -895,7 +996,7 @@ async function racePinterest(url) {
           if (p) return p;
           throw new Error('Rahad empty');
         }),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000))
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 5000))
       ])
     );
   }

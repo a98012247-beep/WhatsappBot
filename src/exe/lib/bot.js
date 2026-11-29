@@ -3682,6 +3682,9 @@ class WhatsAppBot extends EventEmitter {
     } else if (/muse\.ai|skiv\.com/i.test(videoUrl)) {
       cdnHeaders['Referer'] = 'https://muse.ai/';
       cdnHeaders['Origin'] = 'https://muse.ai';
+    } else if (/pinimg\.com|pinterest\./i.test(videoUrl)) {
+      cdnHeaders['Referer'] = 'https://www.pinterest.com/';
+      cdnHeaders['Origin'] = 'https://www.pinterest.com';
     }
 
     let buf = null;
