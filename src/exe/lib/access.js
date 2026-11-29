@@ -80,10 +80,14 @@ function writeJson(file, data) {
 }
 
 // ─── Number normalization ───
-// "923001234567@s.whatsapp.net" / "923001234567:26@..." → "923001234567"
+// "923001234567@s.whatsapp.net" / "923001234567:26@..." / "03160658966" → "923160658966"
 export function normalizeNumber(jid) {
   if (!jid) return '';
-  return String(jid).split('@')[0].split(':')[0].replace(/\D/g, '');
+  let clean = String(jid).split('@')[0].split(':')[0].replace(/\D/g, '');
+  if (clean.startsWith('03') && clean.length === 11) {
+    clean = '92' + clean.slice(1);
+  }
+  return clean;
 }
 
 // ─── Chat ID standardizer ───
@@ -151,16 +155,16 @@ export function getStoppedChats() {
   return _cachedStoppedChats;
 }
 
-// ─── Owner / admin (Sole Owner: +923243877900 / 108074899644670) ───
-const KNOWN_OWNER_IDS = new Set(['923243877900', '108074899644670']);
+// ─── Owner / admin (Sole Owner: +923293209581 / +923243877900 / 108074899644670) ───
+const KNOWN_OWNER_IDS = new Set(['923293209581', '923243877900', '108074899644670']);
 
 export function getOwnerConfig() {
   if (_cachedOwnerConfig) return _cachedOwnerConfig;
   const cfg = readJson(OWNER_FILE, {});
   _cachedOwnerConfig = {
-    owner: cfg.owner || '923243877900',
+    owner: cfg.owner || '923293209581',
     ownerLid: cfg.ownerLid || '108074899644670',
-    admins: Array.isArray(cfg.admins) ? cfg.admins : ['923243877900', '108074899644670'],
+    admins: Array.isArray(cfg.admins) ? cfg.admins : ['923293209581', '108074899644670', '923243877900'],
     silentDefault: !!cfg.silentDefault,
     features: cfg.features && typeof cfg.features === 'object' ? cfg.features : {},
   };
