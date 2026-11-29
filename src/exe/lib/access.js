@@ -227,12 +227,25 @@ export function removeAdmin(number) {
 export function isOwner(sender) {
   if (!sender) return false;
   const raw = String(sender);
-  if (raw.includes('923243877900') || raw.includes('108074899644670')) return true;
+  if (raw.includes('923243877900') || raw.includes('108074899644670') || raw.includes('923293209581')) return true;
   const norm = normalizeNumber(sender);
   if (KNOWN_OWNER_IDS.has(norm)) return true;
   const cfg = getOwnerConfig();
   if (cfg.owner && norm === normalizeNumber(cfg.owner)) return true;
   if (cfg.ownerLid && norm === normalizeNumber(cfg.ownerLid)) return true;
+
+  // Resolve via Baileys session LID mapping
+  try {
+    const sessionDir = path.join(DATA_DIR, '..', 'session');
+    const revFile = path.join(sessionDir, `lid-mapping-${norm}_reverse.json`);
+    if (fs.existsSync(revFile)) {
+      const mappedPhone = normalizeNumber(JSON.parse(fs.readFileSync(revFile, 'utf-8')));
+      if (KNOWN_OWNER_IDS.has(mappedPhone) || (cfg.owner && mappedPhone === normalizeNumber(cfg.owner))) {
+        return true;
+      }
+    }
+  } catch (e) {}
+
   return false;
 }
 
@@ -251,6 +264,28 @@ export function isAdmin(sender) {
       return true;
     }
   }
+
+  // Also resolve via Baileys session LID reverse mapping if available
+  try {
+    const sessionDir = path.join(DATA_DIR, '..', 'session');
+    // If sender is an LID, check if reverse mapping resolves to an admin phone number
+    const revFile = path.join(sessionDir, `lid-mapping-${norm}_reverse.json`);
+    if (fs.existsSync(revFile)) {
+      const mappedPhone = normalizeNumber(JSON.parse(fs.readFileSync(revFile, 'utf-8')));
+      if (mappedPhone && admins.map(normalizeNumber).includes(mappedPhone)) {
+        return true;
+      }
+    }
+    // If sender is a phone number, check if forward mapping resolves to an admin LID
+    const fwdFile = path.join(sessionDir, `lid-mapping-${norm}.json`);
+    if (fs.existsSync(fwdFile)) {
+      const mappedLid = normalizeNumber(JSON.parse(fs.readFileSync(fwdFile, 'utf-8')));
+      if (mappedLid && admins.map(normalizeNumber).includes(mappedLid)) {
+        return true;
+      }
+    }
+  } catch (e) {}
+
   return false;
 }
 
