@@ -155,31 +155,44 @@ async function transcribeGroq(audioBuffer, mimeType, apiKey) {
 // Small in-memory LRU cache for repeated short TTS replies (instant 0ms response)
 const ttsCache = new Map();
 const TTS_CACHE_MAX = 40;
+export const DEFAULT_TTS_VOICE = 'aura-2-luna-en';
+
+function prepareSpokenText(raw) {
+  return String(raw || '')
+    .replace(/https?:\/\/[^\s]+/g, 'this link')
+    .replace(/[*_~`#>\[\]()]/g, ' ')
+    // Strip emojis / pictographs so TTS doesn't pause or read weird symbols
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
+    // Make brand names & symbols pronounce naturally
+    .replace(/\b(?:AwaisxBot|AwaxBot|AwaisAI)\b/gi, 'Awais Bot')
+    .replace(/\s*\/\s*/g, ' or ')
+    .replace(/\s*&\s*/g, ' and ')
+    .replace(/\s+[—–-]+\s+/g, ', ')
+    .replace(/\n+/g, '. ')
+    .replace(/\s{2,}/g, ' ')
+    .slice(0, 2000)
+    .trim();
+}
 
 /**
- * Convert Text to Human-like Voice Audio using Deepgram Aura TTS
+ * Convert Text to Human-like Voice Audio using Deepgram Aura-2 TTS
  * @param {string} text - text to speak
- * @param {string} voiceModel - e.g. 'aura-asteria-en'
- * @param {object} [opts] - { format: 'opus' | 'mp3' } ('opus' is ~4x smaller for fast WhatsApp PTT delivery)
- * @returns {Promise<Buffer>} - Audio buffer (OGG/Opus or MP3)
+ * @param {string} voiceModel - e.g. 'aura-2-luna-en'
+ * @param {object} [opts] - { format: 'opus' | 'mp3', bitRate: number }
+ * @returns {Promise<Buffer>} - Audio buffer (48kbps OGG/Opus or MP3)
  */
-export async function textToSpeech(text, voiceModel = 'aura-asteria-en', opts = {}) {
+export async function textToSpeech(text, voiceModel = DEFAULT_TTS_VOICE, opts = {}) {
   if (!text || typeof text !== 'string') {
     throw new Error('Text is required for TTS');
   }
 
-  // Clean markdown asterisks, underscores, links, etc. for smooth speech
-  const cleanText = text
-    .replace(/[*_~`#]/g, '')
-    .replace(/https?:\/\/[^\s]+/g, 'link')
-    .slice(0, 2000)
-    .trim();
-
+  const cleanText = prepareSpokenText(text);
   if (!cleanText) throw new Error('Text is empty after formatting');
 
-  const selectedVoice = voiceModel || 'aura-asteria-en';
+  const selectedVoice = voiceModel || DEFAULT_TTS_VOICE;
   const format = opts.format || 'opus';
-  const cacheKey = `${selectedVoice}:${format}:${cleanText}`;
+  const bitRate = opts.bitRate || 48000;
+  const cacheKey = `${selectedVoice}:${format}:${bitRate}:${cleanText}`;
   const cached = ttsCache.get(cacheKey);
   if (cached) {
     // Refresh LRU order
@@ -201,9 +214,9 @@ export async function textToSpeech(text, voiceModel = 'aura-asteria-en', opts = 
 
   const apiKey = getDeepgramKey();
 
-  // 1. Primary: Deepgram Aura TTS (OGG/Opus is ~4x smaller & plays natively as WhatsApp PTT voice notes)
+  // 1. Primary: Deepgram Aura-2 TTS at 48kbps OGG/Opus (natural human voice + crisp clarity, no metallic distortion)
   try {
-    const formatParams = format === 'opus' ? '&encoding=opus&container=ogg' : '';
+    const formatParams = format === 'opus' ? `&encoding=opus&container=ogg&bit_rate=${bitRate}` : '';
     const url = `https://api.deepgram.com/v1/speak?model=${encodeURIComponent(selectedVoice)}${formatParams}`;
 
     const res = await fetch(url, {
@@ -213,7 +226,7 @@ export async function textToSpeech(text, voiceModel = 'aura-asteria-en', opts = 
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({ text: cleanText }),
-      signal: AbortSignal.timeout(6000)
+      signal: AbortSignal.timeout(8000)
     });
 
     if (res.ok) {

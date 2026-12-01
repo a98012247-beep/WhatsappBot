@@ -885,7 +885,7 @@ class WhatsAppBot extends EventEmitter {
       this._silentOutput.push({ to: from, text: `[Voice Note]: ${String(text || '').slice(0, 500)}` });
       return { silent: true };
     }
-    const speechBuffer = await textToSpeech(text, 'aura-asteria-en');
+    const speechBuffer = await textToSpeech(text, 'aura-2-luna-en');
     const outMime = getAudioMimeType(speechBuffer);
     const isOgg = outMime.startsWith('audio/ogg');
     this.stats.messagesSent++;
@@ -965,17 +965,15 @@ class WhatsAppBot extends EventEmitter {
 
     console.log(`🎙️ [Voice Transcribed]: "${transcript}" (Lang: ${transcriptData.detectedLanguage})`);
 
-    // 2. Think & formulate concise spoken reply — fast mode (low-latency tokens & no thinking delay)
+    // 2. Think & formulate natural conversational spoken reply (low-latency, human tone)
     this.stats.aiQueries++;
     const voiceSystemPrompt =
-      `You are AwaisxBot's voice assistant on WhatsApp. ` +
-      `The user sent a voice note (transcribed below, possibly in Urdu, Roman Urdu, or English). ` +
-      `RULES: ` +
-      `1. ALWAYS reply in clear, natural English. ` +
-      `2. Answer concisely about AwaisxBot's features, commands, or how to use them; politely redirect unrelated topics to what the bot can do. ` +
-      `3. Keep your reply to 1-2 short sentences (under 35 words) so it plays fast as a voice note. ` +
-      `4. Features: menu (274 commands), song/music, video downloader (TikTok/Reels/YouTube/Pinterest), photos, AI tools, Islamic tools, group management, stickers, games. ` +
-      `Transcription: "${transcript}"`;
+      `You are replying to a friend in a casual WhatsApp voice note (the user's voice note may have been in Urdu, Roman Urdu, or English). ` +
+      `Speak in warm, natural, everyday English with contractions (like I'm, you'll, it's, sure thing). ` +
+      `Answer their question or chat directly like a real person — never read out bullet points, emojis, slashes, markdown, or robot-like feature lists unless they ask what you can do. ` +
+      `If they ask about the bot, refer to yourself naturally as Awais Bot and mention only what's relevant (like downloading videos, finding songs, or managing groups). ` +
+      `Keep it super short and natural to say out loud: 1 to 2 conversational sentences, under 35 words. ` +
+      `What they said: "${transcript}"`;
 
     let aiReply = '';
     try {
@@ -986,10 +984,10 @@ class WhatsAppBot extends EventEmitter {
         model: config.ai?.model,
         senderName,
         fast: true,
-        maxTokens: 140
+        maxTokens: 160
       });
     } catch (aiErr) {
-      aiReply = `I'm AwaisxBot — I can download videos, play songs, search photos, and manage groups. Send menu to explore everything!`;
+      aiReply = `Hey, I caught that! Just let me know what you need, like a video link or a quick question, and I'll sort it out for you.`;
     }
 
     // 3. Convert AI Response into Speech Voice Note via Deepgram Aura TTS (native OGG/Opus PTT)
