@@ -21,7 +21,7 @@ const T = (ms = 30000) => AbortSignal.timeout(ms);
 const say = (ctx, t) => ctx.bot.sendMessage(ctx.from, String(t));
 const safe = (fn) => async (ctx, query) => {
   try { await fn(ctx, (query || '').trim()); }
-  catch (e) { try { await say(ctx, '⚠️ Kuch ghalat ho gaya, dobara try karein.'); } catch {} }
+  catch (e) { try { await say(ctx, '⚠️ Something went wrong, please try again.'); } catch {} }
 };
 async function getSharp() {
   try { const { default: sharp } = await import('sharp'); return sharp; }
@@ -89,14 +89,14 @@ export const HANDLERS = {
   getdp: safe(async (ctx, q) => {
     const m = ctx.msg?.message || {};
     const ci = m.extendedTextMessage?.contextInfo || m.imageMessage?.contextInfo;
-    let target = null, label = 'Aapki';
-    if (ci?.mentionedJid?.length) { target = ci.mentionedJid[0]; label = 'User ki'; }
+    let target = null, label = 'Your';
+    if (ci?.mentionedJid?.length) { target = ci.mentionedJid[0]; label = "User's"; }
     if (!target && q) {
       const digits = q.replace(/\D/g, '');
-      if (digits.length >= 10) { target = digits + '@s.whatsapp.net'; label = 'User ki'; }
+      if (digits.length >= 10) { target = digits + '@s.whatsapp.net'; label = "User's"; }
     }
-    if (!target && ci?.participant) { target = ci.participant; label = 'User ki'; }
-    if (!target) { target = ctx.sender; label = 'Aapki'; }
+    if (!target && ci?.participant) { target = ci.participant; label = "User's"; }
+    if (!target) { target = ctx.sender; label = 'Your'; }
     try {
       const url = await ctx.bot.sock.profilePictureUrl(target, 'image');
       await ctx.bot.sock.sendMessage(
@@ -108,41 +108,38 @@ export const HANDLERS = {
     }
   }),
 
-  // ---- 2. setdp — bot ki profile picture ----
-  // NOTE: bot mein koi owner registry nahi hai (kisi bhi batch mein owner
-  // check ka pattern nahi mila), is liye ye command allow hai lekin warning
-  // ke saath — owner lock chahiye to parent ko batayein.
+  // ---- 2. setdp — bot profile picture ----
   setdp: safe(async (ctx, q) => {
     const media = await getMediaBuffer(ctx.msg, 'image');
     if (!media) return say(ctx,
-      '🖼️ Usage: apni photo bhejein aur us par reply kar ke *setdp* likhein,\n' +
-      'ya photo ke saath caption mein *setdp* likhein.\n' +
-      '⚠️ Ye bot ki profile picture badal dega.');
-    await say(ctx, '⏳ Bot ki profile picture update ho rahi hai...');
+      '🖼️ Usage: reply to a photo with *setdp*,\n' +
+      'or send a photo with *setdp* as the caption.\n' +
+      '⚠️ This will change the bot\'s profile picture.');
+    await say(ctx, '⏳ Updating bot profile picture...');
     try {
       await ctx.bot.sock.updateProfilePicture(ctx.bot.sock.user.id, media.buffer);
-      await say(ctx, '✅ Bot ki profile picture update ho gayi!\n⚠️ Note: is command par owner lock nahi hai — koi bhi user ise chala sakta hai.');
+      await say(ctx, '✅ Bot profile picture updated!\n⚠️ Note: no owner lock on this command — anyone can run it.');
     } catch {
-      await say(ctx, '⚠️ Profile picture update nahi ho saki.');
+      await say(ctx, '⚠️ Could not update profile picture.');
     }
   }),
   setpp: 'setdp',
   setfullpp: 'setdp',
 
-  // ---- 3. toimg — sticker se PNG ----
+  // ---- 3. toimg — sticker to PNG ----
   toimg: safe(async (ctx, q) => {
     const sharp = await getSharp();
-    if (!sharp) return say(ctx, '⚠️ Sticker convert is waqt available nahi.');
+    if (!sharp) return say(ctx, '⚠️ Sticker conversion is currently unavailable.');
     const media = await getMediaBuffer(ctx.msg, 'sticker');
     if (!media) return say(ctx,
-      '🖼️ Usage: kisi sticker par reply kar ke *toimg* likhein.\n' +
-      'Sticker PNG image mein convert ho jayega.');
+      '🖼️ Usage: reply to a sticker with *toimg*.\n' +
+      'Converts the sticker into a PNG image.');
     try {
       const buf = await sharp(media.buffer).png().toBuffer();
       await ctx.bot.sock.sendMessage(
         ctx.from, { image: buf, caption: '✅ Sticker → PNG' }, { quoted: ctx.msg }
       );
-    } catch { await say(ctx, '⚠️ Sticker convert nahi ho saka.'); }
+    } catch { await say(ctx, '⚠️ Could not convert sticker.'); }
   }),
   s2img: 'toimg',
   toimage: 'toimg',
@@ -153,11 +150,11 @@ export const HANDLERS = {
     const media = await getMediaBuffer(ctx.msg, 'image')
       || await getMediaBuffer(ctx.msg, 'video');
     if (!media) return say(ctx,
-      '🔗 Usage: kisi photo ya video par reply kar ke *tourl* likhein.\n' +
-      'Shareable link mil jayega.');
+      '🔗 Usage: reply to a photo or video with *tourl*.\n' +
+      'Generates a shareable link.');
     if (media.buffer.length > 200 * 1024 * 1024)
-      return say(ctx, '⚠️ File bohat bari hai (200MB limit).');
-    await say(ctx, '⏳ Upload ho raha hai...');
+      return say(ctx, '⚠️ File is too large (200MB limit).');
+    await say(ctx, '⏳ Uploading...');
     try {
       const mt = (media.mimetype || '').toLowerCase();
       const ext = mt.includes('png') ? 'png' : mt.includes('webp') ? 'webp'
@@ -171,19 +168,19 @@ export const HANDLERS = {
       });
       const url = (await r.text()).trim();
       if (!r.ok || !/^https?:\/\//i.test(url)) throw new Error('bad response');
-      await say(ctx, `🔗 Link tayyar!\n${url}\n📦 ${mb(media.buffer.length)} MB • ${mt || 'file'}`);
-    } catch { await say(ctx, '⚠️ Upload nahi ho saka, thori der baad try karein.'); }
+      await say(ctx, `🔗 Link ready!\n${url}\n📦 ${mb(media.buffer.length)} MB • ${mt || 'file'}`);
+    } catch { await say(ctx, '⚠️ Upload failed, please try again shortly.'); }
   }),
 
-  // ---- 5. collage — 2x2 grid, same photo 4 filters ke saath ----
+  // ---- 5. collage — 2x2 grid with 4 filters ----
   collage: safe(async (ctx, q) => {
     const sharp = await getSharp();
-    if (!sharp) return say(ctx, '⚠️ Collage feature is waqt available nahi.');
+    if (!sharp) return say(ctx, '⚠️ Collage feature is currently unavailable.');
     const media = await getMediaBuffer(ctx.msg, 'image');
     if (!media) return say(ctx,
-      '🖼️ Usage: kisi photo par reply kar ke *collage* likhein.\n' +
-      '2x2 grid banega — normal, grey, sepia, bright.');
-    await say(ctx, '⏳ Collage ban raha hai...');
+      '🖼️ Usage: reply to a photo with *collage*.\n' +
+      'Creates a 2x2 grid — normal, grey, sepia, bright.');
+    await say(ctx, '⏳ Creating collage...');
     try {
       const S = 512;
       const base = sharp(media.buffer).resize(S, S, { fit: 'cover' });
@@ -203,7 +200,7 @@ export const HANDLERS = {
         ctx.from, { image: out, caption: '🖼️ 2x2 Collage: normal • grey • sepia • bright' },
         { quoted: ctx.msg }
       );
-    } catch { await say(ctx, '⚠️ Collage nahi ban saka.'); }
+    } catch { await say(ctx, '⚠️ Could not create collage.'); }
   }),
   grid: 'collage',
   album: 'collage',
@@ -213,51 +210,51 @@ export const HANDLERS = {
   autosticker: safe(async (ctx, q) => {
     const arg = (q.split(/\s+/)[0] || '').toLowerCase();
     if (arg !== 'on' && arg !== 'off') return say(ctx,
-      '✨ Usage: *autosticker on* ya *autosticker off*\n' +
-      'ON hone par is chat mein bheji gayi har photo khud sticker ban jayegi.');
+      '✨ Usage: *autosticker on* or *autosticker off*\n' +
+      'When ON, every photo sent in this chat is converted to a sticker.');
     const st = readData(AUTO_FILE, {});
     if (arg === 'on') st[ctx.from] = true; else delete st[ctx.from];
     writeData(AUTO_FILE, st);
     await say(ctx, arg === 'on'
-      ? '✅ Autosticker ON — ab is chat ki har photo sticker ban kar aayegi.'
-      : '❌ Autosticker OFF — photos normal aayengi.');
+      ? '✅ Autosticker ON — photos in this chat will be converted to stickers.'
+      : '❌ Autosticker OFF — photos will stay normal.');
   }),
 
   // ---- 7. antisticker — group toggle (admin only) ----
   antisticker: safe(async (ctx, q) => {
     if (!ctx.isGroup) return say(ctx,
-      '🚫 Istemal (sirf groups mein): *antisticker on* ya *antisticker off*\n' +
-      'ON hone par stickers auto-delete ho jayenge. Sirf admin chala sakta hai.');
+      '🚫 Usage (groups only): *antisticker on* or *antisticker off*\n' +
+      'When ON, stickers are auto-deleted. Admin only.');
     const admin = await isGroupAdmin(ctx.bot.sock, ctx.from, ctx.sender).catch(() => false);
-    if (!admin) return say(ctx, '⚠️ Sirf group admin ye command chala sakta hai.');
+    if (!admin) return say(ctx, '⚠️ Only a group admin can run this command.');
     const arg = (q.split(/\s+/)[0] || '').toLowerCase();
     if (arg !== 'on' && arg !== 'off') return say(ctx,
-      '🚫 Usage: *antisticker on* ya *antisticker off*');
+      '🚫 Usage: *antisticker on* or *antisticker off*');
     const st = readData(ANTI_FILE, {});
     if (arg === 'on') st[ctx.from] = true; else delete st[ctx.from];
     writeData(ANTI_FILE, st);
     await say(ctx, arg === 'on'
-      ? '✅ Antisticker ON — ab stickers delete ho jayenge.'
-      : '❌ Antisticker OFF — stickers allowed.');
+      ? '✅ Antisticker ON — stickers will be auto-deleted.'
+      : '❌ Antisticker OFF — stickers are allowed.');
   }),
 
-  // ---- 8. once — view-once ko normal message ki tarah dobara bhejein ----
+  // ---- 8. once — resend view-once as normal message ----
   once: safe(async (ctx, q) => {
     const quoted = quotedMessageOf(ctx.msg);
     if (!quoted) return say(ctx,
-      '👁️ Usage: kisi *view-once* photo/video par reply kar ke *once* likhein.\n' +
-      'Wo media normal message ki tarah dobara bhej diya jayega.');
+      '👁️ Usage: reply to a *view-once* photo/video with *once*.\n' +
+      'Resends the media as a normal message.');
     const inner = unwrapQuoted(quoted);
     const key = ['imageMessage', 'videoMessage', 'audioMessage', 'documentMessage', 'stickerMessage']
       .find((k) => inner && inner[k]);
-    if (!key) return say(ctx, '⚠️ Reply kiye gaye message mein view-once media nahi mila.');
-    await say(ctx, '⏳ Media nikal raha hoon...');
+    if (!key) return say(ctx, '⚠️ No view-once media found in the replied message.');
+    await say(ctx, '⏳ Extracting media...');
     try {
       const buffer = await downloadMediaMessage(
         { key: ctx.msg.key, message: { [key]: inner[key] } }, 'buffer', {}
       );
       if (!buffer || !buffer.length) throw new Error('empty');
-      const cap = inner[key]?.caption || '👁️ View-once se save kiya gaya';
+      const cap = inner[key]?.caption || '👁️ Saved from view-once';
       if (key === 'imageMessage')
         await ctx.bot.sock.sendMessage(ctx.from, { image: buffer, caption: cap }, { quoted: ctx.msg });
       else if (key === 'videoMessage')
@@ -268,7 +265,7 @@ export const HANDLERS = {
         await ctx.bot.sock.sendMessage(ctx.from, { document: buffer, mimetype: inner[key]?.mimetype || 'application/octet-stream', fileName: inner[key]?.fileName || 'file' }, { quoted: ctx.msg });
       else
         await ctx.bot.sock.sendMessage(ctx.from, { sticker: buffer }, { quoted: ctx.msg });
-    } catch { await say(ctx, '⚠️ View-once media download nahi ho saka. (Purane ya khud ke bheje view-once download nahi hote.)'); }
+    } catch { await say(ctx, '⚠️ Could not download view-once media. (Older or self-sent view-once messages cannot be downloaded.)'); }
   }),
   see: 'once',
   reveal: 'once',
@@ -279,8 +276,8 @@ export const HANDLERS = {
     const media = await getMediaBuffer(ctx.msg, 'image')
       || await getMediaBuffer(ctx.msg, 'video');
     if (!media) return say(ctx,
-      '💾 Usage: kisi photo ya video par reply kar ke *save* likhein.\n' +
-      'File bot mein save ho jayegi aur info mil jayegi.');
+      '💾 Usage: reply to a photo or video with *save*.\n' +
+      'Saves the file to bot storage and shows file info.');
     try {
       fs.mkdirSync(SAVE_DIR, { recursive: true });
       const mt = (media.mimetype || '').toLowerCase();
@@ -291,18 +288,18 @@ export const HANDLERS = {
       const name = `save-${Date.now()}.${ext}`;
       fs.writeFileSync(path.join(SAVE_DIR, name), media.buffer);
       await say(ctx,
-        `✅ Save ho gaya!\n📁 ${name}\n🗂️ ${kind} (${mt || 'unknown'})\n📦 ${mb(media.buffer.length)} MB`);
-    } catch { await say(ctx, '⚠️ File save nahi ho saki.'); }
+        `✅ Saved!\n📁 ${name}\n🗂️ ${kind} (${mt || 'unknown'})\n📦 ${mb(media.buffer.length)} MB`);
+    } catch { await say(ctx, '⚠️ Could not save file.'); }
   }),
   sv: 'save',
 
   // ---- 10. vault — private notes ----
   vault: safe(async (ctx, q) => {
     const usage = '🗝️ Usage:\n' +
-      '• *vault add <text>* — note save karein\n' +
-      '• *vault list* — saare notes dekhein\n' +
-      '• *vault get <n>* — note #n parhein\n' +
-      '• *vault del <n>* — note #n delete karein';
+      '• *vault add <text>* — save a note\n' +
+      '• *vault list* — view all notes\n' +
+      '• *vault get <n>* — read note #n\n' +
+      '• *vault del <n>* — delete note #n';
     const parts = q.split(/\s+/).filter(Boolean);
     const sub = (parts[0] || '').toLowerCase();
     if (!['add', 'list', 'get', 'del'].includes(sub)) return say(ctx, usage);
@@ -311,28 +308,28 @@ export const HANDLERS = {
     const persist = () => { store[ctx.sender] = mine; writeData(VAULT_FILE, store); };
     if (sub === 'add') {
       const text = parts.slice(1).join(' ').trim();
-      if (!text) return say(ctx, '⚠️ Note ka text likhein.\nExample: *vault add kal 5 baje meeting hai*');
-      if (text.length > 2000) return say(ctx, '⚠️ Note 2000 harf se chhota hona chahiye.');
+      if (!text) return say(ctx, '⚠️ Enter note text.\nExample: *vault add meeting tomorrow at 5 PM*');
+      if (text.length > 2000) return say(ctx, '⚠️ Note must be under 2000 characters.');
       mine.push({ text, ts: Date.now() });
       persist();
-      return say(ctx, `✅ Note #${mine.length} save ho gaya.`);
+      return say(ctx, `✅ Note #${mine.length} saved.`);
     }
     if (sub === 'list') {
-      if (!mine.length) return say(ctx, '🗝️ Vault khaali hai.\n*vault add <text>* se pehla note save karein.');
+      if (!mine.length) return say(ctx, '🗝️ Vault is empty.\nSave your first note with *vault add <text>*.');
       const lines = mine.map((n, i) => {
         const d = new Date(n.ts).toLocaleDateString('en-GB');
         const prev = String(n.text).replace(/\n/g, ' ').slice(0, 45);
         return `*#${i + 1}* (${d}) — ${prev}${n.text.length > 45 ? '…' : ''}`;
       });
-      return say(ctx, `🗝️ Aapke notes (${mine.length}):\n\n${lines.join('\n')}\n\nParhne ke liye: *vault get <n>*`);
+      return say(ctx, `🗝️ Your notes (${mine.length}):\n\n${lines.join('\n')}\n\nRead a note: *vault get <n>*`);
     }
     const n = parseInt(parts[1] || '', 10);
     if (!isFinite(n) || n < 1 || n > mine.length)
-      return say(ctx, `⚠️ Sahi number likhein (1 se ${mine.length} tak).\n` + usage);
+      return say(ctx, `⚠️ Enter a valid number (1 to ${mine.length}).\n` + usage);
     if (sub === 'get') return say(ctx, `🗝️ Note #${n}:\n\n${mine[n - 1].text}`);
     mine.splice(n - 1, 1);
     persist();
-    return say(ctx, `🗑️ Note #${n} delete ho gaya.`);
+    return say(ctx, `🗑️ Note #${n} deleted.`);
   }),
 };
 

@@ -41,8 +41,8 @@ export async function parseAutomationRequest(arg, fullQuery, chatId, isGroup) {
       isGroup,
       config: { template: template.id },
       preview: `${template.icon} *${template.name}*\n\n` +
-        `Now describe what you want in your own words.\n\n` +
-        `Example: *automation welcome jo naye members ko "Assalam o Alaikum" kahe*`
+        `Describe what you want in plain English.\n\n` +
+        `Example: *automation welcome greet new members with "Welcome!"*`
     };
   }
   
@@ -58,7 +58,7 @@ export async function parseAutomationRequest(arg, fullQuery, chatId, isGroup) {
   
   if (!detected) {
     throw new Error(
-      `Samajh nahi aaya. Template choose karein:\n` +
+      `Couldn't understand that. Choose a template:\n` +
       `*automation 1* (Welcome), *2* (Auto-Reply), *3* (Scheduled), ` +
       `*4* (Anti-Spam), *5* (Goodbye), *6* (Business)`
     );
@@ -142,10 +142,10 @@ export async function createAutomation(pending, bot) {
       
     case 'goodbye':
       if (Store?.setGroupSetting) {
-        await Store.setGroupSetting(target, 'goodbyeMsg', config.message || 'Khuda Hafiz! 👋');
+        await Store.setGroupSetting(target, 'goodbyeMsg', config.message || 'Goodbye! 👋');
         await Store.setGroupSetting(target, 'goodbyeEnabled', true);
       }
-      summary = `Goodbye message set: "${config.message || 'Khuda Hafiz! 👋'}"`;
+      summary = `Goodbye message set: "${config.message || 'Goodbye! 👋'}"`;
       break;
       
     case 'autoreply':

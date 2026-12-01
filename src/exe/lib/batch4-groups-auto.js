@@ -104,8 +104,8 @@ function fmtDur(ms) {
   const s = Math.floor(ms / 1000);
   const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
   const parts = [];
-  if (d) parts.push(d + ' din');
-  if (h) parts.push(h + ' ghante');
+  if (d) parts.push(d + (d === 1 ? ' day' : ' days'));
+  if (h) parts.push(h + (h === 1 ? ' hr' : ' hrs'));
   if (m || !parts.length) parts.push(m + ' min');
   return parts.join(' ');
 }
@@ -122,9 +122,9 @@ async function say(ctx, text, mentions) {
 }
 
 async function needGroupAdmin(ctx) {
-  if (!ctx.isGroup) { await say(ctx, '👥 Ye command sirf group mein kaam karta hai.'); return false; }
+  if (!ctx.isGroup) { await say(ctx, '👥 This command only works in groups.'); return false; }
   const ok = await isGroupAdmin(ctx.bot.sock, ctx.from, ctx.sender).catch(() => false);
-  if (!ok) await say(ctx, '⛔ Sirf admin ye command chala sakte hain.');
+  if (!ok) await say(ctx, '⛔ Only group admins can run this command.');
   return ok;
 }
 
@@ -133,7 +133,7 @@ const safe = (fn) => async (ctx, query) => {
   try { await fn(ctx, query ?? ''); }
   catch (e) {
     console.error('[batch4] handler:', e.message);
-    try { await say(ctx, '❌ Kuch ghalat ho gaya, dobara try karein.'); } catch { /* ignore */ }
+    try { await say(ctx, '❌ Something went wrong. Please try again.'); } catch { /* ignore */ }
   }
 };
 
@@ -186,30 +186,30 @@ const HANDLERS = {
     const q = String(query || '').trim();
     if (/^list$/i.test(q)) {
       const ids = Object.keys(a.afk || {});
-      if (!ids.length) return await say(ctx, 'ℹ️ Koi AFK nahi hai.');
-      const lines = ids.map(j => '💤 @' + j.split('@')[0] + ' — ' + (a.afk[j].reason || 'bina wajah'));
+      if (!ids.length) return await say(ctx, 'ℹ️ No one is currently AFK.');
+      const lines = ids.map(j => '💤 @' + j.split('@')[0] + ' — ' + (a.afk[j].reason || 'no reason'));
       return await say(ctx, '💤 *AFK List:*\n' + lines.join('\n'), ids);
     }
     const me = a.afk[ctx.sender];
     if (!q) {
       if (me) {
         delete a.afk[ctx.sender]; saveA();
-        return await say(ctx, '👋 *Welcome back!* Aap ' + fmtDur(Date.now() - me.since) + ' AFK thay.');
+        return await say(ctx, '👋 *Welcome back!* You were AFK for ' + fmtDur(Date.now() - me.since) + '.');
       }
-      return await say(ctx, '💤 *AFK Mode*\n\nIstamal: *afk <wajah>*\nMisal: *afk namaz parh raha hun*\n\nWapas aane par sirf *afk* likhein.');
+      return await say(ctx, '💤 *AFK Mode*\n\nUsage: *afk <reason>*\nExample: *afk out for lunch*\n\nSend *afk* again when you return.');
     }
     a.afk[ctx.sender] = { reason: q, since: Date.now() };
     saveA();
-    await say(ctx, '💤 AFK mode *ON*: ' + q + '\nWapas aakar *afk* likhein.');
+    await say(ctx, '💤 AFK mode *ON*: ' + q + '\nSend *afk* when you return.');
   }),
 
   // ---- 6. autoreact ----
   autoreact: safe(async (ctx, query) => {
     if (!await needGroupAdmin(ctx)) return;
     const v = parseOnOff(query);
-    if (v === null) return await say(ctx, '😂 *Auto-React*\n\nIstamal: *autoreact on* ya *autoreact off*\nOn hone par har message par random emoji react lagega.');
+    if (v === null) return await say(ctx, '😂 *Auto-React*\n\nUsage: *autoreact on* or *autoreact off*\nReacts to every message with a random emoji.');
     const g = getG(ctx.from); g.autoreact = v; saveG();
-    await say(ctx, v ? '✅ Auto-React *ON* — ab har message par emoji lagega.' : '❎ Auto-React *OFF*.');
+    await say(ctx, v ? '✅ Auto-React *ON* — reacting to every message.' : '❎ Auto-React *OFF*.');
   }),
   reactall: 'autoreact',
 
@@ -219,13 +219,13 @@ const HANDLERS = {
     const q = String(query || '').trim();
     if (/^off$/i.test(q)) {
       const g = getG(ctx.from); g.slowmode = 0; saveG();
-      return await say(ctx, '❎ Slow mode *OFF* kar diya.');
+      return await say(ctx, '❎ Slow mode *OFF*.');
     }
     const sec = parseInt(q, 10);
     if (!Number.isFinite(sec) || sec < 5 || sec > 3600)
-      return await say(ctx, '🐌 *Slow Mode*\n\nIstamal: *slowmode <seconds>* (5–3600)\nMisal: *slowmode 30*\nBand karne ke liye: *slowmode off*');
+      return await say(ctx, '🐌 *Slow Mode*\n\nUsage: *slowmode <seconds>* (5–3600)\nExample: *slowmode 30*\nDisable: *slowmode off*');
     const g = getG(ctx.from); g.slowmode = sec; saveG();
-    await say(ctx, '✅ Slow mode *ON* — har member ' + sec + ' second mein 1 message bhej sakta hai (admin ke ilawa).');
+    await say(ctx, '✅ Slow mode *ON* — 1 message every ' + sec + 's per member (admins exempt).');
   }),
   slow: 'slowmode',
 
@@ -237,25 +237,25 @@ const HANDLERS = {
     if (/^off$/i.test(q)) {
       g.night = { on: false }; saveG();
       try { await ctx.bot.sock.groupSettingUpdate(ctx.from, 'not_announcement'); } catch { /* ignore */ }
-      return await say(ctx, '☀️ Night mode *OFF* — group ab hamesha khula rahega.');
+      return await say(ctx, '☀️ Night mode *OFF* — group stays open 24/7.');
     }
     const m = /^(\d{1,2})\s+(\d{1,2})$/.exec(q);
-    if (!m) return await say(ctx, '🌙 *Night Mode*\n\nIstamal: *nightmode <band hour> <khulne ka hour>*\nMisal: *nightmode 22 7* — raat 10 se subah 7 tak group sirf admin bol sakenge.\n\nBand: *nightmode off*');
+    if (!m) return await say(ctx, '🌙 *Night Mode*\n\nUsage: *nightmode <close hour> <open hour>*\nExample: *nightmode 22 7* — admins only from 10 PM to 7 AM.\n\nDisable: *nightmode off*');
     const close = parseInt(m[1], 10), open = parseInt(m[2], 10);
-    if (close > 23 || open > 23) return await say(ctx, '❌ Hour 0–23 ke darmiyan hona chahiye.');
+    if (close > 23 || open > 23) return await say(ctx, '❌ Hours must be between 0 and 23.');
     const botAdmin = await isBotAdmin(ctx.bot.sock, ctx.from).catch(() => false);
-    if (!botAdmin) return await say(ctx, '⚠️ Night mode ke liye bot ko *group admin* banana zaroori hai.');
+    if (!botAdmin) return await say(ctx, '⚠️ Bot must be a *group admin* for night mode.');
     g.night = { on: true, close, open, closed: false }; saveG();
-    await say(ctx, '✅ Night mode *ON* — ' + close + ':00 se ' + open + ':00 tak group auto-mute rahega.');
+    await say(ctx, '✅ Night mode *ON* — group auto-muted from ' + close + ':00 to ' + open + ':00.');
   }),
   night: 'nightmode',
 
   // ---- 9. groupstats ----
   groupstats: safe(async (ctx, query) => {
-    if (!ctx.isGroup) return await say(ctx, '👥 Ye command sirf group mein kaam karta hai.');
+    if (!ctx.isGroup) return await say(ctx, '👥 This command only works in groups.');
     const g = getG(ctx.from);
     const s = g.stats;
-    await say(ctx, '📊 *Group Stats (aaj)*\n\n💬 Messages: ' + s.msgs + '\n➕ Naye members: ' + s.joins + '\n➖ Gaye members: ' + s.leaves);
+    await say(ctx, '📊 *Group Stats (Today)*\n\n💬 Messages: ' + s.msgs + '\n➕ Joins: ' + s.joins + '\n➖ Leaves: ' + s.leaves);
   }),
   gstats: 'groupstats',
 
@@ -268,19 +268,19 @@ const HANDLERS = {
     const cutoff = Date.now() - days * 86400000;
     let parts = [];
     try { parts = (await ctx.bot.sock.groupMetadata(ctx.from)).participants || []; }
-    catch { return await say(ctx, '❌ Members ki list nahi mil saki.'); }
+    catch { return await say(ctx, '❌ Could not fetch member list.'); }
     const quiet = parts.filter(p => {
       if (p.id === ctx.bot.sock.user?.id) return false;
       const last = g.lastseen[p.id] || 0;
       return last < cutoff;
     });
-    if (!quiet.length) return await say(ctx, '✅ ' + days + ' din mein sab active rahe — koi khamosh member nahi!');
+    if (!quiet.length) return await say(ctx, '✅ Everyone has been active in the last ' + days + ' days!');
     const lines = quiet.slice(0, 30).map(p => {
       const last = g.lastseen[p.id];
-      const ago = last ? fmtDur(Date.now() - last) + ' pehle' : 'kabhi active nahi dekha';
+      const ago = last ? fmtDur(Date.now() - last) + ' ago' : 'never seen active';
       return '😴 @' + p.id.split('@')[0] + ' — ' + ago;
     });
-    await say(ctx, '😴 *' + days + ' din se khamosh members (' + quiet.length + '):*\n' + lines.join('\n'), quiet.slice(0, 30).map(p => p.id));
+    await say(ctx, '😴 *Inactive members (' + days + '+ days — ' + quiet.length + '):*\n' + lines.join('\n'), quiet.slice(0, 30).map(p => p.id));
   }),
   sleepers: 'inactive',
 
@@ -291,23 +291,23 @@ const HANDLERS = {
     let m = /^add\s+(\S+)\s+(\d{1,2})-(\d{1,2})$/i.exec(q);
     if (m) {
       const day = parseInt(m[2], 10), month = parseInt(m[3], 10);
-      if (day < 1 || day > 31 || month < 1 || month > 12) return await say(ctx, '❌ Tarikh ghalat hai. Format: *bday add Ali 15-08*');
+      if (day < 1 || day > 31 || month < 1 || month > 12) return await say(ctx, '❌ Invalid date. Format: *bday add Ali 15-08*');
       a.bday = a.bday.filter(b => b.name.toLowerCase() !== m[1].toLowerCase());
       a.bday.push({ name: m[1], day, month }); saveA();
-      return await say(ctx, '🎂 *' + m[1] + '* ki birthday save ho gayi (' + String(day).padStart(2, '0') + '-' + String(month).padStart(2, '0') + ').');
+      return await say(ctx, '🎂 Saved birthday for *' + m[1] + '* (' + String(day).padStart(2, '0') + '-' + String(month).padStart(2, '0') + ').');
     }
     m = /^del\s+(\S+)$/i.exec(q);
     if (m) {
       const before = a.bday.length;
       a.bday = a.bday.filter(b => b.name.toLowerCase() !== m[1].toLowerCase()); saveA();
-      return await say(ctx, before === a.bday.length ? 'ℹ️ *' + m[1] + '* nahi mila.' : '🗑️ *' + m[1] + '* ki birthday delete kar di.');
+      return await say(ctx, before === a.bday.length ? 'ℹ️ *' + m[1] + '* not found.' : '🗑️ Deleted birthday for *' + m[1] + '*.');
     }
     if (/^list$/i.test(q) || !q) {
-      if (!a.bday.length) return await say(ctx, '🎂 *Birthday Alerts*\n\nKoi birthday save nahi.\nIstamal: *bday add <naam> <DD-MM>*\nMisal: *bday add Ali 15-08*');
+      if (!a.bday.length) return await say(ctx, '🎂 *Birthday Alerts*\n\nNo birthdays saved.\nUsage: *bday add <name> <DD-MM>*\nExample: *bday add Ali 15-08*');
       const lines = a.bday.map(b => '🎂 ' + b.name + ' — ' + String(b.day).padStart(2, '0') + '-' + String(b.month).padStart(2, '0'));
       return await say(ctx, '🎂 *Saved Birthdays:*\n' + lines.join('\n'));
     }
-    await say(ctx, '🎂 *Birthday*\n\n• *bday add <naam> <DD-MM>*\n• *bday list*\n• *bday del <naam>*');
+    await say(ctx, '🎂 *Birthday*\n\n• *bday add <name> <DD-MM>*\n• *bday list*\n• *bday del <name>*');
   }),
   bday: 'birthday',
 
@@ -325,17 +325,17 @@ const HANDLERS = {
     if (!await needGroupAdmin(ctx)) return;
     const q = String(query || '').trim();
     const m = /^(\S+)\s+([\s\S]+)$/.exec(q);
-    if (!m) return await say(ctx, '📊 *Scheduled Poll*\n\nIstamal: *pollsched <10m|2h|1d> <sawal> | <option1> | <option2> ...*\nMisal: *pollsched 10m Chai ya coffee? | Chai | Coffee*');
+    if (!m) return await say(ctx, '📊 *Scheduled Poll*\n\nUsage: *pollsched <10m|2h|1d> <question> | <option1> | <option2> ...*\nExample: *pollsched 10m Tea or coffee? | Tea | Coffee*');
     const ms = parseDelay(m[1]);
-    if (ms === null) return await say(ctx, '❌ Waqt ghalat hai. *10m*, *2h* ya *1d* likhein (max 7 din).');
+    if (ms === null) return await say(ctx, '❌ Invalid delay. Use *10m*, *2h*, or *1d* (max 7 days).');
     const parts = m[2].split('|').map(s => s.trim()).filter(Boolean);
-    if (parts.length < 3) return await say(ctx, '❌ Sawal ke sath kam az kam 2 options lazmi hain: *sawal | A | B*');
+    if (parts.length < 3) return await say(ctx, '❌ Include a question and at least 2 options: *question | A | B*');
     const [name, ...values] = parts;
     setTimeout(async () => {
       try { await ctx.bot.sock.sendMessage(ctx.from, { poll: { name, values: values.slice(0, 12), selectableCount: 1 } }); }
       catch (e) { console.error('[batch4] pollsched fire:', e.message); }
     }, ms);
-    await say(ctx, '⏰ Poll *' + fmtDur(ms) + '* baad bheja jayega: *' + name + '*');
+    await say(ctx, '⏰ Poll scheduled in *' + fmtDur(ms) + '*: *' + name + '*');
   }),
   schedpoll: 'pollsched',
 
@@ -345,20 +345,20 @@ const HANDLERS = {
     const q = String(query || '').trim();
     let m = /^add\s+(https?:\/\/\S+)$/i.exec(q);
     if (m) {
-      if (a.rss.length >= 5) return await say(ctx, '❌ Zyada se zyada 5 RSS feeds.');
-      if (a.rss.some(r => r.url === m[1])) return await say(ctx, 'ℹ️ Ye feed pehle se add hai.');
+      if (a.rss.length >= 5) return await say(ctx, '❌ Maximum 5 RSS feeds allowed.');
+      if (a.rss.some(r => r.url === m[1])) return await say(ctx, 'ℹ️ This feed is already added.');
       a.rss.push({ url: m[1], seen: [] }); saveA();
-      return await say(ctx, '✅ RSS feed add ho gayi. Har 15 min mein nayi khabrein auto-post hon gi.');
+      return await say(ctx, '✅ RSS feed added. New updates will auto-post every 15 mins.');
     }
     m = /^del\s+(\d+)$/i.exec(q);
     if (m) {
       const i = parseInt(m[1], 10) - 1;
-      if (i < 0 || i >= a.rss.length) return await say(ctx, '❌ Ghalat number. *rss list* dekhein.');
+      if (i < 0 || i >= a.rss.length) return await say(ctx, '❌ Invalid number. Check *rss list*.');
       a.rss.splice(i, 1); saveA();
-      return await say(ctx, '🗑️ Feed delete kar di.');
+      return await say(ctx, '🗑️ Feed deleted.');
     }
     if (!q || /^list$/i.test(q)) {
-      if (!a.rss.length) return await say(ctx, '📰 *RSS Watch*\n\nKoi feed nahi.\nIstamal: *rss add <url>*\nMisal: *rss add https://feeds.bbci.co.uk/news/rss.xml*');
+      if (!a.rss.length) return await say(ctx, '📰 *RSS Watch*\n\nNo feeds saved.\nUsage: *rss add <url>*\nExample: *rss add https://feeds.bbci.co.uk/news/rss.xml*');
       return await say(ctx, '📰 *RSS Feeds:*\n' + a.rss.map((r, i) => (i + 1) + '. ' + r.url).join('\n'));
     }
     await say(ctx, '📰 *RSS*\n\n• *rss add <url>*\n• *rss list*\n• *rss del <number>*');
@@ -372,24 +372,24 @@ const HANDLERS = {
     let m = /^add\s+(.+)$/i.exec(q);
     if (m) {
       const w = m[1].trim().toLowerCase();
-      if (w.length < 2) return await say(ctx, '❌ Lafz kam az kam 2 harf ka ho.');
-      if (a.keyword.length >= 20) return await say(ctx, '❌ Zyada se zyada 20 keywords.');
-      if (a.keyword.includes(w)) return await say(ctx, 'ℹ️ Ye keyword pehle se hai.');
+      if (w.length < 2) return await say(ctx, '❌ Keyword must be at least 2 characters.');
+      if (a.keyword.length >= 20) return await say(ctx, '❌ Maximum 20 keywords allowed.');
+      if (a.keyword.includes(w)) return await say(ctx, 'ℹ️ This keyword is already added.');
       a.keyword.push(w); saveA();
-      return await say(ctx, '🔔 Keyword *"' + w + '"* add — ab jahan aayega alert milega.');
+      return await say(ctx, '🔔 Keyword *"' + w + '"* added — you will be alerted when it appears.');
     }
     m = /^del\s+(\d+)$/i.exec(q);
     if (m) {
       const i = parseInt(m[1], 10) - 1;
-      if (i < 0 || i >= a.keyword.length) return await say(ctx, '❌ Ghalat number. *keyword list* dekhein.');
+      if (i < 0 || i >= a.keyword.length) return await say(ctx, '❌ Invalid number. Check *keyword list*.');
       a.keyword.splice(i, 1); saveA();
-      return await say(ctx, '🗑️ Keyword delete kar diya.');
+      return await say(ctx, '🗑️ Keyword deleted.');
     }
     if (!q || /^list$/i.test(q)) {
-      if (!a.keyword.length) return await say(ctx, '🔔 *Keyword Alerts*\n\nKoi keyword nahi.\nIstamal: *keyword add <lafz>*\nMisal: *keyword add match*');
+      if (!a.keyword.length) return await say(ctx, '🔔 *Keyword Alerts*\n\nNo keywords saved.\nUsage: *keyword add <word>*\nExample: *keyword add match*');
       return await say(ctx, '🔔 *Keywords:*\n' + a.keyword.map((w, i) => (i + 1) + '. ' + w).join('\n'));
     }
-    await say(ctx, '🔔 *Keyword*\n\n• *keyword add <lafz>*\n• *keyword list*\n• *keyword del <number>*');
+    await say(ctx, '🔔 *Keyword Alerts*\n\n• *keyword add <word>*\n• *keyword list*\n• *keyword del <number>*');
   }),
   keyword: 'keywordalert',
 
@@ -400,13 +400,13 @@ const HANDLERS = {
     let m = /^set\s+(\+?\d[\d\s-]*)$/.exec(q);
     if (m) {
       const jid = toJid(m[1]);
-      if (!jid) return await say(ctx, '❌ Number ghalat hai. Misal: *fwd set 03001234567*');
+      if (!jid) return await say(ctx, '❌ Invalid number. Example: *fwd set 03001234567*');
       a.fwd.target = jid; a.fwd.on = true; saveA();
-      return await say(ctx, '📩 Auto-forward *ON* — is chat ke messages ' + jid.split('@')[0] + ' ko bheje jayen ge.');
+      return await say(ctx, '📩 Auto-forward *ON* — messages from this chat will be forwarded to ' + jid.split('@')[0] + '.');
     }
     const v = parseOnOff(q);
     if (v !== null) {
-      if (v && !a.fwd.target) return await say(ctx, '❌ Pehle target set karein: *fwd set <number>*');
+      if (v && !a.fwd.target) return await say(ctx, '❌ Set a target first: *fwd set <number>*');
       a.fwd.on = v; saveA();
       return await say(ctx, v ? '📩 Auto-forward *ON*.' : '❎ Auto-forward *OFF*.');
     }
@@ -422,21 +422,21 @@ const HANDLERS = {
     let m = /^del\s+(\d+)$/i.exec(q);
     if (m) {
       const i = parseInt(m[1], 10) - 1;
-      if (i < 0 || i >= a.rmsgs.length) return await say(ctx, '❌ Ghalat number. *rmsgs list* dekhein.');
+      if (i < 0 || i >= a.rmsgs.length) return await say(ctx, '❌ Invalid number. Check *rmsgs list*.');
       a.rmsgs.splice(i, 1); saveA(); rearmRmsgs(ctx.from);
-      return await say(ctx, '🗑️ Recurring message delete kar diya.');
+      return await say(ctx, '🗑️ Recurring message deleted.');
     }
     if (!q || /^list$/i.test(q)) {
-      if (!a.rmsgs.length) return await say(ctx, '🔁 *Recurring Messages*\n\nKoi nahi set.\nIstamal: *rmsgs <30m|1h|1d> <text>*\nMisal: *rmsgs 1h Pani peena na bhoolein! 💧*');
-      return await say(ctx, '🔁 *Recurring:*\n' + a.rmsgs.map((r, i) => (i + 1) + '. har ' + fmtDur(r.ms) + ' — ' + r.text.slice(0, 60)).join('\n'));
+      if (!a.rmsgs.length) return await say(ctx, '🔁 *Recurring Messages*\n\nNone set.\nUsage: *rmsgs <30m|1h|1d> <text>*\nExample: *rmsgs 1h Remember to drink water! 💧*');
+      return await say(ctx, '🔁 *Recurring:*\n' + a.rmsgs.map((r, i) => (i + 1) + '. every ' + fmtDur(r.ms) + ' — ' + r.text.slice(0, 60)).join('\n'));
     }
     m = /^(\S+)\s+([\s\S]+)$/.exec(q);
-    if (!m) return await say(ctx, '🔁 *Recurring Messages*\n\nIstamal: *rmsgs <30m|1h|1d> <text>*');
+    if (!m) return await say(ctx, '🔁 *Recurring Messages*\n\nUsage: *rmsgs <30m|1h|1d> <text>*');
     const ms = parseDelay(m[1]);
-    if (ms === null || ms < 60000) return await say(ctx, '❌ Waqt ghalat hai — kam az kam 1m, zyada se zyada 7d.');
-    if (a.rmsgs.length >= 10) return await say(ctx, '❌ Zyada se zyada 10 recurring messages.');
+    if (ms === null || ms < 60000) return await say(ctx, '❌ Invalid interval — min 1m, max 7d.');
+    if (a.rmsgs.length >= 10) return await say(ctx, '❌ Maximum 10 recurring messages allowed.');
     a.rmsgs.push({ text: m[2].trim().slice(0, 500), ms }); saveA(); rearmRmsgs(ctx.from);
-    await say(ctx, '✅ Har *' + fmtDur(ms) + '* ye message bheja jayega.');
+    await say(ctx, '✅ Scheduled every *' + fmtDur(ms) + '*.');
   }),
   recurringmsg: 'rmsgs',
 
@@ -447,34 +447,34 @@ const HANDLERS = {
     let m = /^set\s+([\s\S]+)$/i.exec(q);
     if (m) {
       a.bizwelcome = m[1].trim().slice(0, 1000); saveA();
-      return await say(ctx, '✅ Business welcome template save ho gaya.\nBhejne ke liye: *welcomebiz send <number>*');
+      return await say(ctx, '✅ Business welcome template saved.\nTo send: *welcomebiz send <number>*');
     }
     m = /^send\s+(\+?\d[\d\s-]*)$/i.exec(q);
     if (m) {
-      if (!a.bizwelcome) return await say(ctx, '❌ Pehle template set karein: *welcomebiz set <text>*');
+      if (!a.bizwelcome) return await say(ctx, '❌ Set a template first: *welcomebiz set <text>*');
       const jid = toJid(m[1]);
-      if (!jid) return await say(ctx, '❌ Number ghalat hai.');
+      if (!jid) return await say(ctx, '❌ Invalid number.');
       try { await ctx.bot.sock.sendMessage(jid, { text: a.bizwelcome }); }
-      catch { return await say(ctx, '❌ DM nahi bheja ja saka.'); }
-      return await say(ctx, '✅ Welcome DM bhej diya → ' + jid.split('@')[0]);
+      catch { return await say(ctx, '❌ Could not send DM.'); }
+      return await say(ctx, '✅ Welcome DM sent → ' + jid.split('@')[0]);
     }
-    await say(ctx, '💼 *Business Welcome*\n\n• *welcomebiz set <text>* — template save karein\n• *welcomebiz send <number>* — naye customer ko DM');
+    await say(ctx, '💼 *Business Welcome*\n\n• *welcomebiz set <text>* — save template\n• *welcomebiz send <number>* — DM a new customer');
   }),
   bizwelcome: 'welcomebiz',
 
   // ---- 19. persona ----
   persona: safe(async (ctx, query) => {
     const styles = {
-      funny: 'Ek mazahiya desi dost ki tarah jawab do.',
-      formal: 'Nihayat tameez aur formal lehjay mein jawab do.',
-      teacher: 'Ek sabar ustad ki tarah samjhao.',
-      poet: 'Shaairana andaz mein jawab do.',
+      funny: 'Reply like a witty, humorous friend.',
+      formal: 'Reply in a polite, formal tone.',
+      teacher: 'Explain clearly like a patient teacher.',
+      poet: 'Reply in a poetic style.',
     };
     const q = String(query || '').trim().toLowerCase();
     if (/^off$/.test(q)) {
       const p = readData(PERSONA_FILE, {});
       delete p[ctx.from]; writeData(PERSONA_FILE, p);
-      return await say(ctx, '🎭 Persona *OFF* — bot normal andaz mein baat karega.');
+      return await say(ctx, '🎭 Persona *OFF* — bot will reply normally.');
     }
     if (styles[q]) {
       const p = readData(PERSONA_FILE, {});
@@ -483,7 +483,7 @@ const HANDLERS = {
     }
     const p = readData(PERSONA_FILE, {});
     const cur = p[ctx.from];
-    await say(ctx, '🎭 *Bot ka Andaz*\n\nMojooda: ' + (cur ? '*' + cur + '*' : 'normal') + '\n\n• *persona funny* — mazahiya dost\n• *persona formal* — tehzeeb wala\n• *persona teacher* — ustad ki tarah\n• *persona poet* — shaairana\n• *persona off*');
+    await say(ctx, '🎭 *Bot Persona*\n\nCurrent: ' + (cur ? '*' + cur + '*' : 'normal') + '\n\n• *persona funny* — witty friend\n• *persona formal* — polite & formal\n• *persona teacher* — patient teacher\n• *persona poet* — poetic style\n• *persona off*');
   }),
   botstyle: 'persona',
 
@@ -492,14 +492,14 @@ const HANDLERS = {
     const my = U[ctx.sender] || 0;
     const sorted = Object.entries(U).sort((a, b) => b[1] - a[1]);
     const rank = sorted.findIndex(([id]) => id === ctx.sender) + 1;
-    await say(ctx, '📈 *Aapki Usage*\n\n💬 Messages: ' + my + '\n🏆 Rank: ' + (rank || '—') + ' / ' + sorted.length);
+    await say(ctx, '📈 *Your Usage*\n\n💬 Messages: ' + my + '\n🏆 Rank: ' + (rank || '—') + ' / ' + sorted.length);
   }),
   mystats: 'myusage',
 
   // ---- 21. exportchat ----
   exportchat: safe(async (ctx, query) => {
     const L = [];
-    L.push('AwaisxBot — Aapka Data Export');
+    L.push('AwaisxBot — Your Data Export');
     L.push('Date: ' + new Date().toLocaleString('en-PK', { timeZone: 'Asia/Karachi' }));
     L.push('User: ' + ctx.sender);
     L.push('');
@@ -509,7 +509,7 @@ const HANDLERS = {
     const pushObj = (title, obj) => {
       L.push('--- ' + title + ' ---');
       const keys = Object.keys(obj || {});
-      if (!keys.length) { L.push('(koi data nahi)'); }
+      if (!keys.length) { L.push('(no data)'); }
       else for (const k of keys.slice(0, 200)) {
         let v = obj[k];
         try { v = JSON.stringify(v); } catch { v = String(v); }
@@ -525,8 +525,8 @@ const HANDLERS = {
     L.push('Messages: ' + (U[ctx.sender] || 0));
     const buf = Buffer.from(L.join('\n'), 'utf-8');
     try {
-      await ctx.bot.sendMessage(ctx.from, { document: buf, mimetype: 'text/plain', fileName: 'awaxbot-data.txt', caption: '📦 Aapka data export tayyar hai!' });
-    } catch { await say(ctx, '❌ File nahi bheji ja saki.'); }
+      await ctx.bot.sendMessage(ctx.from, { document: buf, mimetype: 'text/plain', fileName: 'awaxbot-data.txt', caption: '📦 Your data export is ready!' });
+    } catch { await say(ctx, '❌ Could not send file.'); }
   }),
   chatbackup: 'exportchat',
 
@@ -535,13 +535,13 @@ const HANDLERS = {
     await say(ctx,
       '🔌 *Bot HTTP API*\n\n' +
       'POST /api/bot/send  {to, text}\n' +
-      'Dashboard server par chalta hai (auth required).\n\n' +
-      'Misal:\n' +
+      'Runs on the dashboard server (auth required).\n\n' +
+      'Example:\n' +
       'curl -X POST http://localhost:3000/api/bot/send \\\n' +
       '  -u awax:PASS \\\n' +
       "  -H 'Content-Type: application/json' \\\n" +
-      '  -d \'{"to":"923001234567","text":"Salam"}\'\n\n' +
-      '⚠️ Ye route server.js mein integrator add karega.');
+      '  -d \'{"to":"923001234567","text":"Hello"}\'\n\n' +
+      '⚠️ This route is configured in server.js.');
   }),
   apiinfo: 'botapi',
 };
@@ -552,18 +552,18 @@ async function doPin(ctx, type) {
   const qk = ci?.stanzaId;
   if (!qk) {
     await say(ctx, type === 1
-      ? '📌 *Pin*\n\nKisi message par *reply* karke *pin* likhein.'
-      : '📌 *Unpin*\n\nKisi pinned message par *reply* karke *unpin* likhein.');
+      ? '📌 *Pin*\n\nReply to a message with *pin*.'
+      : '📌 *Unpin*\n\nReply to a pinned message with *unpin*.');
     return;
   }
   try {
     await ctx.bot.sock.sendMessage(ctx.from, {
       pin: { key: { remoteJid: ctx.msg.key.remoteJid, id: qk, participant: ci.participant || ctx.msg.key.participant }, type },
     });
-    await say(ctx, type === 1 ? '📌 Message pin kar diya.' : '📌 Pin hata diya.');
+    await say(ctx, type === 1 ? '📌 Message pinned.' : '📌 Message unpinned.');
   } catch (e) {
     console.error('[batch4] pin:', e.message);
-    await say(ctx, '❌ Pin nahi ho saka — bot ko admin rights chahiye.');
+    await say(ctx, '❌ Could not pin — bot needs admin rights.');
   }
 }
 
@@ -654,7 +654,7 @@ export async function onMessage(ctx) {
               const lastW = spamWarned.get(k) || 0;
               if (now - lastW > 60000) {
                 spamWarned.set(k, now);
-                await ctx.bot.sock.sendMessage(from, { text: '🐢 Slow down! Itni jaldi messages mat bhejein.' }).catch(() => {});
+                await ctx.bot.sock.sendMessage(from, { text: '🐢 Slow down! Please stop spamming.' }).catch(() => {});
               }
             }
           }
@@ -695,7 +695,7 @@ export async function onMessage(ctx) {
             const k = from + '|' + jid, now = Date.now();
             if (now - (afkWarned.get(k) || 0) > 10 * 60000) {
               afkWarned.set(k, now);
-              await say(ctx, '💤 @' + jid.split('@')[0] + ' AFK hain: ' + afk.reason, [jid]).catch(() => {});
+              await say(ctx, '💤 @' + jid.split('@')[0] + ' is AFK: ' + afk.reason, [jid]).catch(() => {});
             }
           }
         }
@@ -712,7 +712,7 @@ export async function onMessage(ctx) {
             const k = from + '|' + w, now = Date.now();
             if (now - (kwWarned.get(k) || 0) > 5 * 60000) {
               kwWarned.set(k, now);
-              await ctx.bot.sock.sendMessage(from, { text: "🔔 Keyword alert: '" + w + "' mila!" }).catch(() => {});
+              await ctx.bot.sock.sendMessage(from, { text: "🔔 Keyword alert: '" + w + "' detected!" }).catch(() => {});
             }
           }
         }
@@ -798,7 +798,7 @@ setInterval(async () => {
       if (!todays.length) continue;
       a._bdaySent = dk; saveA();
       for (const b of todays) {
-        try { await liveSock.sendMessage(chatId, { text: '🎂 Aaj *' + b.name + '* ki birthday hai! 🎉🎊\nJanam din mubarak ho!' }); } catch { /* ignore */ }
+        try { await liveSock.sendMessage(chatId, { text: '🎂 Happy Birthday *' + b.name + '*! 🎉🎊\nWishing you a wonderful day!' }); } catch { /* ignore */ }
       }
     }
   } catch (e) { console.error('[batch4] bday tick:', e.message); }
@@ -858,53 +858,53 @@ export const MENU_SECTION = `🛡️ *16. Group Control*
 • *antispam on|off* ➔ Flood control
 • *welcome set <text>* ➔ Custom welcome
 • *goodbye set <text>* ➔ Goodbye message
-• *afk <wajah>* ➔ AFK mode
+• *afk <reason>* ➔ AFK mode
 • *autoreact on|off* ➔ Auto emoji reacts
 • *slowmode <sec>* ➔ Slow mode
-• *nightmode <22> <7>* ➔ Raat ko auto-mute
+• *nightmode <22> <7>* ➔ Auto-mute at night
 • *groupstats* ➔ Group analytics
-• *inactive <days>* ➔ Khamosh members
-• *bday add <naam> <DD-MM>* ➔ Birthday alerts
-• *pin* ➔ Message pin (reply)
-• *unpin* ➔ Message unpin (reply)
+• *inactive <days>* ➔ Inactive members
+• *bday add <name> <DD-MM>* ➔ Birthday alerts
+• *pin* ➔ Pin message (reply)
+• *unpin* ➔ Unpin message (reply)
 • *pollsched <10m> <Q> | <A>* ➔ Scheduled poll
 
 ⚙️ *17. Automation*
 • *rss add <url>* ➔ RSS auto-post
-• *keyword add <lafz>* ➔ Keyword alerts
+• *keyword add <word>* ➔ Keyword alerts
 • *fwd set <number>* ➔ Auto-forward
 • *rmsgs <1h> <text>* ➔ Recurring messages
 • *welcomebiz send <num>* ➔ Business welcome DM
-• *persona <funny|poet>* ➔ Bot ka andaz
-• *myusage* ➔ Aapki usage stats
-• *exportchat* ➔ Apna data download
+• *persona <funny|poet>* ➔ Bot persona
+• *myusage* ➔ Your usage stats
+• *exportchat* ➔ Download your data
 • *botapi* ➔ HTTP API info`;
 
 export const WEB_COMMANDS = [
-  { command: 'antilink', title: 'Anti-Link', usage: 'antilink on|off', example: 'antilink on', section: 'Group Control', admin: true, desc: 'Group mein links auto-delete (admin ke ilawa)' },
-  { command: 'antispam', title: 'Anti-Spam', usage: 'antispam on|off', example: 'antispam on', section: 'Group Control', admin: true, desc: '10 sec mein 5+ messages par flood control' },
-  { command: 'welcome', title: 'Welcome Card', usage: 'welcome set <text>', example: 'welcome set Khush aamdeed @user! 🎉', section: 'Group Control', admin: true, desc: 'Naye member ke liye custom welcome (@user = naam)' },
-  { command: 'goodbye', title: 'Goodbye Message', usage: 'goodbye set <text>', example: 'goodbye set Allah Hafiz! 👋', section: 'Group Control', admin: true, desc: 'Member ke janay par auto goodbye' },
-  { command: 'afk', title: 'AFK Mode', usage: 'afk <wajah>', example: 'afk namaz parh raha hun', section: 'Group Control', admin: false, desc: 'Door hon to auto-reply; mention par wajah bataye' },
-  { command: 'autoreact', title: 'Auto-React', usage: 'autoreact on|off', example: 'autoreact on', section: 'Group Control', admin: true, desc: 'Har message par random emoji react' },
-  { command: 'slowmode', title: 'Slow Mode', usage: 'slowmode <seconds>', example: 'slowmode 30', section: 'Group Control', admin: true, desc: 'Members ke darmiyan waqfa lazmi (admin exempt)' },
-  { command: 'nightmode', title: 'Night Mode', usage: 'nightmode <band> <khula>', example: 'nightmode 22 7', section: 'Group Control', admin: true, desc: 'Raat ko group auto-mute, subah auto-open (bot admin lazmi)' },
-  { command: 'groupstats', title: 'Group Stats', usage: 'groupstats', example: 'groupstats', section: 'Group Control', admin: false, desc: 'Aaj ke messages, joins aur leaves' },
-  { command: 'inactive', title: 'Inactive Members', usage: 'inactive <days>', example: 'inactive 7', section: 'Group Control', admin: true, desc: 'Khamosh members ki list' },
-  { command: 'birthday', title: 'Birthday Alerts', usage: 'bday add <naam> <DD-MM>', example: 'bday add Ali 15-08', section: 'Group Control', admin: false, desc: 'Subah 9 baje birthday alert' },
-  { command: 'pinmsg', title: 'Pin Message', usage: 'pin (reply karke)', example: 'pin', section: 'Group Control', admin: true, desc: 'Reply kiye gaye message ko pin karein (unpin se hatayein)' },
-  { command: 'unpin', title: 'Unpin Message', usage: 'unpin (reply karke)', example: 'unpin', section: 'Group Control', admin: true, desc: 'Pinned message ko unpin karein' },
-  { command: 'groupstatus', title: 'Group Status', usage: 'gstatus', example: 'gstatus', section: 'Group Control', admin: false, desc: 'Group security audit, bot rights aur member count dekhein' },
-  { command: 'pollsched', title: 'Scheduled Poll', usage: 'pollsched <10m|2h|1d> <Q> | <A> | <B>', example: 'pollsched 10m Chai ya coffee? | Chai | Coffee', section: 'Group Control', admin: true, desc: 'Muqarrar waqt baad poll bhejein' },
-  { command: 'rsswatch', title: 'RSS Watch', usage: 'rss add <url>', example: 'rss add https://feeds.bbci.co.uk/news/rss.xml', section: 'Automation', admin: false, desc: 'Har 15 min mein nayi khabrein auto-post' },
-  { command: 'keywordalert', title: 'Keyword Alerts', usage: 'keyword add <lafz>', example: 'keyword add match', section: 'Automation', admin: false, desc: 'Lafz kahin aaye to foran alert' },
-  { command: 'fwd', title: 'Auto-Forward', usage: 'fwd set <number>', example: 'fwd set 03001234567', section: 'Automation', admin: false, desc: 'Is chat ke messages doosre number par bhejein' },
-  { command: 'rmsgs', title: 'Recurring Messages', usage: 'rmsgs <30m|1h|1d> <text>', example: 'rmsgs 1h Pani peete rahein! 💧', section: 'Automation', admin: false, desc: 'Har muqarrar waqt baad message dohrayein' },
-  { command: 'welcomebiz', title: 'Business Welcome', usage: 'welcomebiz send <num>', example: 'welcomebiz send 03001234567', section: 'Automation', admin: false, desc: 'Naye customer ko welcome DM bhejein' },
-  { command: 'persona', title: 'Bot Persona', usage: 'persona <funny|formal|teacher|poet>', example: 'persona funny', section: 'Automation', admin: false, desc: 'Bot ke baat karne ka andaz badlein' },
-  { command: 'myusage', title: 'My Usage', usage: 'myusage', example: 'myusage', section: 'Automation', admin: false, desc: 'Aapke messages ki tadad aur rank' },
-  { command: 'exportchat', title: 'Export Chat Data', usage: 'exportchat', example: 'exportchat', section: 'Automation', admin: false, desc: 'Apna sara bot data .txt file mein download karein' },
-  { command: 'botapi', title: 'Bot HTTP API', usage: 'botapi', example: 'botapi', section: 'Automation', admin: false, desc: 'POST /api/bot/send ka istemal tareeqa' },
+  { command: 'antilink', title: 'Anti-Link', usage: 'antilink on|off', example: 'antilink on', section: 'Group Control', admin: true, desc: 'Auto-delete links in group (admins exempt)' },
+  { command: 'antispam', title: 'Anti-Spam', usage: 'antispam on|off', example: 'antispam on', section: 'Group Control', admin: true, desc: 'Flood control for 5+ messages in 10s' },
+  { command: 'welcome', title: 'Welcome Card', usage: 'welcome set <text>', example: 'welcome set Welcome @user! 🎉', section: 'Group Control', admin: true, desc: 'Custom welcome for new members (@user = name)' },
+  { command: 'goodbye', title: 'Goodbye Message', usage: 'goodbye set <text>', example: 'goodbye set Goodbye! 👋', section: 'Group Control', admin: true, desc: 'Auto goodbye when a member leaves' },
+  { command: 'afk', title: 'AFK Mode', usage: 'afk <reason>', example: 'afk out for lunch', section: 'Group Control', admin: false, desc: 'Auto-reply with reason when mentioned' },
+  { command: 'autoreact', title: 'Auto-React', usage: 'autoreact on|off', example: 'autoreact on', section: 'Group Control', admin: true, desc: 'React to every message with a random emoji' },
+  { command: 'slowmode', title: 'Slow Mode', usage: 'slowmode <seconds>', example: 'slowmode 30', section: 'Group Control', admin: true, desc: 'Cooldown between member messages (admins exempt)' },
+  { command: 'nightmode', title: 'Night Mode', usage: 'nightmode <close> <open>', example: 'nightmode 22 7', section: 'Group Control', admin: true, desc: 'Auto-mute group at night, reopen in morning (bot admin required)' },
+  { command: 'groupstats', title: 'Group Stats', usage: 'groupstats', example: 'groupstats', section: 'Group Control', admin: false, desc: "Today's messages, joins, and leaves" },
+  { command: 'inactive', title: 'Inactive Members', usage: 'inactive <days>', example: 'inactive 7', section: 'Group Control', admin: true, desc: 'List inactive members' },
+  { command: 'birthday', title: 'Birthday Alerts', usage: 'bday add <name> <DD-MM>', example: 'bday add Ali 15-08', section: 'Group Control', admin: false, desc: 'Birthday alert at 9 AM' },
+  { command: 'pinmsg', title: 'Pin Message', usage: 'pin (reply to msg)', example: 'pin', section: 'Group Control', admin: true, desc: 'Pin the replied message (unpin to remove)' },
+  { command: 'unpin', title: 'Unpin Message', usage: 'unpin (reply to msg)', example: 'unpin', section: 'Group Control', admin: true, desc: 'Unpin a pinned message' },
+  { command: 'groupstatus', title: 'Group Status', usage: 'gstatus', example: 'gstatus', section: 'Group Control', admin: false, desc: 'View group security audit, bot rights, and member count' },
+  { command: 'pollsched', title: 'Scheduled Poll', usage: 'pollsched <10m|2h|1d> <Q> | <A> | <B>', example: 'pollsched 10m Tea or coffee? | Tea | Coffee', section: 'Group Control', admin: true, desc: 'Send a poll after a scheduled delay' },
+  { command: 'rsswatch', title: 'RSS Watch', usage: 'rss add <url>', example: 'rss add https://feeds.bbci.co.uk/news/rss.xml', section: 'Automation', admin: false, desc: 'Auto-post latest news every 15 mins' },
+  { command: 'keywordalert', title: 'Keyword Alerts', usage: 'keyword add <word>', example: 'keyword add match', section: 'Automation', admin: false, desc: 'Instant alert when a keyword appears' },
+  { command: 'fwd', title: 'Auto-Forward', usage: 'fwd set <number>', example: 'fwd set 03001234567', section: 'Automation', admin: false, desc: 'Forward messages from this chat to another number' },
+  { command: 'rmsgs', title: 'Recurring Messages', usage: 'rmsgs <30m|1h|1d> <text>', example: 'rmsgs 1h Stay hydrated! 💧', section: 'Automation', admin: false, desc: 'Repeat a message at a fixed interval' },
+  { command: 'welcomebiz', title: 'Business Welcome', usage: 'welcomebiz send <num>', example: 'welcomebiz send 03001234567', section: 'Automation', admin: false, desc: 'Send a welcome DM to a new customer' },
+  { command: 'persona', title: 'Bot Persona', usage: 'persona <funny|formal|teacher|poet>', example: 'persona funny', section: 'Automation', admin: false, desc: 'Change the bot reply style' },
+  { command: 'myusage', title: 'My Usage', usage: 'myusage', example: 'myusage', section: 'Automation', admin: false, desc: 'Your message count and rank' },
+  { command: 'exportchat', title: 'Export Chat Data', usage: 'exportchat', example: 'exportchat', section: 'Automation', admin: false, desc: 'Download all your bot data as a .txt file' },
+  { command: 'botapi', title: 'Bot HTTP API', usage: 'botapi', example: 'botapi', section: 'Automation', admin: false, desc: 'How to use POST /api/bot/send' },
 ];
 
 registerBatch({ MENU_SECTION, WEB_COMMANDS, HANDLERS, onMessage, onParticipantsUpdate });

@@ -3,7 +3,7 @@
 export const MENU_CATEGORIES = [
  {
   "num": 1,
-  "title": "Voice AI & Bolne Wala Bot",
+  "title": "Voice AI",
   "icon": "🎙️",
   "cmds": [
    {
@@ -50,12 +50,12 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "memecaption",
-    "desc": "Caption ka funny score",
+    "desc": "Funny caption score",
     "primary": true
    },
    {
     "name": "compliment",
-    "desc": "Tareef bhejein",
+    "desc": "Send a compliment",
     "primary": true
    },
    {
@@ -154,12 +154,12 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "spotidl",
-    "desc": "Spotify track se MP3",
+    "desc": "Spotify track to MP3",
     "primary": true
    },
    {
     "name": "ytpl",
-    "desc": "YouTube playlist ke pehle 3 songs",
+    "desc": "First 3 playlist songs",
     "primary": true
    },
    {
@@ -169,7 +169,7 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "audio",
-    "desc": "Video → MP3 (link ya reply)",
+    "desc": "Video → MP3 (link or reply)",
     "primary": true
    },
    {
@@ -184,27 +184,27 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "togif",
-    "desc": "Video se GIF banayein (reply)",
+    "desc": "Make GIF from video (reply)",
     "primary": true
    },
    {
     "name": "trim",
-    "desc": "Audio ka hissa kaat lein, misal 0:10-0:30 (reply)",
+    "desc": "Trim audio clip, e.g. 0:10-0:30 (reply)",
     "primary": true
    },
    {
     "name": "tez",
-    "desc": "Audio ki speed change karein (reply)",
+    "desc": "Change audio speed (reply)",
     "primary": true
    },
    {
     "name": "ringtone",
-    "desc": "Audio se ringtone banayein (reply)",
+    "desc": "Make ringtone from audio (reply)",
     "primary": true
    },
    {
     "name": "shrinkvideo",
-    "desc": "Video compress — size kam (reply)",
+    "desc": "Compress video (reply)",
     "primary": true
    }
   ]
@@ -226,7 +226,7 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "emojimix",
-    "desc": "Do emoji mix karein",
+    "desc": "Mix two emojis",
     "primary": true
    },
    {
@@ -236,32 +236,32 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "collage",
-    "desc": "Photo collage banayein",
+    "desc": "Make photo collage",
     "primary": true
    },
    {
     "name": "getdp",
-    "desc": "Profile picture dekhein",
+    "desc": "View profile picture",
     "primary": true
    },
    {
     "name": "setdp",
-    "desc": "Bot ki DP badlein (photo reply)",
+    "desc": "Change bot profile photo (reply)",
     "primary": true
    },
    {
     "name": "tourl",
-    "desc": "Upload aur link hasil karein (reply)",
+    "desc": "Upload and get link (reply)",
     "primary": true
    },
    {
     "name": "once",
-    "desc": "View-once dobara dekhein (reply)",
+    "desc": "Reopen view-once media (reply)",
     "primary": true
    },
    {
     "name": "save",
-    "desc": "Media save karein (reply)",
+    "desc": "Save media (reply)",
     "primary": true
    },
    {
@@ -276,17 +276,17 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "qr",
-    "desc": "QR code banayein",
+    "desc": "Create QR code",
     "primary": true
    },
    {
     "name": "shrinkphoto",
-    "desc": "Photo compress — size kam (reply)",
+    "desc": "Compress photo (reply)",
     "primary": true
    },
    {
     "name": "hdphoto",
-    "desc": "Photo enhance — 2x quality (reply)",
+    "desc": "Enhance photo 2x quality (reply)",
     "primary": true
    },
    {
@@ -296,7 +296,7 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "stickerpack",
-    "desc": "Sticker pack banayein",
+    "desc": "Create sticker pack",
     "primary": true
    },
    {
@@ -329,7 +329,7 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "tafseer",
-    "desc": "Urdu tafseer",
+    "desc": "Quran tafseer",
     "primary": true
    },
    {
@@ -339,7 +339,7 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "quransearch",
-    "desc": "Quran mein lafz search",
+    "desc": "Search word in Quran",
     "primary": true
    },
    {
@@ -354,17 +354,17 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "dua",
-    "desc": "Masnoon duas",
+    "desc": "Daily duas",
     "primary": true
    },
    {
     "name": "dhikr",
-    "desc": "Zikr counter",
+    "desc": "Dhikr counter",
     "primary": true
    },
    {
     "name": "wudu",
-    "desc": "Wudu / ghusl tareeqa",
+    "desc": "Wudu & ghusl guide",
     "primary": true
    },
    {
@@ -374,12 +374,12 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "prayermonth",
-    "desc": "Monthly namaz timetable",
+    "desc": "Monthly prayer timetable",
     "primary": true
    },
    {
     "name": "prayeralert",
-    "desc": "Namaz alerts (5 min pehle)",
+    "desc": "Prayer alerts (5 min early)",
     "primary": true
    },
    {
@@ -419,7 +419,7 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "khwab",
-    "desc": "Khwab ki tabeer",
+    "desc": "Dream interpretation",
     "primary": true
    }
   ]
@@ -461,12 +461,12 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "bmi",
-    "desc": "BMI calculator (wazan kg, qad cm)",
+    "desc": "BMI calculator (weight kg, height cm)",
     "primary": true
    },
    {
     "name": "age",
-    "desc": "Umar calculator + agli birthday",
+    "desc": "Age & birthday calculator",
     "primary": true
    },
    {
@@ -481,7 +481,7 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "clock",
-    "desc": "Time dekhein",
+    "desc": "Check current time",
     "primary": true
    },
    {
@@ -506,17 +506,17 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "short",
-    "desc": "Link chota karein",
+    "desc": "Shorten URL",
     "primary": true
    },
    {
     "name": "qrscan",
-    "desc": "QR code wali photo scan karein (reply)",
+    "desc": "Scan QR from photo (reply)",
     "primary": true
    },
    {
     "name": "barcode",
-    "desc": "Text se barcode image banayein",
+    "desc": "Create barcode image",
     "primary": true
    },
    {
@@ -526,27 +526,27 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "screenshot",
-    "desc": "Screenshot lein",
+    "desc": "Take screenshot",
     "primary": true
    },
    {
     "name": "userinfo",
-    "desc": "Apki info",
+    "desc": "Your info",
     "primary": true
    },
    {
     "name": "checknum",
-    "desc": "Number WhatsApp par hai?",
+    "desc": "Check WhatsApp number",
     "primary": true
    },
    {
     "name": "numinfo",
-    "desc": "Pakistani SIM ka carrier maloom karein",
+    "desc": "Check SIM carrier",
     "primary": true
    },
    {
     "name": "passgen",
-    "desc": "Mazboot random password (default 16)",
+    "desc": "Strong random password (default 16)",
     "primary": true
    },
    {
@@ -561,7 +561,7 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "sitedown",
-    "desc": "Website up hai ya down?",
+    "desc": "Check website status",
     "primary": true
    },
    {
@@ -664,12 +664,12 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "add",
-    "desc": "Member add karein",
+    "desc": "Add group member",
     "primary": true
    },
    {
     "name": "kick",
-    "desc": "User ban karein",
+    "desc": "Kick/ban user",
     "primary": true
    },
    {
@@ -679,12 +679,12 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "block",
-    "desc": "User block karein",
+    "desc": "Block user",
     "primary": true
    },
    {
     "name": "unblock",
-    "desc": "Unblock karein",
+    "desc": "Unblock user",
     "primary": true
    },
    {
@@ -694,7 +694,7 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "unban",
-    "desc": "Ban khatam karein",
+    "desc": "Unban user",
     "primary": true
    },
    {
@@ -784,7 +784,7 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "groupicon",
-    "desc": "Group icon badlein (admin)",
+    "desc": "Change group icon (admin)",
     "primary": true
    },
    {
@@ -871,7 +871,7 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "ocr",
-    "desc": "Photo se text nikalein",
+    "desc": "Extract text from photo",
     "primary": true
    },
    {
@@ -881,12 +881,12 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "askdoc",
-    "desc": "Reply kiye message se sawal",
+    "desc": "Ask about replied message",
     "primary": true
    },
    {
     "name": "summarize",
-    "desc": "Text ka khulasa",
+    "desc": "Summarize text",
     "primary": true
    },
    {
@@ -921,7 +921,7 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "kahani",
-    "desc": "Bachon ki kahani",
+    "desc": "Kids story",
     "primary": true
    },
    {
@@ -947,7 +947,7 @@ export const MENU_CATEGORIES = [
   ,
    {
     "name": "horoscope",
-    "desc": "Daily sitara (fun)",
+    "desc": "Daily horoscope (fun)",
     "primary": true
    },
    {
@@ -969,12 +969,12 @@ export const MENU_CATEGORIES = [
   "cmds": [
    {
     "name": "8ball",
-    "desc": "Magic 8-ball jawab",
+    "desc": "Magic 8-ball answers",
     "primary": true
    },
    {
     "name": "emojimovie",
-    "desc": "Emoji se movie guess",
+    "desc": "Guess movie from emojis",
     "primary": true
    },
    {
@@ -999,7 +999,7 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "rps",
-    "desc": "Pathar kaichi kagaz",
+    "desc": "Rock paper scissors",
     "primary": true
    },
    {
@@ -1009,12 +1009,12 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "scramble",
-    "desc": "Ulte lafz seedhe karein",
+    "desc": "Unscramble words",
     "primary": true
    },
    {
     "name": "truthdare",
-    "desc": "Truth ya dare",
+    "desc": "Truth or dare",
     "primary": true
    },
    {
@@ -1196,12 +1196,12 @@ export const MENU_CATEGORIES = [
   "cmds": [
    {
     "name": "attendance",
-    "desc": "Hazri lagayein",
+    "desc": "Mark attendance",
     "primary": true
    },
    {
     "name": "invoice",
-    "desc": "Invoice banayein",
+    "desc": "Create invoice",
     "primary": true
    },
    {
@@ -1231,12 +1231,12 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "expense",
-    "desc": "Kharcha hisab",
+    "desc": "Expense tracker",
     "primary": true
    },
    {
     "name": "ledger",
-    "desc": "Udhaar khata book",
+    "desc": "Credit ledger book",
     "primary": true
    },
    {
@@ -1276,7 +1276,7 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "review",
-    "desc": "Feedback jama karein",
+    "desc": "Submit feedback",
     "primary": true
    },
    {
@@ -1355,7 +1355,7 @@ export const MENU_CATEGORIES = [
   "cmds": [
    {
     "name": "water",
-    "desc": "Pani reminders (hourly 9am-10pm)",
+    "desc": "Water reminders (hourly 9am-10pm)",
     "primary": true
    },
    {
@@ -1381,7 +1381,7 @@ export const MENU_CATEGORIES = [
   ,
    {
     "name": "calories",
-    "desc": "Calories andaza",
+    "desc": "Calorie estimator",
     "primary": true
    },
    {
@@ -1391,12 +1391,12 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "workout",
-    "desc": "7-din workout plan",
+    "desc": "7-day workout plan",
     "primary": true
    },
    {
     "name": "recipe",
-    "desc": "Recipe banayein",
+    "desc": "Get a recipe",
     "primary": true
    },
    {
@@ -1468,12 +1468,12 @@ export const MENU_CATEGORIES = [
    },
    {
     "name": "loadshed",
-    "desc": "Bijli schedule",
+    "desc": "Power outage schedule",
     "primary": true
    },
    {
     "name": "rainalert",
-    "desc": "Barish alert (24h)",
+    "desc": "Rain alert (24h)",
     "primary": true
    },
    {

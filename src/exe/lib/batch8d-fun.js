@@ -544,7 +544,7 @@ HANDLERS['postchannel'] = safe(async (ctx, q) => {
     if (!jid.includes('@')) jid = jid + '@newsletter';
     data[ctx.from] = { channelJid: jid };
     writeData('batch8d-channel.json', data);
-    await say(ctx, `📢 *Channel set!*\n\nAb *postchannel <message>* se is channel par post hoga.\n\nChannel: ${jid}`);
+    await say(ctx, `📢 *Channel set!*\n\nUse *postchannel <message>* to post to this channel.\n\nChannel: ${jid}`);
     return;
   }
 
@@ -552,30 +552,30 @@ HANDLERS['postchannel'] = safe(async (ctx, q) => {
   if (!cfg?.channelJid) {
     await say(ctx,
       `📢 *Post to WhatsApp Channel*\n\n` +
-      `Pehle channel set karein:\n*postchannel set <channel-link>*\n\n` +
-      `Misaal: *postchannel set https://whatsapp.com/channel/0029Vb5aiit1NCrdTWQDXP3g*\n\n` +
-      `Phir post karein: *postchannel <message>*\n\n` +
-      `⚠️ Zaroori: bot ka number us channel ka admin hona chahiye.`
+      `First set your channel:\n*postchannel set <channel-link>*\n\n` +
+      `Example: *postchannel set https://whatsapp.com/channel/0029Vb5aiit1NCrdTWQDXP3g*\n\n` +
+      `Then post with: *postchannel <message>*\n\n` +
+      `⚠️ Note: the bot's number must be an admin of that channel.`
     );
     return;
   }
 
   if (!query) {
-    await say(ctx, `📢 *Post to Channel*\n\nIstamal: *postchannel <message>*\nMisaal: *postchannel New video out now!*`);
+    await say(ctx, `📢 *Post to Channel*\n\nUsage: *postchannel <message>*\nExample: *postchannel New video out now!*`);
     return;
   }
 
   try {
     await ctx.bot.sock.sendMessage(cfg.channelJid, { text: query });
-    await say(ctx, `✅ *Channel par post ho gaya!* 📢`);
+    await say(ctx, `✅ *Posted to channel!* 📢`);
   } catch (e) {
     console.error('[postchannel]', e.message);
     await say(ctx,
-      `❌ Post nahi ho saka.\n\n` +
-      `Wajuhat:\n` +
-      `• Bot ka number channel ka admin nahi hai\n` +
-      `• Channel ka link ghalat hai\n\n` +
-      `Channel par jayein → Admins → bot ka number admin banayein, phir dobara try karein.`
+      `❌ Could not post.\n\n` +
+      `Possible reasons:\n` +
+      `• The bot's number is not a channel admin\n` +
+      `• The channel link is invalid\n\n` +
+      `Go to your Channel → Admins → add the bot's number as admin, then try again.`
     );
   }
 });

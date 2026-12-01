@@ -4,7 +4,7 @@ const BRAND_FOOTER = '\n\n🤖 *Powered by Awais AI*';
 const BRAND_KEY = 'Awais AI';
 
 // Menu signatures used by the outbound guard to detect menu-type messages.
-const MENU_SIGS = ['🌟', 'Wapas jane ke liye', 'Kisi category ka number'];
+const MENU_SIGS = ['🌟', 'Wapas jane ke liye', 'Kisi category ka number', 'Type *.menu*', 'Send a category number'];
 
 function brandFooter() {
   return BRAND_FOOTER;

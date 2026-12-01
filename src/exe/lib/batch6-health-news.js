@@ -58,7 +58,7 @@ const safe = (fn) => async (ctx, query) => {
   try { await fn(ctx, query || ''); }
   catch (e) {
     console.error('[batch6] handler error:', e.message);
-    await reply(ctx, '⚠️ Kuch masla ho gaya, thodi dair baad dobara try karein.');
+    await reply(ctx, '⚠️ Something went wrong. Please try again later.');
   }
 };
 
@@ -92,7 +92,7 @@ function parseRSS(xml, max = 5) {
 
 // ---------------- 1. water / pani ----------------
 function usageWater(p) {
-  return `💧 *Pani Reminders*\n\n• *${p}water on* ➔ Har ghante (subah 9 – raat 10) pani ki yaad-dihani\n• *${p}water off* ➔ Reminders band\n• *${p}water log* ➔ Aaj ka ek glass count karein\n• *${p}water status* ➔ Aaj ki report`;
+  return `💧 *Water Reminders*\n\n• *${p}water on* ➔ Hourly water reminders (9 AM – 10 PM)\n• *${p}water off* ➔ Turn off reminders\n• *${p}water log* ➔ Log a glass of water today\n• *${p}water status* ➔ Today's intake report`;
 }
 async function hWater(ctx, query) {
   rememberBot(ctx);
@@ -105,11 +105,11 @@ async function hWater(ctx, query) {
   if (!q) return reply(ctx, usageWater(p));
   if (q === 'on') {
     st.on = true; d.water[ctx.from] = st; saveHealth(d);
-    return reply(ctx, '💧 *Pani reminders ON!* ✅\n\nAb har ghante (subah 9 – raat 10) yaad dilayenge: pani piyen! 🥛');
+    return reply(ctx, '💧 *Water reminders ON!* ✅\n\nI will remind you every hour (9 AM – 10 PM) to drink water! 🥛');
   }
   if (q === 'off') {
     st.on = false; d.water[ctx.from] = st; saveHealth(d);
-    return reply(ctx, '💧 Pani reminders *band* kar diye. Sehat ka khayal rakhiyega! 🙂');
+    return reply(ctx, '💧 Water reminders turned *OFF*. Stay healthy! 🙂');
   }
   if (q === 'log') {
     st.log = st.log || {};
@@ -117,20 +117,20 @@ async function hWater(ctx, query) {
     d.water[ctx.from] = st; saveHealth(d);
     const n = st.log[date];
     const msg = n >= 8
-      ? `🎉 *MashaAllah!* Aaj ${n} glass ho gaye — target poora! 💪`
-      : `💧 Glass count ho gaya! Aaj ab tak: *${n} glass* 🥛\nRoz 8-10 glass ka target rakhein.`;
+      ? `🎉 *Great job!* ${n} glasses today — daily goal reached! 💪`
+      : `💧 Logged! Today's total: *${n} glass${n === 1 ? '' : 'es'}* 🥛\nAim for 8–10 glasses a day.`;
     return reply(ctx, msg);
   }
   if (q === 'status') {
     const n = (st.log && st.log[date]) || 0;
-    return reply(ctx, `💧 *Pani Report (aaj)*\n\n🥛 Glass piye: *${n}*\n🔔 Reminders: ${st.on ? '*ON* ✅' : '*OFF* ❌'}\n\n${n < 8 ? 'Thora aur pani piyen! 💪' : 'Bohat khoob! 🎉'}`);
+    return reply(ctx, `💧 *Water Report (Today)*\n\n🥛 Glasses drunk: *${n}*\n🔔 Reminders: ${st.on ? '*ON* ✅' : '*OFF* ❌'}\n\n${n < 8 ? 'Drink a bit more water! 💪' : 'Awesome job! 🎉'}`);
   }
   return reply(ctx, usageWater(p));
 }
 
 // ---------------- 2. medicine / med / dawai ----------------
 function usageMed(p) {
-  return `💊 *Dawai Reminders*\n\n• *${p}med 09:00 Panadol* ➔ Roz subah 9 baje yaad-dihani\n• *${p}med list* ➔ Sari dawaiyan dekhein\n• *${p}med del 1* ➔ Number 1 wali dawai hatayein\n\n_Waqt 24-hour format mein likhein (masalan 21:30)._\n⏰ Waqt par dawai lena na bhoolein!`;
+  return `💊 *Medicine Reminders*\n\n• *${p}med 09:00 Panadol* ➔ Daily reminder at 9:00 AM\n• *${p}med list* ➔ View all reminders\n• *${p}med del 1* ➔ Remove reminder #1\n\n_Use 24-hour time format (e.g. 21:30)._\n⏰ Never miss a dose!`;
 }
 async function hMedicine(ctx, query) {
   rememberBot(ctx);
@@ -142,26 +142,26 @@ async function hMedicine(ctx, query) {
   if (!q) return reply(ctx, usageMed(p));
   const low = q.toLowerCase();
   if (low === 'list') {
-    if (!list.length) return reply(ctx, '💊 Koi dawai reminder set nahi hai.\n\n*' + p + 'med 09:00 Panadol* likh kar add karein.');
+    if (!list.length) return reply(ctx, '💊 No medicine reminders set.\n\nAdd one with *' + p + 'med 09:00 Panadol*.');
     const lines = list.map((m, i) => `*${i + 1}.* ⏰ ${m.time} — _${m.name}_`);
-    return reply(ctx, `💊 *Dawai Reminders*\n\n${lines.join('\n')}\n\nHatane ke liye: *${p}med del <number>*`);
+    return reply(ctx, `💊 *Medicine Reminders*\n\n${lines.join('\n')}\n\nTo remove: *${p}med del <number>*`);
   }
   const del = low.match(/^del(?:ete)?\s+(\d+)$/);
   if (del) {
     const n = parseInt(del[1], 10);
-    if (n < 1 || n > list.length) return reply(ctx, `⚠️ Number 1 se ${list.length} ke darmiyan likhein.`);
+    if (n < 1 || n > list.length) return reply(ctx, `⚠️ Enter a number between 1 and ${list.length}.`);
     const gone = list.splice(n - 1, 1)[0];
     d.meds[ctx.from] = list; saveHealth(d);
-    return reply(ctx, `🗑️ *${gone.name}* (${gone.time}) ka reminder hata diya.`);
+    return reply(ctx, `🗑️ Removed reminder for *${gone.name}* (${gone.time}).`);
   }
   const add = q.match(/^(\d{1,2}):(\d{2})\s+(.+)$/);
   if (!add) return reply(ctx, usageMed(p));
   const hh = parseInt(add[1], 10), mm = parseInt(add[2], 10);
-  if (hh > 23 || mm > 59) return reply(ctx, '⚠️ Waqt ghalat hai. 24-hour format use karein, masalan *21:30*.');
+  if (hh > 23 || mm > 59) return reply(ctx, '⚠️ Invalid time. Use 24-hour format, e.g. *21:30*.');
   const time = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
   list.push({ time, name: add[3].trim(), last: '' });
   d.meds[ctx.from] = list; saveHealth(d);
-  return reply(ctx, `💊 *Reminder set!* ✅\n\n⏰ Roz *${time}* baje: _${add[3].trim()}_\n\nWaqt par yaad dilaunga. 🤲`);
+  return reply(ctx, `💊 *Reminder set!* ✅\n\n⏰ Daily at *${time}*: _${add[3].trim()}_\n\nI will remind you on time. 🤲`);
 }
 
 // ---------------- 3. calories ----------------
@@ -169,9 +169,9 @@ async function hCalories(ctx, query) {
   rememberBot(ctx);
   const p = ctx.prefix || '!';
   const q = query.trim();
-  if (!q) return reply(ctx, `🔥 *Calories Andaza*\n\n*${p}calories 2 roti salan*\n*${p}calories 1 plate biryani*\n\nKhana likhein, andaza calories bata dunga.\n⚠️ _Yeh sirf andaza hoga, exact nahi._`);
-  const ai = await askAI(`Is khane ki calories ka andaza number mein do (sirf andaza, mukhtasar Roman Urdu mein, 3-4 line se zyada nahi): ${q}`, ctx.senderName);
-  return reply(ctx, `🔥 *Calories (andaza)*\n\n${ai}\n\n⚠️ _Yeh sirf andaza hai — exact calories ke liye nutritionist se ruju karein._`);
+  if (!q) return reply(ctx, `🔥 *Calorie Estimate*\n\n*${p}calories 2 eggs toast*\n*${p}calories 1 plate biryani*\n\nEnter a meal to get an estimated calorie count.\n⚠️ _Estimates only, not exact._`);
+  const ai = await askAI(`Estimate the calories in this food with a number breakdown (estimates only, concise English, max 3-4 lines): ${q}`, ctx.senderName);
+  return reply(ctx, `🔥 *Calories (estimate)*\n\n${ai}\n\n⚠️ _Estimate only — consult a nutritionist for exact values._`);
 }
 
 // ---------------- 4. workout / exercise ----------------
@@ -179,24 +179,24 @@ async function hWorkout(ctx, query) {
   rememberBot(ctx);
   const p = ctx.prefix || '!';
   const q = query.trim().toLowerCase();
-  if (!q) return reply(ctx, `🏋️ *Workout Plan*\n\n*${p}workout weight loss*\n*${p}workout muscle*\n*${p}workout general*\n\nGoal likhein — 7 din ka ghar par karne wala plan bana dunga.`);
+  if (!q) return reply(ctx, `🏋️ *Workout Plan*\n\n*${p}workout weight loss*\n*${p}workout muscle*\n*${p}workout general*\n\nEnter a goal for a 7-day home workout plan.`);
   const goal = ['weight loss', 'muscle', 'general'].includes(q) ? q : 'general fitness';
-  const ai = await askAI(`"${goal}" goal ke liye 7 din ka ghar par (bina gym) workout plan banao. Roman Urdu, mukhtasar, roz ki exercise naam + sets/reps ke sath. 15 line se zyada nahi.`, ctx.senderName);
-  return reply(ctx, `🏋️ *7-Din Workout Plan* (${goal})\n\n${ai}\n\n💪 _Roz thora thora — istiqamat hi kamyabi hai!_`);
+  const ai = await askAI(`Create a 7-day home workout plan (no gym required) for the goal "${goal}". Concise English, daily exercises with sets/reps. Max 15 lines.`, ctx.senderName);
+  return reply(ctx, `🏋️ *7-Day Workout Plan* (${goal})\n\n${ai}\n\n💪 _Consistency is the key to progress!_`);
 }
 
 // ---------------- 5. sleeplog / sleep / neend ----------------
 const SLEEP_TIPS = [
-  'Sone se 1 ghanta pehle mobile side par rakh dein. 📵',
-  'Roz ek hi waqt par soyin — routine neend behtar karti hai. 🕙',
-  'Chai/coffee sham 6 baje ke baad na piyen. ☕',
-  'Kamra thanda aur andhera rakhein. 🌙',
-  'Sone se pehle gehre saans lein ya halki walk karein. 🚶',
-  'Bhaari khana sone se 2-3 ghante pehle kha lein. 🍽️',
-  'Din mein zyada se zyada 20 min ki jhapki lein. 😴',
+  'Put your phone away 1 hour before bedtime. 📵',
+  'Sleep at the same time every night to build a routine. 🕙',
+  'Avoid tea or coffee after 6 PM. ☕',
+  'Keep your room cool and dark. 🌙',
+  'Try deep breathing or a light walk before bed. 🚶',
+  'Eat heavy meals at least 2–3 hours before sleeping. 🍽️',
+  'Keep daytime naps under 20 minutes. 😴',
 ];
 function usageSleep(p) {
-  return `😴 *Neend Tracker*\n\n• *${p}sleep 7.5* ➔ Aaj kitne ghante soye, log karein\n• *${p}sleep week* ➔ Pichle 7 din ki report + tip`;
+  return `😴 *Sleep Tracker*\n\n• *${p}sleep 7.5* ➔ Log today's sleep hours\n• *${p}sleep week* ➔ 7-day report + sleep tip`;
 }
 function dateNDaysAgo(n) {
   const dt = new Date(Date.now() - n * 86400000);
@@ -221,11 +221,11 @@ async function hSleep(ctx, query) {
       const dt = dateNDaysAgo(i);
       if (typeof mine[dt] === 'number') vals.push(mine[dt]);
     }
-    if (!vals.length) return reply(ctx, `😴 Pichle 7 din ka koi record nahi.\n\n*${p}sleep 7.5* likh kar aaj ki neend log karein.`);
+    if (!vals.length) return reply(ctx, `😴 No sleep logs in the last 7 days.\n\nLog today's sleep with *${p}sleep 7.5*.`);
     const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
     const tip = SLEEP_TIPS[Math.floor(Date.now() / 86400000) % SLEEP_TIPS.length];
-    const verdict = avg >= 7 ? '🎉 Bohat khoob — neend poori ho rahi hai!' : avg >= 6 ? '🙂 Theek hai, thori aur behtar ho sakti hai.' : '⚠️ Neend kam hai — sehat par asar parega!';
-    return reply(ctx, `😴 *Neend Report (7 din)*\n\n📊 Ausat: *${avg.toFixed(1)} ghante*/roz\n${verdict}\n\n💡 *Tip:* ${tip}`);
+    const verdict = avg >= 7 ? '🎉 Great job — well rested!' : avg >= 6 ? '🙂 Not bad, could use a bit more rest.' : '⚠️ Low sleep — take care of your health!';
+    return reply(ctx, `😴 *Sleep Report (7 days)*\n\n📊 Average: *${avg.toFixed(1)} hrs*/night\n${verdict}\n\n💡 *Tip:* ${tip}`);
   }
   const hrs = parseFloat(q);
   if (!isFinite(hrs) || hrs <= 0 || hrs > 24) return reply(ctx, usageSleep(p));
@@ -233,8 +233,8 @@ async function hSleep(ctx, query) {
   mine[date] = Math.round(hrs * 10) / 10;
   d.sleep[ctx.sender] = mine; saveHealth(d);
   const msg = hrs >= 7
-    ? `😴 *${hrs} ghante* log ho gaye — MashaAllah, neend poori! 🎉`
-    : `😴 *${hrs} ghante* log ho gaye.\n\n⚠️ 7-8 ghante ki neend sehat ke liye zaroori hai. Aaj jaldi so jayein! 🌙`;
+    ? `😴 Logged *${hrs} hrs* — great rest! 🎉`
+    : `😴 Logged *${hrs} hrs*.\n\n⚠️ 7–8 hours of sleep is recommended. Try turning in earlier tonight! 🌙`;
   return reply(ctx, msg);
 }
 
@@ -243,9 +243,9 @@ async function hRecipe(ctx, query) {
   rememberBot(ctx);
   const p = ctx.prefix || '!';
   const q = query.trim();
-  if (!q) return reply(ctx, `🍳 *Recipe Banayein*\n\n*${p}recipe aloo, pyaz, tamatar*\n*${p}recipe chicken, dahi, masale*\n\nGhar mein jo ajza (ingredients) hain wo likhein — asaan recipe steps ke sath bana dunga.`);
-  const ai = await askAI(`In ajza se ek asaan Desi recipe banao Roman Urdu mein, steps number kar ke, 12 line se zyada nahi: ${q}`, ctx.senderName);
-  return reply(ctx, `🍳 *Recipe*\n\n${ai}\n\n😋 _Khana tayyar — Allah barkat de!_`);
+  if (!q) return reply(ctx, `🍳 *Recipe Finder*\n\n*${p}recipe potatoes, onions, tomatoes*\n*${p}recipe chicken, yogurt, spices*\n\nList the ingredients you have for a simple step-by-step recipe.`);
+  const ai = await askAI(`Create an easy, tasty recipe using these ingredients in concise English with numbered steps, max 12 lines: ${q}`, ctx.senderName);
+  return reply(ctx, `🍳 *Recipe*\n\n${ai}\n\n😋 _Enjoy your meal!_`);
 }
 
 // ---------------- 7. stepchallenge / steps ----------------
@@ -258,21 +258,21 @@ async function hSteps(ctx, query) {
   const { date } = pktParts();
   const today = d.steps[ctx.from] || {};
   const board = today[date] || {};
-  if (!q) return reply(ctx, `👟 *Step Challenge*\n\n• *${p}steps 8500* ➔ Aaj ke qadam log karein\n• *${p}steps board* ➔ Aaj ka leaderboard 🏆\n\nRoz zyada chalein, sehat banayein! 💪`);
+  if (!q) return reply(ctx, `👟 *Step Challenge*\n\n• *${p}steps 8500* ➔ Log today's steps\n• *${p}steps board* ➔ Today's leaderboard 🏆\n\nWalk more every day and stay fit! 💪`);
   if (q === 'board' || q === 'leaderboard') {
     const entries = Object.entries(board).sort((a, b) => b[1].count - a[1].count).slice(0, 10);
-    if (!entries.length) return reply(ctx, `👟 Aaj ka leaderboard khaali hai.\n\n*${p}steps 5000* likh kar pehla qadam barhayein! 🏃`);
+    if (!entries.length) return reply(ctx, `👟 Today's leaderboard is empty.\n\nLog the first steps with *${p}steps 5000*! 🏃`);
     const medals = ['🥇', '🥈', '🥉'];
-    const lines = entries.map(([jid, e], i) => `${medals[i] || `*${i + 1}.*`} ${e.name} — *${fmtNum(e.count)}* qadam`);
-    return reply(ctx, `🏆 *Step Leaderboard (aaj)*\n\n${lines.join('\n')}\n\n👟 _Roz 10,000 qadam ka target rakhein!_`);
+    const lines = entries.map(([jid, e], i) => `${medals[i] || `*${i + 1}.*`} ${e.name} — *${fmtNum(e.count)}* steps`);
+    return reply(ctx, `🏆 *Step Leaderboard (Today)*\n\n${lines.join('\n')}\n\n👟 _Daily target: 10,000 steps!_`);
   }
   const n = parseInt(q.replace(/[^0-9]/g, ''), 10);
-  if (!isFinite(n) || n <= 0 || n > 200000) return reply(ctx, `⚠️ Qadam ki tadad likhein, masalan *${p}steps 8500*.`);
-  board[ctx.sender] = { name: ctx.senderName || 'Dost', count: n };
+  if (!isFinite(n) || n <= 0 || n > 200000) return reply(ctx, `⚠️ Enter a valid step count, e.g. *${p}steps 8500*.`);
+  board[ctx.sender] = { name: ctx.senderName || 'Friend', count: n };
   today[date] = board; d.steps[ctx.from] = today; saveHealth(d);
   const msg = n >= 10000
-    ? `🎉 *MashaAllah!* ${fmtNum(n)} qadam — 10,000 ka target poora! 🏆`
-    : `👟 *${fmtNum(n)} qadam* log ho gaye!\n\n${fmtNum(10000 - n)} aur — target 10,000 hai! 💪`;
+    ? `🎉 *Awesome!* ${fmtNum(n)} steps — 10,000 daily goal reached! 🏆`
+    : `👟 Logged *${fmtNum(n)} steps*!\n\n${fmtNum(10000 - n)} more to reach 10,000! 💪`;
   return reply(ctx, msg);
 }
 
@@ -282,11 +282,11 @@ async function hPakNews(ctx, query) {
   try {
     const xml = await fetchText('https://news.google.com/rss/search?q=Pakistan&hl=en-PK&gl=PK&ceid=PK:en');
     const items = parseRSS(xml, 5);
-    if (!items.length) return reply(ctx, '📰 Abhi khabrein nahi mil sakin. Thodi dair baad try karein.');
+    if (!items.length) return reply(ctx, '📰 No headlines available right now. Try again later.');
     const lines = items.map((it, i) => `*${i + 1}.* ${it.title}`);
     return reply(ctx, `📰 *Pakistan Headlines*\n\n${lines.join('\n\n')}`);
   } catch (e) {
-    return reply(ctx, '📰 Khabrein lane mein masla hua. Thodi dair baad dobara try karein.');
+    return reply(ctx, '📰 Could not fetch news. Please try again later.');
   }
 }
 
@@ -296,11 +296,11 @@ async function hCricket(ctx, query) {
   try {
     const xml = await fetchText('https://news.google.com/rss/search?q=cricket%20live%20score&hl=en-PK&gl=PK&ceid=PK:en');
     const items = parseRSS(xml, 5);
-    if (!items.length) return reply(ctx, '🏏 Abhi cricket updates nahi mil sakin. Thodi dair baad try karein.');
+    if (!items.length) return reply(ctx, '🏏 No cricket updates available right now. Try again later.');
     const lines = items.map((it, i) => `*${i + 1}.* ${it.title}`);
-    return reply(ctx, `🏏 *Cricket Updates*\n\n⚠️ _Live score API available nahi — taaza headlines:_\n\n${lines.join('\n\n')}`);
+    return reply(ctx, `🏏 *Cricket Updates*\n\n⚠️ _Live score API unavailable — latest headlines:_\n\n${lines.join('\n\n')}`);
   } catch (e) {
-    return reply(ctx, '🏏 Cricket updates lane mein masla hua. Thodi dair baad dobara try karein.');
+    return reply(ctx, '🏏 Could not fetch cricket updates. Please try again later.');
   }
 }
 
@@ -326,15 +326,15 @@ async function hFootball(ctx, query) {
       const score = res ? `${res.pointsTeam1} - ${res.pointsTeam2}` : 'vs';
       return `⚽ ${m.team1?.teamName} *${score}* ${m.team2?.teamName}`;
     });
-    return reply(ctx, `⚽ *Bundesliga — Matchday ${day}* (akhri mukammal)\n\n${lines.join('\n')}\n\n_Mazid leagues jald aa rahi hain!_`);
+    return reply(ctx, `⚽ *Bundesliga — Matchday ${day}* (latest completed)\n\n${lines.join('\n')}\n\n_More leagues coming soon!_`);
   } catch (e) {
-    return reply(ctx, '⚽ Football scores lane mein masla hua. Thodi dair baad dobara try karein.');
+    return reply(ctx, '⚽ Could not fetch football scores. Please try again later.');
   }
 }
 
 // ---------------- 11. prayeralert / namazalert ----------------
 function usagePrayer(p) {
-  return `🕌 *Namaz Alerts*\n\n• *${p}prayeralert on Lahore* ➔ Har namaz se 5 min pehle yaad-dihani\n• *${p}prayeralert off* ➔ Alerts band\n\n_Sheher ka naam likhein, masalan Karachi, Islamabad, Multan._`;
+  return `🕌 *Prayer Alerts*\n\n• *${p}prayeralert on Lahore* ➔ Reminder 5 min before each prayer\n• *${p}prayeralert off* ➔ Turn off alerts\n\n_Enter a city name, e.g. Karachi, Islamabad, Multan._`;
 }
 async function hPrayerAlert(ctx, query) {
   rememberBot(ctx);
@@ -346,7 +346,7 @@ async function hPrayerAlert(ctx, query) {
   const low = q.toLowerCase();
   if (low === 'off') {
     delete d.prayeralert[ctx.from]; saveNews(d);
-    return reply(ctx, '🕌 Namaz alerts *band* kar diye.');
+    return reply(ctx, '🕌 Prayer alerts turned *OFF*.');
   }
   const on = q.match(/^on\s+(.+)$/i);
   if (!on) return reply(ctx, usagePrayer(p));
@@ -354,11 +354,11 @@ async function hPrayerAlert(ctx, query) {
   try {
     await getPrayerTimes(city, 'Pakistan');
   } catch (e) {
-    return reply(ctx, `⚠️ *${city}* ke namaz ke auqat nahi mil sakay. Sheher ka naam check kar ke dobara likhein.`);
+    return reply(ctx, `⚠️ Could not find prayer times for *${city}*. Check the city name and try again.`);
   }
   d.prayeralert[ctx.from] = { city, reminded: {} };
   saveNews(d);
-  return reply(ctx, `🕌 *Namaz alerts ON!* ✅\n\n📍 Sheher: *${city}*\n⏰ Har namaz se *5 min pehle* yaad dilaunga. 🤲`);
+  return reply(ctx, `🕌 *Prayer alerts ON!* ✅\n\n📍 City: *${city}*\n⏰ I'll remind you *5 min before* each prayer. 🤲`);
 }
 const prayerCache = new Map(); // cityLower -> { date, timings }
 async function getCachedTimings(city, date) {
@@ -369,7 +369,7 @@ async function getCachedTimings(city, date) {
   prayerCache.set(key, { date, timings: pt.timings });
   return pt.timings;
 }
-const PRAYER_URDU = { Fajr: 'Fajr', Dhuhr: 'Zohar', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' };
+const PRAYER_URDU = { Fajr: 'Fajr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' };
 async function tickPrayer(hm, date) {
   const d = loadNews();
   if (!d.prayeralert) return;
@@ -387,7 +387,7 @@ async function tickPrayer(hm, date) {
       const rkey = `${date}|${name}`;
       if (diff >= 0 && diff <= 5 && !cfg.reminded[rkey]) {
         cfg.reminded[rkey] = true; changed = true;
-        await sendTo(chat, `🕌 *${PRAYER_URDU[name]} ka waqt hone wala hai!* (${cfg.city})\n\n${diff === 0 ? 'Waqt ho gaya hai' : `Sirf ${diff} min baqi`} — namaz ki tayyari kar lein. 🤲`);
+        await sendTo(chat, `🕌 *${PRAYER_URDU[name]} prayer time soon!* (${cfg.city})\n\n${diff === 0 ? 'Time has started' : `Only ${diff} min left`} — prepare for prayer. 🤲`);
       }
     }
   }
@@ -399,11 +399,11 @@ async function hRainAlert(ctx, query) {
   rememberBot(ctx);
   const p = ctx.prefix || '!';
   const city = query.trim();
-  if (!city) return reply(ctx, `☔ *Barish Alert*\n\n*${p}rainalert Lahore*\n\nSheher likhein — agle 24 ghante mein barish ka imkan bata dunga.`);
+  if (!city) return reply(ctx, `☔ *Rain Alert*\n\n*${p}rainalert Lahore*\n\nEnter a city for the 24-hour rain forecast.`);
   try {
     const g = await fetchJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&format=json`);
     const loc = g?.results?.[0];
-    if (!loc) return reply(ctx, `⚠️ *${city}* nahi mila. Sheher ka naam check kar ke dobara likhein.`);
+    if (!loc) return reply(ctx, `⚠️ City *${city}* not found. Check the spelling and try again.`);
     const f = await fetchJSON(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&hourly=precipitation_probability&forecast_days=2&timezone=Asia%2FKarachi`);
     const times = f?.hourly?.time || [];
     const probs = f?.hourly?.precipitation_probability || [];
@@ -418,12 +418,12 @@ async function hRainAlert(ctx, query) {
     }
     const place = loc.name + (loc.country ? `, ${loc.country}` : '');
     if (best.p < 20) {
-      return reply(ctx, `☔ *Barish Alert* (${place})\n\nAgle 24 ghante mein koi khaas barish ka imkan nahi. 🙂\n_Zyada se zyada imkan: ${best.p}%_`);
+      return reply(ctx, `☔ *Rain Alert* (${place})\n\nNo significant rain expected in the next 24 hours. 🙂\n_Max chance: ${best.p}%_`);
     }
     const when = best.t ? best.t.slice(11, 16) : '';
-    return reply(ctx, `☔ *Barish ka imkan!* (${place})\n\n🌧️ *${best.p}%* imkan ${when ? `— taqreeban *${when}* baje` : ''}\n\n_Chatri sath rakh lein!_ ☂️`);
+    return reply(ctx, `☔ *Rain expected!* (${place})\n\n🌧️ *${best.p}%* chance ${when ? `— around *${when}*` : ''}\n\n_Keep an umbrella handy!_ ☂️`);
   } catch (e) {
-    return reply(ctx, '☔ Mausam ki maloomat lane mein masla hua. Thodi dair baad dobara try karein.');
+    return reply(ctx, '☔ Could not fetch weather data. Please try again later.');
   }
 }
 
@@ -449,7 +449,7 @@ function parseWindows(text) {
   return wins;
 }
 function usageLoadshed(p) {
-  return `⚡ *Bijli Schedule*\n\n• *${p}loadshed set Gulberg 10am-12pm, 4pm-6pm* ➔ Schedule save karein\n• *${p}loadshed* ➔ Save shuda schedule dekhein\n• *${p}loadshed off* ➔ Schedule hatayein\n\n_Bijli jane se 15 min pehle yaad dilaunga._\n⚠️ _Schedule aap khud set karte hain — apne area ka sahi time likhein._`;
+  return `⚡ *Loadshedding Schedule*\n\n• *${p}loadshed set Gulberg 10am-12pm, 4pm-6pm* ➔ Save schedule\n• *${p}loadshed* ➔ View saved schedule\n• *${p}loadshed off* ➔ Clear schedule\n\n_Reminds you 15 min before power cuts._\n⚠️ _Set your own area's outage times accurately._`;
 }
 async function hLoadshed(ctx, query) {
   rememberBot(ctx);
@@ -461,21 +461,21 @@ async function hLoadshed(ctx, query) {
     const cfg = d.loadshed[ctx.from];
     if (!cfg || !cfg.windows?.length) return reply(ctx, usageLoadshed(p));
     const lines = cfg.windows.map((w) => `• ${w.raw} (${w.s} – ${w.e})`);
-    return reply(ctx, `⚡ *Bijli Schedule* (${cfg.area})\n\n${lines.join('\n')}\n\n_Bijli jane se 15 min pehle yaad dilaunga._`);
+    return reply(ctx, `⚡ *Loadshedding Schedule* (${cfg.area})\n\n${lines.join('\n')}\n\n_Alerts trigger 15 min before each window._`);
   }
   const low = q.toLowerCase();
   if (low === 'off' || low === 'clear') {
     delete d.loadshed[ctx.from]; saveNews(d);
-    return reply(ctx, '⚡ Bijli schedule hata diya.');
+    return reply(ctx, '⚡ Loadshedding schedule cleared.');
   }
   const rest = q.replace(/^set\s+/i, '').trim();
   const wins = parseWindows(rest);
   if (!wins.length) return reply(ctx, usageLoadshed(p));
-  const area = rest.replace(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)\s*[-–—]\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)/gi, '').replace(/[,|]+/g, ' ').trim() || 'Aapka area';
+  const area = rest.replace(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)\s*[-–—]\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)/gi, '').replace(/[,|]+/g, ' ').trim() || 'Your area';
   d.loadshed[ctx.from] = { area, windows: wins, notified: {} };
   saveNews(d);
   const lines = wins.map((w) => `• ${w.raw}`);
-  return reply(ctx, `⚡ *Bijli schedule save!* ✅\n\n📍 ${area}\n${lines.join('\n')}\n\n_Bijli jane se 15 min pehle yaad dilaunga._ 🔋`);
+  return reply(ctx, `⚡ *Schedule saved!* ✅\n\n📍 ${area}\n${lines.join('\n')}\n\n_I'll remind you 15 min before power goes out._ 🔋`);
 }
 async function tickLoadshed(hm, date) {
   const d = loadNews();
@@ -490,7 +490,7 @@ async function tickLoadshed(hm, date) {
       const nkey = `${date}|${w.s}`;
       if (diff >= 0 && diff <= 15 && !cfg.notified[nkey]) {
         cfg.notified[nkey] = true; changed = true;
-        await sendTo(chat, `⚡ *Bijli jane wali hai!* (${cfg.area})\n\n🕐 ${w.raw}: ${diff === 0 ? '*abhi*' : `*${diff} min* mein`} light jayegi.\n\n_Mobile/laptop charge kar lein!_ 🔋`);
+        await sendTo(chat, `⚡ *Power outage soon!* (${cfg.area})\n\n🕐 ${w.raw}: outage starts ${diff === 0 ? '*now*' : `in *${diff} min*`}.\n\n_Charge your devices!_ 🔋`);
       }
     }
   }
@@ -515,7 +515,7 @@ const TRAINS = [
 const norm = (s) => String(s).toLowerCase().replace(/[^a-z]/g, '');
 function usageTrain(p) {
   const routes = TRAINS.map((t) => `${t.from} → ${t.to}`).join(', ');
-  return `🚂 *Railway Timings*\n\n*${p}train Lahore Karachi*\n*${p}train Karachi Lahore*\n\n_Dastiyab routes:_ ${routes}\n\n⚠️ _Yeh andaza timings hain — safar se pehle *pakrail.gov.pk* par verify karein._`;
+  return `🚂 *Railway Timings*\n\n*${p}train Lahore Karachi*\n*${p}train Karachi Lahore*\n\n_Available routes:_ ${routes}\n\n⚠️ _Approximate timings — verify on *pakrail.gov.pk* before travel._`;
 }
 async function hTrain(ctx, query) {
   rememberBot(ctx);
@@ -530,17 +530,17 @@ async function hTrain(ctx, query) {
     if (!hits.length) {
       const rev = TRAINS.filter((t) => norm(t.from).includes(b) && norm(t.to).includes(a));
       if (rev.length) {
-        const lines = rev.map((t) => `🚂 *${t.train}*\n${t.from} → ${t.to} — rawangi ${t.time}`);
-        return reply(ctx, `🔄 Ulti direction mili:\n\n${lines.join('\n\n')}\n\n⚠️ _Andaza timings — pakrail.gov.pk par verify karein._`);
+        const lines = rev.map((t) => `🚂 *${t.train}*\n${t.from} → ${t.to} — departs ${t.time}`);
+        return reply(ctx, `🔄 Reverse direction found:\n\n${lines.join('\n\n')}\n\n⚠️ _Approximate timings — verify on pakrail.gov.pk._`);
       }
     }
   } else {
     const a = norm(toks[0]);
     hits = TRAINS.filter((t) => norm(t.from).includes(a) || norm(t.to).includes(a));
   }
-  if (!hits.length) return reply(ctx, `⚠️ Is route ki timing nahi mili.\n\n${usageTrain(p)}`);
-  const lines = hits.map((t) => `🚂 *${t.train}*\n${t.from} → ${t.to} — rawangi *${t.time}*`);
-  return reply(ctx, `${lines.join('\n\n')}\n\n⚠️ _Yeh andaza timings hain — safar se pehle *pakrail.gov.pk* par verify karein._`);
+  if (!hits.length) return reply(ctx, `⚠️ No timings found for this route.\n\n${usageTrain(p)}`);
+  const lines = hits.map((t) => `🚂 *${t.train}*\n${t.from} → ${t.to} — departs *${t.time}*`);
+  return reply(ctx, `${lines.join('\n\n')}\n\n⚠️ _Approximate timings — verify on *pakrail.gov.pk* before travel._`);
 }
 
 // ---------------- 15. jobs / naukri ----------------
@@ -549,11 +549,11 @@ async function hJobs(ctx, query) {
   try {
     const xml = await fetchText('https://news.google.com/rss/search?q=jobs%20in%20Pakistan&hl=en-PK&gl=PK&ceid=PK:en');
     const items = parseRSS(xml, 5);
-    if (!items.length) return reply(ctx, '💼 Abhi job alerts nahi mil sakin. Thodi dair baad try karein.');
+    if (!items.length) return reply(ctx, '💼 No job alerts available right now. Try again later.');
     const lines = items.map((it, i) => `*${i + 1}.* ${it.title}`);
-    return reply(ctx, `💼 *Job Alerts (Pakistan)*\n\n${lines.join('\n\n')}\n\n_Tafseel ke liye rozee.pk ya mustakbil.com dekhein._`);
+    return reply(ctx, `💼 *Job Alerts (Pakistan)*\n\n${lines.join('\n\n')}\n\n_Check rozee.pk or mustakbil.com for details._`);
   } catch (e) {
-    return reply(ctx, '💼 Job alerts lane mein masla hua. Thodi dair baad dobara try karein.');
+    return reply(ctx, '💼 Could not fetch job alerts. Please try again later.');
   }
 }
 
@@ -570,7 +570,7 @@ async function tickWater(hm, date) {
     const key = `${date} ${hour}`;
     if (st.notified === key) continue;
     st.notified = key; changed = true;
-    await sendTo(chat, '💧 *Pani peene ka waqt!* 🥛\n\nEk glass pani pi lein — sehat ka khayal rakhein! 💪\n\n_Piyas lage ya na lage, pani zaroor piyen._');
+    await sendTo(chat, '💧 *Time to drink water!* 🥛\n\nGrab a glass of water and stay hydrated! 💪\n\n_Drink regularly even if you do not feel thirsty._');
   }
   if (changed) saveHealth(d);
 }
@@ -584,7 +584,7 @@ async function tickMeds(hm, date) {
       const key = `${date} ${hm}`;
       if (m.time === hm && m.last !== key) {
         m.last = key; changed = true;
-        await sendTo(chat, `💊 *Dawai ka waqt!* ⏰\n\n_${m.name}_ lena na bhoolein.\n\nSehatmand rahein! 🤲`);
+        await sendTo(chat, `💊 *Medicine Reminder!* ⏰\n\nDon't forget to take _${m.name}_.\n\nStay healthy! 🤲`);
       }
     }
   }
@@ -603,38 +603,38 @@ async function tick() {
 
 // ---------------- Registry ----------------
 export const MENU_SECTION = `🏃 *20. Health*
-• *water on* ➔ Pani reminders
-• *med <09:00> <name>* ➔ Dawai reminders
-• *calories <khana>* ➔ Calories andaza
+• *water on* ➔ Water reminders
+• *med <09:00> <name>* ➔ Medicine reminders
+• *calories <food>* ➔ Calorie estimate
 • *workout <goal>* ➔ Workout plan
-• *sleep <hours>* ➔ Neend tracker
-• *recipe <ajza>* ➔ Recipe banayein
+• *sleep <hours>* ➔ Sleep tracker
+• *recipe <ingredients>* ➔ Recipe finder
 • *steps <count>* ➔ Step challenge
 
 📡 *21. News & Info*
 • *paknews* ➔ Pakistan headlines
 • *cricket* ➔ Cricket updates
 • *football* ➔ Football scores
-• *prayeralert on <city>* ➔ Namaz alerts
-• *rainalert <city>* ➔ Barish alert
-• *loadshed set <area>* ➔ Bijli schedule
+• *prayeralert on <city>* ➔ Prayer alerts
+• *rainalert <city>* ➔ Rain forecast
+• *loadshed set <area>* ➔ Loadshedding schedule
 • *train <from> <to>* ➔ Railway timings
 • *jobs* ➔ Job alerts`;
 
 export const WEB_COMMANDS = [
-  { cmd: 'water', section: 'Health', label: 'Pani Reminders', hint: 'Hourly water reminders (9am–10pm)', example: '!water on' },
-  { cmd: 'medicine', section: 'Health', label: 'Dawai Reminders', hint: 'Daily medicine reminders', example: '!med 09:00 Panadol' },
-  { cmd: 'calories', section: 'Health', label: 'Calories Andaza', hint: 'Estimate food calories', example: '!calories 2 roti salan' },
+  { cmd: 'water', section: 'Health', label: 'Water Reminders', hint: 'Hourly water reminders (9am–10pm)', example: '!water on' },
+  { cmd: 'medicine', section: 'Health', label: 'Medicine Reminders', hint: 'Daily medicine reminders', example: '!med 09:00 Panadol' },
+  { cmd: 'calories', section: 'Health', label: 'Calorie Estimate', hint: 'Estimate food calories', example: '!calories 2 eggs toast' },
   { cmd: 'workout', section: 'Health', label: 'Workout Plan', hint: '7-day home workout plan', example: '!workout weight loss' },
-  { cmd: 'sleeplog', section: 'Health', label: 'Neend Tracker', hint: 'Log sleep, weekly report', example: '!sleep 7.5' },
-  { cmd: 'recipe', section: 'Health', label: 'Recipe Banayein', hint: 'Recipe from ingredients', example: '!recipe aloo, pyaz' },
+  { cmd: 'sleeplog', section: 'Health', label: 'Sleep Tracker', hint: 'Log sleep, weekly report', example: '!sleep 7.5' },
+  { cmd: 'recipe', section: 'Health', label: 'Recipe Finder', hint: 'Recipe from ingredients', example: '!recipe potatoes, onions' },
   { cmd: 'stepchallenge', section: 'Health', label: 'Step Challenge', hint: 'Daily steps leaderboard', example: '!steps 8500' },
   { cmd: 'paknews', section: 'News & Info', label: 'Pakistan Headlines', hint: 'Top Pakistan news', example: '!paknews' },
   { cmd: 'cricket', section: 'News & Info', label: 'Cricket Updates', hint: 'Latest cricket headlines', example: '!cricket' },
   { cmd: 'football', section: 'News & Info', label: 'Football Scores', hint: 'Bundesliga latest results', example: '!football' },
-  { cmd: 'prayeralert', section: 'News & Info', label: 'Namaz Alerts', hint: 'Prayer reminder 5 min before', example: '!prayeralert on Lahore' },
-  { cmd: 'rainalert', section: 'News & Info', label: 'Barish Alert', hint: '24h rain forecast', example: '!rainalert Lahore' },
-  { cmd: 'loadshed', section: 'News & Info', label: 'Bijli Schedule', hint: 'Loadshedding reminders', example: '!loadshed set Gulberg 10am-12pm' },
+  { cmd: 'prayeralert', section: 'News & Info', label: 'Prayer Alerts', hint: 'Prayer reminder 5 min before', example: '!prayeralert on Lahore' },
+  { cmd: 'rainalert', section: 'News & Info', label: 'Rain Forecast', hint: '24h rain forecast', example: '!rainalert Lahore' },
+  { cmd: 'loadshed', section: 'News & Info', label: 'Loadshedding Schedule', hint: 'Loadshedding reminders', example: '!loadshed set Gulberg 10am-12pm' },
   { cmd: 'train', section: 'News & Info', label: 'Railway Timings', hint: 'Train timings by route', example: '!train Lahore Karachi' },
   { cmd: 'jobs', section: 'News & Info', label: 'Job Alerts', hint: 'Latest jobs in Pakistan', example: '!jobs' },
 ];

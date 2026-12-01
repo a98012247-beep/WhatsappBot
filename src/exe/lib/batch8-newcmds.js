@@ -70,7 +70,7 @@ const WEB_COMMANDS = [];
 function safe(fn) {
   return async (ctx, q) => {
     try { return await fn(ctx, q); }
-    catch (e) { console.error('[batch8]', e.message); await ctx.bot.sendMessage(ctx.from, '❌ Kuch masla hua, dobara try karein.'); }
+    catch (e) { console.error('[batch8]', e.message); await ctx.bot.sendMessage(ctx.from, '❌ Something went wrong, please try again.'); }
   };
 }
 async function say(ctx, text) { await ctx.bot.sendMessage(ctx.from, text); }
@@ -152,16 +152,16 @@ const HANDLERS = {
       if (ownerData.owner && senderNum === String(ownerData.owner).split('@')[0].split(':')[0]) allowed = true;
     }
     if (!allowed) {
-      await say(ctx, '🔒 Ye command sirf owner ke liye hai. Dashboard → Access me owner set karein.');
+      await say(ctx, '🔒 Owner only. Set the owner in Dashboard → Access.');
       return;
     }
-    await say(ctx, '🔄 Bot restart ho raha hai...');
+    await say(ctx, '🔄 Restarting bot...');
     setTimeout(() => { try { ctx.bot.restart(); } catch (e) { process.exit(0); } }, 1000);
   }),
   setowner: safe(async (ctx, q) => {
     const num = (q || '').trim().replace(/[^0-9]/g, '');
     if (!num) {
-      await say(ctx, '👑 *Set Owner*\n\nIstamal: *setowner <number>*\nMisaal: *setowner 923001234567*');
+      await say(ctx, '👑 *Set Owner*\n\nUsage: *setowner <number>*\nExample: *setowner 923001234567*');
       return;
     }
     // Write to BOTH files for sync (2026-10-14 fix):
@@ -191,7 +191,7 @@ const HANDLERS = {
     }
     if (emojis.length < 2) {
       if (ctx.bot?.setPending) ctx.bot.setPending(ctx.from, 'emojimix');
-      await say(ctx, '😀➕😎 *EmojiMix*\n\nDo emojis send karein jinhein mix karna ho!\nExample: *.emojimix 😀 😎*\n\n_Ya direct reply mein do emojis bhejein._');
+      await say(ctx, '😀➕😎 *EmojiMix*\n\nSend two emojis to mix!\nExample: *.emojimix 😀 😎*\n\n_Or reply directly with two emojis._');
       return;
     }
     try {
@@ -205,7 +205,7 @@ const HANDLERS = {
       }
 
       if (!url) {
-        await say(ctx, `😅 In do emojis (${emojis[0]} + ${emojis[1]}) ka official Emoji Kitchen mix available nahi hai.\n\nKuch popular emojis try karein jaise:\n• *.emojimix 😀 😎*\n• *.emojimix 🔥 ❤️*\n• *.emojimix 🐱 😭*\n• *.emojimix 💀 🤖*\n• *.emojimix 🥺 💖*`);
+        await say(ctx, `😅 No official Emoji Kitchen mix found for (${emojis[0]} + ${emojis[1]}).\n\nTry popular combos like:\n• *.emojimix 😀 😎*\n• *.emojimix 🔥 ❤️*\n• *.emojimix 🐱 😭*\n• *.emojimix 💀 🤖*\n• *.emojimix 🥺 💖*`);
         return;
       }
 
@@ -235,7 +235,7 @@ const HANDLERS = {
       await ctx.bot.sock.sendMessage(ctx.from, { sticker: stickerBuf }, { quoted: ctx.msg });
     } catch (e) {
       console.error('[emojimix] fatal:', e.message);
-      await say(ctx, '😅 Emoji mix sticker nahi ban saka. Dobara try karein!\nExample: *.emojimix 😀 😎*');
+      await say(ctx, '😅 Could not create emoji mix sticker. Try again!\nExample: *.emojimix 😀 😎*');
     }
   }),
   emix: 'emojimix',
@@ -244,7 +244,7 @@ const HANDLERS = {
   wikipedia: safe(async (ctx, q) => {
     const query = (q || '').trim();
     if (!query) {
-      await say(ctx, '📚 *Wikipedia*\n\nIstamal: *wikipedia <topic>*\nMisaal: *wikipedia Pakistan*');
+      await say(ctx, '📚 *Wikipedia*\n\nUsage: *wikipedia <topic>*\nExample: *wikipedia Pakistan*');
       return;
     }
     try {
@@ -259,10 +259,10 @@ const HANDLERS = {
         if (data.content_urls?.desktop?.page) out += `\n\n🔗 ${data.content_urls.desktop.page}`;
         await say(ctx, out);
       } else {
-        await say(ctx, '📚 Is topic par Wikipedia mein kuch nahi mila.');
+        await say(ctx, '📚 Nothing found on Wikipedia for this topic.');
       }
     } catch (e) {
-      await say(ctx, '📚 Wikipedia search nahi ho saki, dobara try karein.');
+      await say(ctx, '📚 Wikipedia search failed, please try again.');
     }
   }),
 
@@ -271,13 +271,13 @@ const HANDLERS = {
     const styles = ['neon', 'glitch', 'fire', 'ice', 'matrix', 'metallic', 'thunder', 'hacker', 'purple', 'sand', 'snow', 'devil', 'light', 'leaves', 'diesel', 'fuel', 'petrol', 'arena', 'blackpink', 'impressive', '1917'];
     const parts = (q || '').trim().split(/\s+/);
     if (parts.length < 2) {
-      await say(ctx, `🎨 *TextMaker*\n\nStyles: ${styles.join(', ')}\n\nIstamal: *textmaker <style> <text>*\nMisaal: *textmaker neon Hello*`);
+      await say(ctx, `🎨 *TextMaker*\n\nStyles: ${styles.join(', ')}\n\nUsage: *textmaker <style> <text>*\nExample: *textmaker neon Hello*`);
       return;
     }
     const style = parts[0].toLowerCase();
     const text = parts.slice(1).join(' ').slice(0, 30);
     if (!styles.includes(style)) {
-      await say(ctx, `🎨 Style "${style}" nahi mila.\n\nAvailable: ${styles.join(', ')}`);
+      await say(ctx, `🎨 Style "${style}" not found.\n\nAvailable: ${styles.join(', ')}`);
       return;
     }
     try {
@@ -300,7 +300,7 @@ const HANDLERS = {
       const buf = await sharp(Buffer.from(svg)).png().toBuffer();
       await ctx.bot.sock.sendMessage(ctx.from, { image: buf, caption: `🎨 *TextMaker — ${style}*\n"${text}"` }, { quoted: ctx.msg });
     } catch (e) {
-      await say(ctx, '🎨 Text effect nahi ban saka, dobara try karein.');
+      await say(ctx, '🎨 Could not create text effect, please try again.');
     }
   }),
 
@@ -314,29 +314,29 @@ const HANDLERS = {
     if (addMatch) {
       const keyword = addMatch[1].trim().toLowerCase();
       const reply = addMatch[2].trim();
-      if (data[key].length >= 30) { await say(ctx, '❌ Zyada se zyada 30 auto-replies.'); return; }
-      if (data[key].some(r => r.keyword === keyword)) { await say(ctx, 'ℹ️ Ye keyword pehle se hai.'); return; }
+      if (data[key].length >= 30) { await say(ctx, '❌ Maximum 30 auto-replies allowed.'); return; }
+      if (data[key].some(r => r.keyword === keyword)) { await say(ctx, 'ℹ️ This keyword already exists.'); return; }
       data[key].push({ keyword, reply });
       writeData('batch8-autoreply.json', data);
-      await say(ctx, `✅ *Auto-reply set!*\n\n🔑 Keyword: "${keyword}"\n💬 Reply: "${reply.slice(0, 100)}${reply.length > 100 ? '...' : ''}"\n\nAb jo bhi "${keyword}" bhejega, ye reply milega!`);
+      await say(ctx, `✅ *Auto-reply set!*\n\n🔑 Keyword: "${keyword}"\n💬 Reply: "${reply.slice(0, 100)}${reply.length > 100 ? '...' : ''}"\n\nAnyone sending "${keyword}" will get this reply!`);
       return;
     }
     const delMatch = /^del\s+(\d+)$/i.exec(query);
     if (delMatch) {
       const i = parseInt(delMatch[1]) - 1;
-      if (i < 0 || i >= data[key].length) { await say(ctx, '❌ Ghalat number. *autoreply list* dekhein.'); return; }
+      if (i < 0 || i >= data[key].length) { await say(ctx, '❌ Invalid number. Check *autoreply list*.'); return; }
       data[key].splice(i, 1);
       writeData('batch8-autoreply.json', data);
-      await say(ctx, '🗑️ Auto-reply delete kar diya.');
+      await say(ctx, '🗑️ Auto-reply deleted.');
       return;
     }
     if (/^list$/i.test(query) || !query) {
       if (!data[key].length) {
-        await say(ctx, `🤖 *Auto-Reply (ManyChat Style)*\n\nKoi auto-reply nahi set.\n\n*autoreply add <keyword> | <reply>*\nMisaal: *autoreply add link | https://example.com/video*\n\nPhir jo bhi "link" bhejega, usay ye reply milega!`);
+        await say(ctx, `🤖 *Auto-Reply (ManyChat Style)*\n\nNo auto-replies set.\n\n*autoreply add <keyword> | <reply>*\nExample: *autoreply add link | https://example.com/video*\n\nAnyone sending "link" will get this reply!`);
         return;
       }
       const list = data[key].map((r, i) => `${i + 1}. "${r.keyword}" → "${r.reply.slice(0, 50)}${r.reply.length > 50 ? '...' : ''}"`).join('\n');
-      await say(ctx, `🤖 *Auto-Replies:*\n\n${list}\n\n*autoreply del <number>* se hatayein.`);
+      await say(ctx, `🤖 *Auto-Replies:*\n\n${list}\n\nRemove with *autoreply del <number>*.`);
       return;
     }
     await say(ctx, `🤖 *Auto-Reply*\n\n• *autoreply add <keyword> | <reply>*\n• *autoreply list*\n• *autoreply del <number>*`);

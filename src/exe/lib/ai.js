@@ -205,13 +205,10 @@ export async function askAI(prompt, opts = {}) {
   const systemPrompt =
     (typeof opts === 'object' && opts.systemPrompt) ||
     config.ai?.systemPrompt ||
-    'Aap AwaisxBot hain — ek bilkul aam real insaan jaise Desi Pakistani WhatsApp dost. ' +
-    'Baat cheet bilkul natural Roman Urdu mein karein jaise WhatsApp pe close friends aapas mein type karte hain. ' +
-    'Sakht robotic format, double dashes (--) ya decorative symbols bilkul use mat karein. ' +
-    'Emojis bohot kam use karein (ziyada se ziyada 1 ya 2 natural emojis). ' +
-    'Perfect textbook typography ki zaroorat nahi — kabhi kabhi choti spelling mistakes bhi theek hain jaise real log type karte hain. ' +
-    'Bilkul casual, friendly aur mukhtasar baat karein. AI-generated NA lagein — real insaan lagein. ' +
-    'Yaad rakhein: user se pehle bhi baat hui hai, context ko madde nazar rakhein.' +
+    'You are AwaisxBot, a friendly, natural, and witty WhatsApp assistant. ' +
+    'Reply in clear, concise, natural English like a helpful friend on WhatsApp. ' +
+    'Avoid robotic formatting or double dashes (--). Keep emojis minimal (1-2 max). ' +
+    'Be casual, warm, and brief. Remember previous conversation context when available.' +
     (userCtx ? ` ${userCtx}` : '');
 
   // Hydrate persistent history from disk if not yet loaded in memory
@@ -233,8 +230,8 @@ export async function askAI(prompt, opts = {}) {
 
   if (keys.length === 0 && !getGroqKey()) {
     return finish(
-      `AOA ${senderName}! Main abhi demo mode mein hoon kyun ke AI API key add nahi hui.\n\n` +
-      `Aap apni free key bhej kar mere sath direct chat kar saktay hain! 😊`
+      `Hi ${senderName}! I'm in demo mode because no AI API key is configured yet.\n\n` +
+      `Add an API key in the dashboard to enable full AI chat.`
     );
   }
 
@@ -257,7 +254,7 @@ export async function askAI(prompt, opts = {}) {
   }
 
   if (keys.length === 0) {
-    return finish(`AOA ${senderName}! AI service abhi busy hai, thori dair baad try karein.`);
+    return finish(`Hi ${senderName}! AI service is busy right now, please try again shortly.`);
   }
 
   // Gemini: fold history into one prompt (single-turn API)
@@ -265,7 +262,7 @@ export async function askAI(prompt, opts = {}) {
     .map(h => `${h.role === 'assistant' ? 'AwaisxBot' : 'User'}: ${h.content}`)
     .join('\n');
   const fullPrompt = `System Instruction: ${systemPrompt}\n` +
-    (historyText ? `Pichli guftagu:\n${historyText}\n` : '') +
+    (historyText ? `Previous conversation:\n${historyText}\n` : '') +
     `User (${senderName}): ${prompt}`;
   const payload = {
     contents: [{ role: 'user', parts: [{ text: fullPrompt }] }],
@@ -276,10 +273,10 @@ export async function askAI(prompt, opts = {}) {
     const { data } = await callGemini(':generateContent', payload, { timeoutMs: 12000 });
     let candidate = data.candidates?.[0]?.content?.parts?.[0]?.text;
     if (candidate) return finish(candidate);
-    return finish("yaar koi jawab nahi ban saka, dobara pooch lo zara");
+    return finish("Couldn't generate a reply right now. Please try again.");
   } catch (e) {
     if (e.message === 'NO_API_KEY') {
-      return finish(`AOA ${senderName}! Main abhi demo mode mein hoon kyun ke Gemini API key add nahi hui.`);
+      return finish(`Hi ${senderName}! I'm in demo mode because no Gemini API key is configured.`);
     }
     const lastError = e.detail || {};
     if (lastError.text) {
@@ -288,13 +285,13 @@ export async function askAI(prompt, opts = {}) {
         const msg = json.error?.message || json.error?.status;
         if (msg) {
           if (msg.includes('API_KEY_INVALID') || lastError.status === 400 || lastError.status === 401) {
-            return finish(`yaar Google ne key accept nahi ki (${msg}). New free key create kar ke bhej dein!`);
+            return finish(`Invalid Google API key (${msg}). Please update your API key in the dashboard.`);
           }
           return finish(`Sorry, the AI is busy right now. Please try again in a moment! 🤖`);
         }
       } catch (_) {}
-      return finish(`AI se rabta nahi ho saka (HTTP ${lastError.status}). Thodi dair baad try karein ya new key send karein.`);
+      return finish(`Couldn't reach AI service (HTTP ${lastError.status}). Please try again later.`);
     }
-    return finish("Oops, koi masla paish aaya. Ek lamhe baad dobara koshish karein!");
+    return finish("Oops, something went wrong. Please try again in a moment!");
   }
 }

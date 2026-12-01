@@ -53,7 +53,7 @@ async function sendListMessage(sock, jid, listMessage, quoted) {
 export async function sendMainMenu(sock, jid, quoted) {
   const cats = getVisibleCategories();
   if (!cats.length) {
-    await sock.sendMessage(jid, { text: '⚠️ Menu mein koi category enabled nahi. Dashboard → Menu tab se categories on karein.' }, quoted ? { quoted } : {});
+    await sock.sendMessage(jid, { text: '⚠️ No menu categories are enabled. Enable categories from Dashboard → Menu.' }, quoted ? { quoted } : {});
     return;
   }
   const sections = chunk(cats, 7).map((group, gi) => ({
@@ -68,7 +68,7 @@ export async function sendMainMenu(sock, jid, quoted) {
   // { text, buttonText, sections } shorthand, so build the proto directly.
   await sendListMessage(sock, jid, {
     title: '🌟 AwaisxBot Menu',
-    description: 'Neeche button dabayein, category khulegi — phir jis command pe tap karein wohi chal jayegi. Type karne ki zaroorat nahi! 👇',
+    description: 'Tap below to open a category and run any command without typing. 👇',
     buttonText: '📋 Open Menu',
     listType: 1,
     sections,
@@ -84,14 +84,14 @@ export async function sendCategoryMenu(sock, jid, num, quoted) {
     rowId: `${TAP_PREFIX}cmd:${c.name}`,
     description: (c.desc || 'Tap to run').slice(0, 72)
   }));
-  rows.push({ title: '⬅ Back', rowId: `${TAP_PREFIX}main`, description: 'Categories par wapas jayein' });
+  rows.push({ title: '⬅ Back', rowId: `${TAP_PREFIX}main`, description: 'Back to categories' });
   const sections = chunk(rows, 10).map((group, gi) => ({
     title: `${cat.icon} ${cat.title}${gi ? ` (${gi + 1})` : ''}`.slice(0, 60),
     rows: group
   }));
   await sendListMessage(sock, jid, {
     title: `${cat.icon} ${cat.title}`.slice(0, 60),
-    description: `${cat.num}. ${cat.title} — koi command select karein 👇`,
+    description: `${cat.num}. ${cat.title} — choose a command 👇`,
     buttonText: '⚡ Choose',
     listType: 1,
     sections,

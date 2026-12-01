@@ -3,42 +3,42 @@
 
 // 114 Surahs Manifest with Arabic, Transliteration, Meaning, Total Ayahs & Revelation Type
 export const SURAHS_LIST = [
-  { number: 1, name: "Al-Fatihah", arabic: "الفاتحة", meaning: "The Opening / Deebacha", ayahs: 7, type: "Meccan" },
-  { number: 2, name: "Al-Baqarah", arabic: "البقرة", meaning: "The Cow / Gaaye", ayahs: 286, type: "Medinan" },
+  { number: 1, name: "Al-Fatihah", arabic: "الفاتحة", meaning: "The Opening", ayahs: 7, type: "Meccan" },
+  { number: 2, name: "Al-Baqarah", arabic: "البقرة", meaning: "The Cow", ayahs: 286, type: "Medinan" },
   { number: 3, name: "Ali 'Imran", arabic: "آل عمران", meaning: "Family of Imran", ayahs: 200, type: "Medinan" },
-  { number: 4, name: "An-Nisa", arabic: "النساء", meaning: "The Women / Auratein", ayahs: 176, type: "Medinan" },
+  { number: 4, name: "An-Nisa", arabic: "النساء", meaning: "The Women", ayahs: 176, type: "Medinan" },
   { number: 5, name: "Al-Ma'idah", arabic: "المائدة", meaning: "The Table Spread", ayahs: 120, type: "Medinan" },
-  { number: 6, name: "Al-An'am", arabic: "الأنعام", meaning: "The Cattle / Maweshi", ayahs: 165, type: "Meccan" },
-  { number: 7, name: "Al-A'raf", arabic: "الأعراف", meaning: "The Heights / Bulandiyan", ayahs: 206, type: "Meccan" },
-  { number: 8, name: "Al-Anfal", arabic: "الأنفال", meaning: "The Spoils of War / Maal-e-Ghanimat", ayahs: 75, type: "Medinan" },
-  { number: 9, name: "At-Tawbah", arabic: "التوبة", meaning: "The Repentance / Maafi", ayahs: 129, type: "Medinan" },
+  { number: 6, name: "Al-An'am", arabic: "الأنعام", meaning: "The Cattle", ayahs: 165, type: "Meccan" },
+  { number: 7, name: "Al-A'raf", arabic: "الأعراف", meaning: "The Heights", ayahs: 206, type: "Meccan" },
+  { number: 8, name: "Al-Anfal", arabic: "الأنفال", meaning: "The Spoils of War", ayahs: 75, type: "Medinan" },
+  { number: 9, name: "At-Tawbah", arabic: "التوبة", meaning: "The Repentance", ayahs: 129, type: "Medinan" },
   { number: 10, name: "Yunus", arabic: "يونس", meaning: "Prophet Jonah", ayahs: 109, type: "Meccan" },
   { number: 11, name: "Hud", arabic: "هود", meaning: "Prophet Hud", ayahs: 123, type: "Meccan" },
   { number: 12, name: "Yusuf", arabic: "يوسف", meaning: "Prophet Joseph", ayahs: 111, type: "Meccan" },
-  { number: 13, name: "Ar-Ra'd", arabic: "الرعد", meaning: "The Thunder / Garaj", ayahs: 43, type: "Medinan" },
+  { number: 13, name: "Ar-Ra'd", arabic: "الرعد", meaning: "The Thunder", ayahs: 43, type: "Medinan" },
   { number: 14, name: "Ibrahim", arabic: "إبراهيم", meaning: "Prophet Abraham", ayahs: 52, type: "Meccan" },
   { number: 15, name: "Al-Hijr", arabic: "الحجر", meaning: "The Rocky Tract", ayahs: 99, type: "Meccan" },
-  { number: 16, name: "An-Nahl", arabic: "النحل", meaning: "The Bee / Shehad ki Makhi", ayahs: 128, type: "Meccan" },
-  { number: 17, name: "Al-Isra", arabic: "الإسراء", meaning: "The Night Journey / Bani Israil", ayahs: 111, type: "Meccan" },
-  { number: 18, name: "Al-Kahf", arabic: "الكهف", meaning: "The Cave / Ghaar", ayahs: 110, type: "Meccan" },
+  { number: 16, name: "An-Nahl", arabic: "النحل", meaning: "The Bee", ayahs: 128, type: "Meccan" },
+  { number: 17, name: "Al-Isra", arabic: "الإسراء", meaning: "The Night Journey", ayahs: 111, type: "Meccan" },
+  { number: 18, name: "Al-Kahf", arabic: "الكهف", meaning: "The Cave", ayahs: 110, type: "Meccan" },
   { number: 19, name: "Maryam", arabic: "مريم", meaning: "Mary", ayahs: 98, type: "Meccan" },
   { number: 20, name: "Ta-Ha", arabic: "طه", meaning: "Ta-Ha", ayahs: 135, type: "Meccan" },
   { number: 21, name: "Al-Anbiya", arabic: "الأنبياء", meaning: "The Prophets", ayahs: 112, type: "Meccan" },
   { number: 22, name: "Al-Hajj", arabic: "الحج", meaning: "The Pilgrimage", ayahs: 78, type: "Medinan" },
   { number: 23, name: "Al-Mu'minun", arabic: "المؤمنون", meaning: "The Believers", ayahs: 118, type: "Meccan" },
-  { number: 24, name: "An-Nur", arabic: "النور", meaning: "The Light / Roshni", ayahs: 64, type: "Medinan" },
+  { number: 24, name: "An-Nur", arabic: "النور", meaning: "The Light", ayahs: 64, type: "Medinan" },
   { number: 25, name: "Al-Furqan", arabic: "الفرقان", meaning: "The Criterion", ayahs: 77, type: "Meccan" },
   { number: 26, name: "Ash-Shu'ara", arabic: "الشعراء", meaning: "The Poets", ayahs: 227, type: "Meccan" },
-  { number: 27, name: "An-Naml", arabic: "النمل", meaning: "The Ant / Cheenti", ayahs: 93, type: "Meccan" },
-  { number: 28, name: "Al-Qasas", arabic: "القصص", meaning: "The Stories / Waqiat", ayahs: 88, type: "Meccan" },
-  { number: 29, name: "Al-'Ankabut", arabic: "العنكبوت", meaning: "The Spider / Makri", ayahs: 69, type: "Meccan" },
+  { number: 27, name: "An-Naml", arabic: "النمل", meaning: "The Ant", ayahs: 93, type: "Meccan" },
+  { number: 28, name: "Al-Qasas", arabic: "القصص", meaning: "The Stories", ayahs: 88, type: "Meccan" },
+  { number: 29, name: "Al-'Ankabut", arabic: "العنكبوت", meaning: "The Spider", ayahs: 69, type: "Meccan" },
   { number: 30, name: "Ar-Rum", arabic: "الروم", meaning: "The Romans", ayahs: 60, type: "Meccan" },
   { number: 31, name: "Luqman", arabic: "لقمان", meaning: "Luqman", ayahs: 34, type: "Meccan" },
   { number: 32, name: "As-Sajdah", arabic: "السجدة", meaning: "The Prostration", ayahs: 30, type: "Meccan" },
   { number: 33, name: "Al-Ahzab", arabic: "الأحزاب", meaning: "The Confederates", ayahs: 73, type: "Medinan" },
   { number: 34, name: "Saba", arabic: "سبأ", meaning: "Sheba", ayahs: 54, type: "Meccan" },
   { number: 35, name: "Fatir", arabic: "فاطر", meaning: "The Originator", ayahs: 45, type: "Meccan" },
-  { number: 36, name: "Ya-Sin", arabic: "يس", meaning: "Ya-Sin (Dil-e-Quran)", ayahs: 83, type: "Meccan" },
+  { number: 36, name: "Ya-Sin", arabic: "يس", meaning: "Ya-Sin (Heart of the Quran)", ayahs: 83, type: "Meccan" },
   { number: 37, name: "As-Saffat", arabic: "الصافات", meaning: "Those Who Set The Ranks", ayahs: 182, type: "Meccan" },
   { number: 38, name: "Sad", arabic: "ص", meaning: "The Letter Sad", ayahs: 88, type: "Meccan" },
   { number: 39, name: "Az-Zumar", arabic: "الزمر", meaning: "The Troops", ayahs: 75, type: "Meccan" },
@@ -46,30 +46,30 @@ export const SURAHS_LIST = [
   { number: 41, name: "Fussilat", arabic: "فصلت", meaning: "Explained In Detail", ayahs: 54, type: "Meccan" },
   { number: 42, name: "Ash-Shura", arabic: "الشورى", meaning: "The Consultation", ayahs: 53, type: "Meccan" },
   { number: 43, name: "Az-Zukhruf", arabic: "الزخرف", meaning: "The Gold Adornments", ayahs: 89, type: "Meccan" },
-  { number: 44, name: "Ad-Dukhan", arabic: "الدخان", meaning: "The Smoke / Dhuan", ayahs: 59, type: "Meccan" },
+  { number: 44, name: "Ad-Dukhan", arabic: "الدخان", meaning: "The Smoke", ayahs: 59, type: "Meccan" },
   { number: 45, name: "Al-Jathiyah", arabic: "الجاثية", meaning: "The Crouching", ayahs: 37, type: "Meccan" },
   { number: 46, name: "Al-Ahqaf", arabic: "الأحقاف", meaning: "The Wind-Curved Sandhills", ayahs: 35, type: "Meccan" },
   { number: 47, name: "Muhammad", arabic: "محمد", meaning: "Prophet Muhammad (PBUH)", ayahs: 38, type: "Medinan" },
-  { number: 48, name: "Al-Fath", arabic: "الفتح", meaning: "The Victory / Fatah", ayahs: 29, type: "Medinan" },
-  { number: 49, name: "Al-Hujurat", arabic: "الحجرات", meaning: "The Rooms / Hujray", ayahs: 18, type: "Medinan" },
+  { number: 48, name: "Al-Fath", arabic: "الفتح", meaning: "The Victory", ayahs: 29, type: "Medinan" },
+  { number: 49, name: "Al-Hujurat", arabic: "الحجرات", meaning: "The Private Chambers", ayahs: 18, type: "Medinan" },
   { number: 50, name: "Qaf", arabic: "ق", meaning: "The Letter Qaf", ayahs: 45, type: "Meccan" },
   { number: 51, name: "Adh-Dhariyat", arabic: "الذاريات", meaning: "The Winnowing Winds", ayahs: 60, type: "Meccan" },
-  { number: 52, name: "At-Tur", arabic: "الطور", meaning: "The Mount / Koh-e-Toor", ayahs: 49, type: "Meccan" },
-  { number: 53, name: "An-Najm", arabic: "النجم", meaning: "The Star / Sitara", ayahs: 62, type: "Meccan" },
-  { number: 54, name: "Al-Qamar", arabic: "القمر", meaning: "The Moon / Chaand", ayahs: 55, type: "Meccan" },
-  { number: 55, name: "Ar-Rahman", arabic: "الرحمن", meaning: "The Beneficent / Zeenat-e-Quran", ayahs: 78, type: "Medinan" },
+  { number: 52, name: "At-Tur", arabic: "الطور", meaning: "The Mount", ayahs: 49, type: "Meccan" },
+  { number: 53, name: "An-Najm", arabic: "النجم", meaning: "The Star", ayahs: 62, type: "Meccan" },
+  { number: 54, name: "Al-Qamar", arabic: "القمر", meaning: "The Moon", ayahs: 55, type: "Meccan" },
+  { number: 55, name: "Ar-Rahman", arabic: "الرحمن", meaning: "The Most Merciful", ayahs: 78, type: "Medinan" },
   { number: 56, name: "Al-Waqi'ah", arabic: "الواقعة", meaning: "The Inevitable", ayahs: 96, type: "Meccan" },
-  { number: 57, name: "Al-Hadid", arabic: "الحديد", meaning: "The Iron / Loha", ayahs: 29, type: "Medinan" },
+  { number: 57, name: "Al-Hadid", arabic: "الحديد", meaning: "The Iron", ayahs: 29, type: "Medinan" },
   { number: 58, name: "Al-Mujadila", arabic: "المجادلة", meaning: "The Pleading Woman", ayahs: 22, type: "Medinan" },
-  { number: 59, name: "Al-Hashr", arabic: "الحشر", meaning: "The Exile / Ikatha hona", ayahs: 24, type: "Medinan" },
+  { number: 59, name: "Al-Hashr", arabic: "الحشر", meaning: "The Exile", ayahs: 24, type: "Medinan" },
   { number: 60, name: "Al-Mumtahanah", arabic: "الممتحنة", meaning: "She That Is To Be Examined", ayahs: 13, type: "Medinan" },
-  { number: 61, name: "As-Saff", arabic: "الصف", meaning: "The Ranks / Qataar", ayahs: 14, type: "Medinan" },
-  { number: 62, name: "Al-Jumu'ah", arabic: "الجمعة", meaning: "The Congregation / Friday", ayahs: 11, type: "Medinan" },
+  { number: 61, name: "As-Saff", arabic: "الصف", meaning: "The Ranks", ayahs: 14, type: "Medinan" },
+  { number: 62, name: "Al-Jumu'ah", arabic: "الجمعة", meaning: "The Congregation (Friday)", ayahs: 11, type: "Medinan" },
   { number: 63, name: "Al-Munafiqun", arabic: "المنافقون", meaning: "The Hypocrites", ayahs: 11, type: "Medinan" },
   { number: 64, name: "At-Taghabun", arabic: "التغابن", meaning: "The Mutual Disillusion", ayahs: 18, type: "Medinan" },
   { number: 65, name: "At-Talaq", arabic: "الطلاق", meaning: "The Divorce", ayahs: 12, type: "Medinan" },
   { number: 66, name: "At-Tahrim", arabic: "التحريم", meaning: "The Prohibition", ayahs: 12, type: "Medinan" },
-  { number: 67, name: "Al-Mulk", arabic: "الملک", meaning: "The Sovereignty / Badshahi", ayahs: 30, type: "Meccan" },
+  { number: 67, name: "Al-Mulk", arabic: "الملک", meaning: "The Sovereignty", ayahs: 30, type: "Meccan" },
   { number: 68, name: "Al-Qalam", arabic: "القلم", meaning: "The Pen", ayahs: 52, type: "Meccan" },
   { number: 69, name: "Al-Haqqah", arabic: "الحاقة", meaning: "The Reality", ayahs: 52, type: "Meccan" },
   { number: 70, name: "Al-Ma'arij", arabic: "المعارج", meaning: "The Ascending Stairways", ayahs: 44, type: "Meccan" },
@@ -78,45 +78,45 @@ export const SURAHS_LIST = [
   { number: 73, name: "Al-Muzzammil", arabic: "المزمل", meaning: "The Enshrouded One", ayahs: 20, type: "Meccan" },
   { number: 74, name: "Al-Muddaththir", arabic: "المدثر", meaning: "The Cloaked One", ayahs: 56, type: "Meccan" },
   { number: 75, name: "Al-Qiyamah", arabic: "القيامة", meaning: "The Resurrection", ayahs: 40, type: "Meccan" },
-  { number: 76, name: "Al-Insan", arabic: "الإنسان", meaning: "The Man / Insan", ayahs: 31, type: "Medinan" },
+  { number: 76, name: "Al-Insan", arabic: "الإنسان", meaning: "Mankind", ayahs: 31, type: "Medinan" },
   { number: 77, name: "Al-Mursalat", arabic: "المرسلات", meaning: "The Emissaries", ayahs: 50, type: "Meccan" },
-  { number: 78, name: "An-Naba", arabic: "النبأ", meaning: "The Tidings / Badi Khabar", ayahs: 40, type: "Meccan" },
+  { number: 78, name: "An-Naba", arabic: "النبأ", meaning: "The Tidings", ayahs: 40, type: "Meccan" },
   { number: 79, name: "An-Nazi'at", arabic: "النازعات", meaning: "Those Who Drag Forth", ayahs: 46, type: "Meccan" },
   { number: 80, name: "'Abasa", arabic: "عبس", meaning: "He Frowned", ayahs: 42, type: "Meccan" },
   { number: 81, name: "At-Takwir", arabic: "التكوير", meaning: "The Overthrowing", ayahs: 29, type: "Meccan" },
   { number: 82, name: "Al-Infitar", arabic: "الانفطار", meaning: "The Cleaving", ayahs: 19, type: "Meccan" },
-  { number: 83, name: "Al-Mutaffifin", arabic: "المطففين", meaning: "Defrauding / Naap taul mein kami", ayahs: 36, type: "Meccan" },
+  { number: 83, name: "Al-Mutaffifin", arabic: "المطففين", meaning: "The Defrauding", ayahs: 36, type: "Meccan" },
   { number: 84, name: "Al-Inshiqaq", arabic: "الانشقاق", meaning: "The Splitting Asunder", ayahs: 25, type: "Meccan" },
   { number: 85, name: "Al-Buruj", arabic: "البروج", meaning: "The Mansions of the Stars", ayahs: 22, type: "Meccan" },
   { number: 86, name: "At-Tariq", arabic: "الطارق", meaning: "The Morning Star", ayahs: 17, type: "Meccan" },
   { number: 87, name: "Al-A'la", arabic: "الأعلى", meaning: "The Most High", ayahs: 19, type: "Meccan" },
   { number: 88, name: "Al-Ghashiyah", arabic: "الغاشية", meaning: "The Overwhelming", ayahs: 26, type: "Meccan" },
-  { number: 89, name: "Al-Fajr", arabic: "الفجر", meaning: "The Dawn / Subha", ayahs: 30, type: "Meccan" },
-  { number: 90, name: "Al-Balad", arabic: "البلد", meaning: "The City / Sheher", ayahs: 20, type: "Meccan" },
-  { number: 91, name: "Ash-Shams", arabic: "الشمس", meaning: "The Sun / Suraj", ayahs: 15, type: "Meccan" },
-  { number: 92, name: "Al-Layl", arabic: "الليل", meaning: "The Night / Raat", ayahs: 21, type: "Meccan" },
+  { number: 89, name: "Al-Fajr", arabic: "الفجر", meaning: "The Dawn", ayahs: 30, type: "Meccan" },
+  { number: 90, name: "Al-Balad", arabic: "البلد", meaning: "The City", ayahs: 20, type: "Meccan" },
+  { number: 91, name: "Ash-Shams", arabic: "الشمس", meaning: "The Sun", ayahs: 15, type: "Meccan" },
+  { number: 92, name: "Al-Layl", arabic: "الليل", meaning: "The Night", ayahs: 21, type: "Meccan" },
   { number: 93, name: "Ad-Duha", arabic: "الضحى", meaning: "The Morning Hours", ayahs: 11, type: "Meccan" },
-  { number: 94, name: "Ash-Sharh", arabic: "الشرح", meaning: "The Relief / Inshirah", ayahs: 8, type: "Meccan" },
-  { number: 95, name: "At-Tin", arabic: "التين", meaning: "The Fig / Anjeer", ayahs: 8, type: "Meccan" },
-  { number: 96, name: "Al-'Alaq", arabic: "العلق", meaning: "The Clot / Pehli Wahi", ayahs: 19, type: "Meccan" },
-  { number: 97, name: "Al-Qadr", arabic: "القدر", meaning: "The Power / Shab-e-Qadr", ayahs: 5, type: "Meccan" },
+  { number: 94, name: "Ash-Sharh", arabic: "الشرح", meaning: "The Relief", ayahs: 8, type: "Meccan" },
+  { number: 95, name: "At-Tin", arabic: "التين", meaning: "The Fig", ayahs: 8, type: "Meccan" },
+  { number: 96, name: "Al-'Alaq", arabic: "العلق", meaning: "The Clot", ayahs: 19, type: "Meccan" },
+  { number: 97, name: "Al-Qadr", arabic: "القدر", meaning: "The Night of Power", ayahs: 5, type: "Meccan" },
   { number: 98, name: "Al-Bayyinah", arabic: "البينة", meaning: "The Clear Proof", ayahs: 8, type: "Medinan" },
-  { number: 99, name: "Az-Zalzalah", arabic: "الزلزلة", meaning: "The Earthquake / Zalzala", ayahs: 8, type: "Medinan" },
+  { number: 99, name: "Az-Zalzalah", arabic: "الزلزلة", meaning: "The Earthquake", ayahs: 8, type: "Medinan" },
   { number: 100, name: "Al-'Adiyat", arabic: "العاديات", meaning: "The Courser", ayahs: 11, type: "Meccan" },
   { number: 101, name: "Al-Qari'ah", arabic: "القارعة", meaning: "The Calamity", ayahs: 11, type: "Meccan" },
-  { number: 102, name: "At-Takathur", arabic: "التكاثر", meaning: "The Rivalry in World Increase", ayahs: 8, type: "Meccan" },
-  { number: 103, name: "Al-'Asr", arabic: "العصر", meaning: "The Declining Day / Zamana", ayahs: 3, type: "Meccan" },
+  { number: 102, name: "At-Takathur", arabic: "التكاثر", meaning: "The Rivalry in Worldly Increase", ayahs: 8, type: "Meccan" },
+  { number: 103, name: "Al-'Asr", arabic: "العصر", meaning: "The Declining Day", ayahs: 3, type: "Meccan" },
   { number: 104, name: "Al-Humazah", arabic: "الهمزة", meaning: "The Traducer", ayahs: 9, type: "Meccan" },
-  { number: 105, name: "Al-Fil", arabic: "الفيل", meaning: "The Elephant / Haathi", ayahs: 5, type: "Meccan" },
+  { number: 105, name: "Al-Fil", arabic: "الفيل", meaning: "The Elephant", ayahs: 5, type: "Meccan" },
   { number: 106, name: "Quraysh", arabic: "قريش", meaning: "Quraysh", ayahs: 4, type: "Meccan" },
   { number: 107, name: "Al-Ma'un", arabic: "الماعون", meaning: "Small Kindnesses", ayahs: 7, type: "Meccan" },
-  { number: 108, name: "Al-Kawthar", arabic: "الكوثر", meaning: "Abundance / Hauz-e-Kausar", ayahs: 3, type: "Meccan" },
+  { number: 108, name: "Al-Kawthar", arabic: "الكوثر", meaning: "Abundance", ayahs: 3, type: "Meccan" },
   { number: 109, name: "Al-Kafirun", arabic: "الكافرون", meaning: "The Disbelievers", ayahs: 6, type: "Meccan" },
-  { number: 110, name: "An-Nasr", arabic: "النصر", meaning: "Divine Support / Madad", ayahs: 3, type: "Medinan" },
-  { number: 111, name: "Al-Masad", arabic: "المسد", meaning: "The Palm Fibre / Abu Lahab", ayahs: 5, type: "Meccan" },
-  { number: 112, name: "Al-Ikhlas", arabic: "الإخلاص", meaning: "Sincerity / Tauheed", ayahs: 4, type: "Meccan" },
-  { number: 113, name: "Al-Falaq", arabic: "الفلق", meaning: "The Daybreak / Subha", ayahs: 5, type: "Meccan" },
-  { number: 114, name: "An-Nas", arabic: "الناس", meaning: "Mankind / Log", ayahs: 6, type: "Meccan" }
+  { number: 110, name: "An-Nasr", arabic: "النصر", meaning: "Divine Support", ayahs: 3, type: "Medinan" },
+  { number: 111, name: "Al-Masad", arabic: "المسد", meaning: "The Palm Fiber", ayahs: 5, type: "Meccan" },
+  { number: 112, name: "Al-Ikhlas", arabic: "الإخلاص", meaning: "The Sincerity", ayahs: 4, type: "Meccan" },
+  { number: 113, name: "Al-Falaq", arabic: "الفلق", meaning: "The Daybreak", ayahs: 5, type: "Meccan" },
+  { number: 114, name: "An-Nas", arabic: "الناس", meaning: "Mankind", ayahs: 6, type: "Meccan" }
 ];
 
 // Hadith Books Mapping & Maximum Hadith Numbers
@@ -167,156 +167,156 @@ export const HADITH_BOOKS = {
 
 // Asma-ul-Husna (99 Blessed Names of Allah)
 export const ALLAH_NAMES = [
-  { num: 1, arabic: "الرَّحْمَنُ", urdu: "Ar-Rahman", meaning: "Bohot Rehm Karne Wala (The Most Gracious)" },
-  { num: 2, arabic: "الرَّحِيمُ", urdu: "Ar-Raheem", meaning: "Nihayat Meherban (The Most Merciful)" },
-  { num: 3, arabic: "الْمَلِكُ", urdu: "Al-Malik", meaning: "Haqeeqi Badshah (The Sovereign / King)" },
-  { num: 4, arabic: "الْقُدُّوسُ", urdu: "Al-Quddus", meaning: "Har Aib Se Paak (The Most Holy)" },
-  { num: 5, arabic: "السَّلاَمُ", urdu: "As-Salam", meaning: "Salamati Bakhshne Wala (The Giver of Peace)" },
-  { num: 6, arabic: "الْمُؤْمِنُ", urdu: "Al-Mu'min", meaning: "Aman Aur Imaan Dene Wala (The Granter of Security)" },
-  { num: 7, arabic: "الْمُهَيْمِنُ", urdu: "Al-Muhaymin", meaning: "Nigehban (The Overseer / Protector)" },
-  { num: 8, arabic: "الْعَزِيزُ", urdu: "Al-Aziz", meaning: "Ghalib Aur Zabardast (The Almighty)" },
-  { num: 9, arabic: "الْجَبَّارُ", urdu: "Al-Jabbar", meaning: "Badi Shaan Wala (The Compeller)" },
-  { num: 10, arabic: "الْمُتَكَبِّرُ", urdu: "Al-Mutakabbir", meaning: "Buzurgi Wala (The Supreme)" },
-  { num: 11, arabic: "الْخَالِقُ", urdu: "Al-Khaliq", meaning: "Paida Karne Wala (The Creator)" },
-  { num: 12, arabic: "الْبَارِئُ", urdu: "Al-Bari", meaning: "Wajood Mein Laane Wala (The Evolver)" },
-  { num: 13, arabic: "الْمُصَوِّرُ", urdu: "Al-Musawwir", meaning: "Surat Banane Wala (The Flawless Shaper)" },
-  { num: 14, arabic: "الْغَفَّارُ", urdu: "Al-Ghaffar", meaning: "Bakhshne Wala (The Great Forgiver)" },
-  { num: 15, arabic: "الْقَهَّارُ", urdu: "Al-Qahhar", meaning: "Zorawar (The Subduer)" },
-  { num: 16, arabic: "الْوَهَّابُ", urdu: "Al-Wahhab", meaning: "Ata Farmane Wala (The Bestower)" },
-  { num: 17, arabic: "الرَّزَّاقُ", urdu: "Ar-Razzaq", meaning: "Rizq Dene Wala (The Provider)" },
-  { num: 18, arabic: "الْفَتَّاحُ", urdu: "Al-Fattah", meaning: "Kholne Wala (The Opener)" },
-  { num: 19, arabic: "الْعَلِيمُ", urdu: "Al-Aleem", meaning: "Sab Kuch Janne Wala (The All-Knowing)" },
-  { num: 20, arabic: "الْقَابِضُ", urdu: "Al-Qabid", meaning: "Tang Karne Wala (The Restrainer)" },
-  { num: 21, arabic: "الْبَاسِطُ", urdu: "Al-Basit", meaning: "Farakh Karne Wala (The Extender)" },
-  { num: 22, arabic: "الْخَافِضُ", urdu: "Al-Khafid", meaning: "Pasto Karne Wala (The Abaser)" },
-  { num: 23, arabic: "الرَّافِعُ", urdu: "Ar-Rafi", meaning: "Buland Karne Wala (The Exalter)" },
-  { num: 24, arabic: "الْمُعِزُّ", urdu: "Al-Mu'izz", meaning: "Izzat Dene Wala (The Giver of Honour)" },
-  { num: 25, arabic: "المُذِلُّ", urdu: "Al-Muzill", meaning: "Zillat Dene Wala (The Dishonourer)" },
-  { num: 26, arabic: "السَّمِيعُ", urdu: "As-Samee", meaning: "Sab Kuch Sunne Wala (The All-Hearing)" },
-  { num: 27, arabic: "الْبَصِيرُ", urdu: "Al-Baseer", meaning: "Sab Kuch Dekhne Wala (The All-Seeing)" },
-  { num: 28, arabic: "الْحَكَمُ", urdu: "Al-Hakam", meaning: "Faisla Farmane Wala (The Judge)" },
-  { num: 29, arabic: "الْعَدْلُ", urdu: "Al-Adl", meaning: "Insaaf Farmane Wala (The Utterly Just)" },
-  { num: 30, arabic: "اللَّطِيفُ", urdu: "Al-Lateef", meaning: "Lutf-o-Karam Wala (The Subtle One)" },
-  { num: 31, arabic: "الْخَبِيرُ", urdu: "Al-Khabeer", meaning: "Ba-Khabar (The All-Aware)" },
-  { num: 32, arabic: "الْحَلِيمُ", urdu: "Al-Haleem", meaning: "Burdbaar (The Forbearing)" },
-  { num: 33, arabic: "الْعَظِيمُ", urdu: "Al-Azeem", meaning: "Azmat Wala (The Magnificent)" },
-  { num: 34, arabic: "الْغَفُورُ", urdu: "Al-Ghafoor", meaning: "Bohot Muaf Karne Wala (The Great Forgiver)" },
-  { num: 35, arabic: "الشَّكُورُ", urdu: "Ash-Shakoor", meaning: "Qadardaan (The Most Appreciative)" },
-  { num: 36, arabic: "الْعَلِيُّ", urdu: "Al-Ali", meaning: "Bohot Buland (The Most High)" },
-  { num: 37, arabic: "الْكَبِيرُ", urdu: "Al-Kabeer", meaning: "Bohot Bada (The Most Great)" },
-  { num: 38, arabic: "الْحَفِيظُ", urdu: "Al-Hafeez", meaning: "Hifazat Karne Wala (The Preserver)" },
-  { num: 39, arabic: "المُقِيتُ", urdu: "Al-Muqeet", meaning: "Rozi Pahunchane Wala (The Sustainer)" },
-  { num: 40, arabic: "الْحسِيبُ", urdu: "Al-Haseeb", meaning: "Hisab Lene Wala (The Reckoner)" },
-  { num: 41, arabic: "الْجَلِيلُ", urdu: "Al-Jaleel", meaning: "Buzurgi Wala (The Majestic)" },
-  { num: 42, arabic: "الْكَرِيمُ", urdu: "Al-Kareem", meaning: "Karam Farmane Wala (The Most Generous)" },
-  { num: 43, arabic: "الرَّقِيبُ", urdu: "Ar-Raqeeb", meaning: "Nigraan (The Watchful)" },
-  { num: 44, arabic: "الْمُجِيبُ", urdu: "Al-Mujeeb", meaning: "Duaein Qubool Karne Wala (The Responsive)" },
-  { num: 45, arabic: "الْوَاسِعُ", urdu: "Al-Wasi", meaning: "Kushaadgi Wala (The All-Encompassing)" },
-  { num: 46, arabic: "الْحَكِيمُ", urdu: "Al-Hakeem", meaning: "Hikmat Wala (The All-Wise)" },
-  { num: 47, arabic: "الْوَدُودُ", urdu: "Al-Wadood", meaning: "Mohabbat Karne Wala (The Most Loving)" },
-  { num: 48, arabic: "الْمَجِيدُ", urdu: "Al-Majeed", meaning: "Buzurg (The Glorious)" },
-  { num: 49, arabic: "الْبَاعِثُ", urdu: "Al-Ba'ith", meaning: "Maut Ke Baad Uthane Wala (The Resurrector)" },
-  { num: 50, arabic: "الشَّهِيدُ", urdu: "Ash-Shaheed", meaning: "Gawah (The Witness)" },
-  { num: 51, arabic: "الْحَقُّ", urdu: "Al-Haqq", meaning: "Haq Aur Sach (The Absolute Truth)" },
-  { num: 52, arabic: "الْوَكِيلُ", urdu: "Al-Wakeel", meaning: "Kaarsaaz (The Trustee)" },
-  { num: 53, arabic: "الْقَوِيُّ", urdu: "Al-Qawi", meaning: "Taaqatwar (The Most Strong)" },
-  { num: 54, arabic: "الْمَتِينُ", urdu: "Al-Mateen", meaning: "Mazboot (The Firm)" },
-  { num: 55, arabic: "الْوَلِيُّ", urdu: "Al-Wali", meaning: "Madadgaar Dost (The Protecting Associate)" },
-  { num: 56, arabic: "الْحَمِيدُ", urdu: "Al-Hameed", meaning: "Tareef Ke Layaq (The Praiseworthy)" },
-  { num: 57, arabic: "الْمُحْصِي", urdu: "Al-Muhsi", meaning: "Shumar Karne Wala (The All-Enumerating)" },
-  { num: 58, arabic: "الْمُبْدِئُ", urdu: "Al-Mubdi", meaning: "Pehli Baar Paida Karne Wala (The Originator)" },
-  { num: 59, arabic: "الْمُعِيدُ", urdu: "Al-Mu'id", meaning: "Dobara Paida Karne Wala (The Restorer)" },
-  { num: 60, arabic: "الْمُحْيِي", urdu: "Al-Muhyi", meaning: "Zindagi Bakhshne Wala (The Giver of Life)" },
-  { num: 61, arabic: "اَلْمُمِيتُ", urdu: "Al-Mumeet", meaning: "Maut Dene Wala (The Bringer of Death)" },
-  { num: 62, arabic: "الْحَيُّ", urdu: "Al-Hayy", meaning: "Hamesha Zinda (The Ever-Living)" },
-  { num: 63, arabic: "الْقَيُّومُ", urdu: "Al-Qayyum", meaning: "Sab Ko Qaim Rakhne Wala (The Sustainer)" },
-  { num: 64, arabic: "الْوَاجِدُ", urdu: "Al-Wajid", meaning: "Paane Wala (The Perceiver)" },
-  { num: 65, arabic: "الْمَاجِدُ", urdu: "Al-Majid", meaning: "Badi Shaan Wala (The Illustrious)" },
-  { num: 66, arabic: "الْواحِدُ", urdu: "Al-Wahid", meaning: "Yakka Aur Tanha (The One)" },
-  { num: 67, arabic: "اَلاَحَدُ", urdu: "Al-Ahad", meaning: "Ek Aur Akela (The Unique / Indivisible)" },
-  { num: 68, arabic: "الصَّمَدُ", urdu: "As-Samad", meaning: "Be-Niaz (The Eternal / Self-Sufficient)" },
-  { num: 69, arabic: "الْقَادِرُ", urdu: "Al-Qadir", meaning: "Qudrat Wala (The All-Powerful)" },
-  { num: 70, arabic: "الْمُقْتَدِرُ", urdu: "Al-Muqtadir", meaning: "Kamil Qudrat Wala (The Determiner)" },
-  { num: 71, arabic: "الْمُقَدِّمُ", urdu: "Al-Muqaddim", meaning: "Aage Karne Wala (The Expediter)" },
-  { num: 72, arabic: "الْمُؤَخِّرُ", urdu: "Al-Mu'akhkhir", meaning: "Peechhe Karne Wala (The Delayer)" },
-  { num: 73, arabic: "الأوَّلُ", urdu: "Al-Awwal", meaning: "Sab Se Pehla (The First)" },
-  { num: 74, arabic: "الآخِرُ", urdu: "Al-Akhir", meaning: "Sab Se Aakhir (The Last)" },
-  { num: 75, arabic: "الظَّاهِرُ", urdu: "Az-Zahir", meaning: "Zahir (The Manifest)" },
-  { num: 76, arabic: "الْبَاطِنُ", urdu: "Al-Batin", meaning: "Chhupa Hua (The Hidden)" },
-  { num: 77, arabic: "الْوَالِي", urdu: "Al-Wali", meaning: "Hukmran (The Governor)" },
-  { num: 78, arabic: "الْمُتَعَالِي", urdu: "Al-Muta'ali", meaning: "Sab Se Buland (The Supremely Exalted)" },
-  { num: 79, arabic: "الْبَرُّ", urdu: "Al-Barr", meaning: "Ehsaan Farmane Wala (The Source of All Goodness)" },
-  { num: 80, arabic: "التَّوَّابُ", urdu: "At-Tawwab", meaning: "Tauba Qubool Karne Wala (The Acceptor of Repentance)" },
-  { num: 81, arabic: "الْمُنْتَقِمُ", urdu: "Al-Muntaqim", meaning: "Badla Lene Wala (The Avenger)" },
-  { num: 82, arabic: "العَفُوُّ", urdu: "Al-Afuww", meaning: "Darguzar Farmane Wala (The Pardoner)" },
-  { num: 83, arabic: "الرَّؤُوفُ", urdu: "Ar-Ra'oof", meaning: "Shafeeq (The Most Kind)" },
-  { num: 84, arabic: "مَالِكُ الْمُلْكِ", urdu: "Malik-ul-Mulk", meaning: "Tamam Jahan Ka Malik (Owner of All Sovereignty)" },
-  { num: 85, arabic: "ذُوالْجَلاَلِ وَالإكْرَامِ", urdu: "Zul-Jalali-wal-Ikram", meaning: "Jalal Aur Inam Wala (Lord of Majesty and Generosity)" },
-  { num: 86, arabic: "الْمُقْسِطُ", urdu: "Al-Muqsit", meaning: "Insaaf Karne Wala (The Equitable)" },
-  { num: 87, arabic: "الْجَامِعُ", urdu: "Al-Jami", meaning: "Jama Karne Wala (The Gatherer)" },
-  { num: 88, arabic: "الْغَنِيُّ", urdu: "Al-Ghani", meaning: "Be-Parwah / Ghani (The Self-Sufficient)" },
-  { num: 89, arabic: "الْمُغْنِي", urdu: "Al-Mughni", meaning: "Ghani Karne Wala (The Enricher)" },
-  { num: 90, arabic: "اَلْمَانِعُ", urdu: "Al-Mani", meaning: "Rokne Wala (The Preventer)" },
-  { num: 91, arabic: "الضَّارَّ", urdu: "Ad-Darr", meaning: "Nuqsan Pahunchane Wala (The Distressor)" },
-  { num: 92, arabic: "النَّافِعُ", urdu: "An-Nafi", meaning: "Faida Pahunchane Wala (The Benefactor)" },
-  { num: 93, arabic: "النُّورُ", urdu: "An-Nur", meaning: "Roshni Dene Wala (The Light)" },
-  { num: 94, arabic: "الْهَادِي", urdu: "Al-Hadi", meaning: "Hidayat Dene Wala (The Guide)" },
-  { num: 95, arabic: "الْبَدِيعُ", urdu: "Al-Badi", meaning: "Bemisaal Paida Karne Wala (The Incomparable Originator)" },
-  { num: 96, arabic: "اَلْبَاقِي", urdu: "Al-Baqi", meaning: "Hamesha Baqi Rehne Wala (The Everlasting)" },
-  { num: 97, arabic: "الْوَارِثُ", urdu: "Al-Warith", meaning: "Sab Ka Waris (The Inheritor)" },
-  { num: 98, arabic: "الرَّشِيدُ", urdu: "Ar-Rasheed", meaning: "Seedhi Rah Dikhane Wala (The Infallible Guide)" },
-  { num: 99, arabic: "الصَّبُورُ", urdu: "As-Saboor", meaning: "Sabr Karne Wala (The Most Patient)" }
+  { num: 1, arabic: "الرَّحْمَنُ", urdu: "Ar-Rahman", meaning: "The Most Gracious" },
+  { num: 2, arabic: "الرَّحِيمُ", urdu: "Ar-Raheem", meaning: "The Most Merciful" },
+  { num: 3, arabic: "الْمَلِكُ", urdu: "Al-Malik", meaning: "The Sovereign King" },
+  { num: 4, arabic: "الْقُدُّوسُ", urdu: "Al-Quddus", meaning: "The Most Holy" },
+  { num: 5, arabic: "السَّلاَمُ", urdu: "As-Salam", meaning: "The Giver of Peace" },
+  { num: 6, arabic: "الْمُؤْمِنُ", urdu: "Al-Mu'min", meaning: "The Granter of Security" },
+  { num: 7, arabic: "الْمُهَيْمِنُ", urdu: "Al-Muhaymin", meaning: "The Protector & Overseer" },
+  { num: 8, arabic: "الْعَزِيزُ", urdu: "Al-Aziz", meaning: "The Almighty" },
+  { num: 9, arabic: "الْجَبَّارُ", urdu: "Al-Jabbar", meaning: "The Compeller" },
+  { num: 10, arabic: "الْمُتَكَبِّرُ", urdu: "Al-Mutakabbir", meaning: "The Supreme" },
+  { num: 11, arabic: "الْخَالِقُ", urdu: "Al-Khaliq", meaning: "The Creator" },
+  { num: 12, arabic: "الْبَارِئُ", urdu: "Al-Bari", meaning: "The Evolver" },
+  { num: 13, arabic: "الْمُصَوِّرُ", urdu: "Al-Musawwir", meaning: "The Flawless Shaper" },
+  { num: 14, arabic: "الْغَفَّارُ", urdu: "Al-Ghaffar", meaning: "The Great Forgiver" },
+  { num: 15, arabic: "الْقَهَّارُ", urdu: "Al-Qahhar", meaning: "The All-Subduer" },
+  { num: 16, arabic: "الْوَهَّابُ", urdu: "Al-Wahhab", meaning: "The Supreme Bestower" },
+  { num: 17, arabic: "الرَّزَّاقُ", urdu: "Ar-Razzaq", meaning: "The Provider" },
+  { num: 18, arabic: "الْفَتَّاحُ", urdu: "Al-Fattah", meaning: "The Opener" },
+  { num: 19, arabic: "الْعَلِيمُ", urdu: "Al-Aleem", meaning: "The All-Knowing" },
+  { num: 20, arabic: "الْقَابِضُ", urdu: "Al-Qabid", meaning: "The Restrainer" },
+  { num: 21, arabic: "الْبَاسِطُ", urdu: "Al-Basit", meaning: "The Extender" },
+  { num: 22, arabic: "الْخَافِضُ", urdu: "Al-Khafid", meaning: "The Abaser" },
+  { num: 23, arabic: "الرَّافِعُ", urdu: "Ar-Rafi", meaning: "The Exalter" },
+  { num: 24, arabic: "الْمُعِزُّ", urdu: "Al-Mu'izz", meaning: "The Giver of Honor" },
+  { num: 25, arabic: "المُذِلُّ", urdu: "Al-Muzill", meaning: "The Dishonorer" },
+  { num: 26, arabic: "السَّمِيعُ", urdu: "As-Samee", meaning: "The All-Hearing" },
+  { num: 27, arabic: "الْبَصِيرُ", urdu: "Al-Baseer", meaning: "The All-Seeing" },
+  { num: 28, arabic: "الْحَكَمُ", urdu: "Al-Hakam", meaning: "The Judge" },
+  { num: 29, arabic: "الْعَدْلُ", urdu: "Al-Adl", meaning: "The Utterly Just" },
+  { num: 30, arabic: "اللَّطِيفُ", urdu: "Al-Lateef", meaning: "The Subtle One" },
+  { num: 31, arabic: "الْخَبِيرُ", urdu: "Al-Khabeer", meaning: "The All-Aware" },
+  { num: 32, arabic: "الْحَلِيمُ", urdu: "Al-Haleem", meaning: "The Forbearing" },
+  { num: 33, arabic: "الْعَظِيمُ", urdu: "Al-Azeem", meaning: "The Magnificent" },
+  { num: 34, arabic: "الْغَفُورُ", urdu: "Al-Ghafoor", meaning: "The Much-Forgiving" },
+  { num: 35, arabic: "الشَّكُورُ", urdu: "Ash-Shakoor", meaning: "The Most Appreciative" },
+  { num: 36, arabic: "الْعَلِيُّ", urdu: "Al-Ali", meaning: "The Most High" },
+  { num: 37, arabic: "الْكَبِيرُ", urdu: "Al-Kabeer", meaning: "The Most Great" },
+  { num: 38, arabic: "الْحَفِيظُ", urdu: "Al-Hafeez", meaning: "The Preserver" },
+  { num: 39, arabic: "المُقِيتُ", urdu: "Al-Muqeet", meaning: "The Sustainer" },
+  { num: 40, arabic: "الْحسِيبُ", urdu: "Al-Haseeb", meaning: "The Reckoner" },
+  { num: 41, arabic: "الْجَلِيلُ", urdu: "Al-Jaleel", meaning: "The Majestic" },
+  { num: 42, arabic: "الْكَرِيمُ", urdu: "Al-Kareem", meaning: "The Most Generous" },
+  { num: 43, arabic: "الرَّقِيبُ", urdu: "Ar-Raqeeb", meaning: "The Watchful" },
+  { num: 44, arabic: "الْمُجِيبُ", urdu: "Al-Mujeeb", meaning: "The Responsive" },
+  { num: 45, arabic: "الْوَاسِعُ", urdu: "Al-Wasi", meaning: "The All-Encompassing" },
+  { num: 46, arabic: "الْحَكِيمُ", urdu: "Al-Hakeem", meaning: "The All-Wise" },
+  { num: 47, arabic: "الْوَدُودُ", urdu: "Al-Wadood", meaning: "The Most Loving" },
+  { num: 48, arabic: "الْمَجِيدُ", urdu: "Al-Majeed", meaning: "The Glorious" },
+  { num: 49, arabic: "الْبَاعِثُ", urdu: "Al-Ba'ith", meaning: "The Resurrector" },
+  { num: 50, arabic: "الشَّهِيدُ", urdu: "Ash-Shaheed", meaning: "The Witness" },
+  { num: 51, arabic: "الْحَقُّ", urdu: "Al-Haqq", meaning: "The Absolute Truth" },
+  { num: 52, arabic: "الْوَكِيلُ", urdu: "Al-Wakeel", meaning: "The Trustee" },
+  { num: 53, arabic: "الْقَوِيُّ", urdu: "Al-Qawi", meaning: "The Most Strong" },
+  { num: 54, arabic: "الْمَتِينُ", urdu: "Al-Mateen", meaning: "The Firm" },
+  { num: 55, arabic: "الْوَلِيُّ", urdu: "Al-Wali", meaning: "The Protecting Friend" },
+  { num: 56, arabic: "الْحَمِيدُ", urdu: "Al-Hameed", meaning: "The Praiseworthy" },
+  { num: 57, arabic: "الْمُحْصِي", urdu: "Al-Muhsi", meaning: "The All-Enumerating" },
+  { num: 58, arabic: "الْمُبْدِئُ", urdu: "Al-Mubdi", meaning: "The Originator" },
+  { num: 59, arabic: "الْمُعِيدُ", urdu: "Al-Mu'id", meaning: "The Restorer" },
+  { num: 60, arabic: "الْمُحْيِي", urdu: "Al-Muhyi", meaning: "The Giver of Life" },
+  { num: 61, arabic: "اَلْمُمِيتُ", urdu: "Al-Mumeet", meaning: "The Bringer of Death" },
+  { num: 62, arabic: "الْحَيُّ", urdu: "Al-Hayy", meaning: "The Ever-Living" },
+  { num: 63, arabic: "الْقَيُّومُ", urdu: "Al-Qayyum", meaning: "The Self-Subsisting Sustainer" },
+  { num: 64, arabic: "الْوَاجِدُ", urdu: "Al-Wajid", meaning: "The Perceiver" },
+  { num: 65, arabic: "الْمَاجِدُ", urdu: "Al-Majid", meaning: "The Illustrious" },
+  { num: 66, arabic: "الْواحِدُ", urdu: "Al-Wahid", meaning: "The One" },
+  { num: 67, arabic: "اَلاَحَدُ", urdu: "Al-Ahad", meaning: "The Unique & Indivisible" },
+  { num: 68, arabic: "الصَّمَدُ", urdu: "As-Samad", meaning: "The Eternal Refuge" },
+  { num: 69, arabic: "الْقَادِرُ", urdu: "Al-Qadir", meaning: "The All-Powerful" },
+  { num: 70, arabic: "الْمُقْتَدِرُ", urdu: "Al-Muqtadir", meaning: "The Determiner" },
+  { num: 71, arabic: "الْمُقَدِّمُ", urdu: "Al-Muqaddim", meaning: "The Expediter" },
+  { num: 72, arabic: "الْمُؤَخِّرُ", urdu: "Al-Mu'akhkhir", meaning: "The Delayer" },
+  { num: 73, arabic: "الأوَّلُ", urdu: "Al-Awwal", meaning: "The First" },
+  { num: 74, arabic: "الآخِرُ", urdu: "Al-Akhir", meaning: "The Last" },
+  { num: 75, arabic: "الظَّاهِرُ", urdu: "Az-Zahir", meaning: "The Manifest" },
+  { num: 76, arabic: "الْبَاطِنُ", urdu: "Al-Batin", meaning: "The Hidden" },
+  { num: 77, arabic: "الْوَالِي", urdu: "Al-Wali", meaning: "The Governor" },
+  { num: 78, arabic: "الْمُتَعَالِي", urdu: "Al-Muta'ali", meaning: "The Supremely Exalted" },
+  { num: 79, arabic: "الْبَرُّ", urdu: "Al-Barr", meaning: "The Source of All Goodness" },
+  { num: 80, arabic: "التَّوَّابُ", urdu: "At-Tawwab", meaning: "The Acceptor of Repentance" },
+  { num: 81, arabic: "الْمُنْتَقِمُ", urdu: "Al-Muntaqim", meaning: "The Avenger" },
+  { num: 82, arabic: "العَفُوُّ", urdu: "Al-Afuww", meaning: "The Pardoner" },
+  { num: 83, arabic: "الرَّؤُوفُ", urdu: "Ar-Ra'oof", meaning: "The Most Kind" },
+  { num: 84, arabic: "مَالِكُ الْمُلْكِ", urdu: "Malik-ul-Mulk", meaning: "Owner of All Sovereignty" },
+  { num: 85, arabic: "ذُوالْجَلاَلِ وَالإكْرَامِ", urdu: "Zul-Jalali-wal-Ikram", meaning: "Lord of Majesty and Generosity" },
+  { num: 86, arabic: "الْمُقْسِطُ", urdu: "Al-Muqsit", meaning: "The Equitable" },
+  { num: 87, arabic: "الْجَامِعُ", urdu: "Al-Jami", meaning: "The Gatherer" },
+  { num: 88, arabic: "الْغَنِيُّ", urdu: "Al-Ghani", meaning: "The Self-Sufficient" },
+  { num: 89, arabic: "الْمُغْنِي", urdu: "Al-Mughni", meaning: "The Enricher" },
+  { num: 90, arabic: "اَلْمَانِعُ", urdu: "Al-Mani", meaning: "The Preventer" },
+  { num: 91, arabic: "الضَّارَّ", urdu: "Ad-Darr", meaning: "The Distressor" },
+  { num: 92, arabic: "النَّافِعُ", urdu: "An-Nafi", meaning: "The Benefactor" },
+  { num: 93, arabic: "النُّورُ", urdu: "An-Nur", meaning: "The Light" },
+  { num: 94, arabic: "الْهَادِي", urdu: "Al-Hadi", meaning: "The Guide" },
+  { num: 95, arabic: "الْبَدِيعُ", urdu: "Al-Badi", meaning: "The Incomparable Originator" },
+  { num: 96, arabic: "اَلْبَاقِي", urdu: "Al-Baqi", meaning: "The Everlasting" },
+  { num: 97, arabic: "الْوَارِثُ", urdu: "Al-Warith", meaning: "The Inheritor" },
+  { num: 98, arabic: "الرَّشِيدُ", urdu: "Ar-Rasheed", meaning: "The Infallible Guide" },
+  { num: 99, arabic: "الصَّبُورُ", urdu: "As-Saboor", meaning: "The Most Patient" }
 ];
 
 // Essential Daily Masnoon Duas
 export const DAILY_DUAS = [
   {
-    topic: "Ghar Se Nikalne Ki Dua",
+    topic: "Leaving Home",
     arabic: "بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ، وَلاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ",
     roman: "Bismillahi tawakkaltu 'alallahi, wa la hawla wa la quwwata illa billah.",
-    urdu: "Allah ke naam ke sath, maine Allah par bharosa kiya, aur burai se bachne aur neki karne ki taqat Allah hi ki taraf se hai."
+    urdu: "In the name of Allah, I place my trust in Allah; there is no might or power except with Allah."
   },
   {
-    topic: "Safar Ki Dua",
+    topic: "Traveling",
     arabic: "سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَٰذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَىٰ رَبِّنَا لَمُنقَلِبُونَ",
     roman: "Subhanallazi sakh-khara lana haza wa ma kunna lahu muqrinin, wa inna ila rabbina lamunqalibun.",
-    urdu: "Pak hai Wo Zaat jis ne is (sawari) ko hamare bas mein kiya warna hum isay qaboo karne walay na thay, aur yaqeenan hum apne Rab hi ki taraf lautne walay hain."
+    urdu: "Glory be to Him who subjected this to us, for we could never have done it ourselves, and surely to our Lord we will return."
   },
   {
-    topic: "Sone Se Pehle Ki Dua",
+    topic: "Before Sleeping",
     arabic: "اللَّهُمَّ بِاسْمِكَ أَمُوتُ وَأَحْيَا",
     roman: "Allahumma bismika amutu wa ahya.",
-    urdu: "Ae Allah! Main tere hi naam par marta (sota) hoon aur zinda hota (uth-ta) hoon."
+    urdu: "O Allah, in Your name I die and I live."
   },
   {
-    topic: "Subha Uthne Ki Dua",
+    topic: "Waking Up",
     arabic: "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",
     roman: "Alhamdu lillahillazi ahyana ba'da ma amatana wa ilayhin-nushoor.",
-    urdu: "Tamam tareefein Allah ke liye hain jis ne hamein marne (sone) ke baad zinda kiya aur usi ki taraf laut kar jana hai."
+    urdu: "All praise is for Allah who gave us life after causing us to die, and to Him is the resurrection."
   },
   {
-    topic: "Khana Khane Ke Baad Ki Dua",
+    topic: "After Eating",
     arabic: "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ",
     roman: "Alhamdu lillahillazi at'amana wa saqana wa ja'alana muslimeen.",
-    urdu: "Shukar hai Allah ka jis ne hamein khilaya, pilaya aur musalman banaya."
+    urdu: "All praise is for Allah who fed us, gave us drink, and made us Muslims."
   },
   {
-    topic: "Pareshani Aur Fikar Door Karne Ki Dua",
+    topic: "Relief from Worry & Distress",
     arabic: "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",
     roman: "Hasbunallahu wa ni'mal wakeel.",
-    urdu: "Hamein Allah hi kafi hai aur Wo behtareen kaarsaaz hai."
+    urdu: "Allah is sufficient for us, and He is the best Disposer of affairs."
   },
   {
-    topic: "Ilm Mein Izafay Ki Dua",
+    topic: "Seeking Knowledge",
     arabic: "رَّبِّ زِدْنِي عِلْمًا",
     roman: "Rabbi zidni 'ilma.",
-    urdu: "Ae mere Rab! Mere ilm mein barkat aur izafa farma."
+    urdu: "My Lord, increase me in knowledge."
   },
   {
-    topic: "Maghfirat Aur Reham Ki Dua",
+    topic: "Forgiveness & Mercy",
     arabic: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
     roman: "Rabbana aatina fid-dunya hasanatan wa fil-aakhirati hasanatan wa qina 'azaban-nar.",
-    urdu: "Ae hamare Rab! Hamein dunya mein bhi bhalai ata farma aur aakhirat mein bhi bhalai ata farma, aur hamein aag (jahannam) ke azaab se bacha."
+    urdu: "Our Lord, grant us good in this world and good in the Hereafter, and protect us from the torment of the Fire."
   }
 ];
 
@@ -405,11 +405,22 @@ export function findSurah(query) {
 }
 
 /**
- * Smart lookup for Masnoon Duas by keyword (safar, sona, khana, etc.)
+ * Smart lookup for Masnoon Duas by keyword (safar, travel, sleep, food, etc.)
  */
 export function findDua(query) {
   if (!query) return DAILY_DUAS[Math.floor(Math.random() * DAILY_DUAS.length)];
-  const q = String(query).toLowerCase().trim();
+  const raw = String(query).toLowerCase().trim();
+  const aliasMap = {
+    ghar: 'home', nikalne: 'leaving',
+    safar: 'travel',
+    sona: 'sleeping', sone: 'sleeping', neend: 'sleeping',
+    subah: 'waking', subha: 'waking', uthne: 'waking',
+    khana: 'eating',
+    pareshani: 'worry', fikar: 'worry', gham: 'worry',
+    ilm: 'knowledge',
+    maghfirat: 'forgiveness', reham: 'mercy'
+  };
+  const q = aliasMap[raw] || raw;
   const match = DAILY_DUAS.find(d => 
     d.topic.toLowerCase().includes(q) || 
     d.urdu.toLowerCase().includes(q) || 
@@ -431,13 +442,13 @@ export async function getAyahDetails(surahNum, ayahNum) {
 
   const surah = findSurah(surahNum);
   if (!surah) {
-    throw new Error(`Surah #${surahNum} nahi mili. Surah 1 se 114 tak hoti hain.`);
+    throw new Error(`Surah #${surahNum} not found. Surahs are numbered 1 to 114.`);
   }
 
   const sNumber = surah.number;
   const aNumber = parseInt(ayahNum, 10);
   if (isNaN(aNumber) || aNumber < 1 || aNumber > surah.ayahs) {
-    throw new Error(`Surah ${surah.name} mein total ${surah.ayahs} ayahs hain. Please 1 se ${surah.ayahs} ke darmiyan number dein.`);
+    throw new Error(`Surah ${surah.name} has ${surah.ayahs} ayahs. Please enter a number between 1 and ${surah.ayahs}.`);
   }
 
   const url = `https://api.alquran.cloud/v1/ayah/${sNumber}:${aNumber}/editions/quran-uthmani,ur.jalandhry,en.sahih,ur.maududi`;
@@ -446,7 +457,7 @@ export async function getAyahDetails(surahNum, ayahNum) {
   const json = await res.json();
 
   if (json.code !== 200 || !json.data) {
-    throw new Error("Ayah data fetch nahi ho saka.");
+    throw new Error("Could not fetch Ayah data.");
   }
 
   const editions = json.data;
@@ -475,7 +486,7 @@ export async function getAyahDetails(surahNum, ayahNum) {
 export async function getSurahOverview(query) {
   const surah = findSurah(query);
   if (!surah) {
-    throw new Error(`Surah "${query}" nahi mili. Surah number (1-114) ya naam check karein.`);
+    throw new Error(`Surah "${query}" not found. Check the Surah number (1-114) or name.`);
   }
 
   // Fetch opening 5 ayahs with Urdu translation
@@ -513,7 +524,7 @@ export async function getSurahOverview(query) {
 export function getSurahAudio(query, reciter = 'alafasy') {
   const surah = findSurah(query);
   if (!surah) {
-    throw new Error(`Surah "${query}" nahi mili. Example: tilawat 36 ya tilawat yasin`);
+    throw new Error(`Surah "${query}" not found. Example: tilawat 36 or tilawat yasin`);
   }
 
   const paddedNum = String(surah.number).padStart(3, '0');
@@ -625,7 +636,7 @@ export async function getHadith(bookQuery, hadithNumber) {
     hNum = 1;
   }
   if (hNum > bookConfig.maxHadith) {
-    throw new Error(`${bookConfig.title} mein hadith number 1 se ${bookConfig.maxHadith} tak dastyab hain.`);
+    throw new Error(`Hadith numbers in ${bookConfig.title} range from 1 to ${bookConfig.maxHadith}.`);
   }
 
   // Fetch Urdu edition and English edition concurrently from jsDelivr Fawaz Ahmed API
@@ -649,7 +660,7 @@ export async function getHadith(bookQuery, hadithNumber) {
   const grades = urdData?.hadiths?.[0]?.grades || engData?.hadiths?.[0]?.grades || [];
 
   if (!hadithUrdu && !hadithEng && !hadithAra) {
-    throw new Error(`Hadith #${hNum} (${bookConfig.title}) load nahi ho saki.`);
+    throw new Error(`Could not load Hadith #${hNum} (${bookConfig.title}).`);
   }
 
   return {
@@ -673,7 +684,7 @@ export async function getPrayerTimes(cityName = 'Karachi', country = 'Pakistan')
   const json = await res.json();
 
   if (json.code !== 200 || !json.data) {
-    throw new Error(`"${cityName}" ke prayer times nahi mil sakay.`);
+    throw new Error(`Could not find prayer times for "${cityName}".`);
   }
 
   const d = json.data;
@@ -718,45 +729,45 @@ export async function getRandomAyah() {
 }
 
 /**
- * 12 Islamic (Hijri) Months List with Arabic & Urdu Names
+ * 12 Islamic (Hijri) Months List with Arabic & English Names
  */
 export const ISLAMIC_MONTHS = [
-  { num: 1, name: "Muharram", arabic: "مُحَرَّم", urdu: "محرم الحرام", description: "Pehla Islami maheena aur hurmat walay 4 maheenon mein se aik." },
-  { num: 2, name: "Safar", arabic: "صَفَر", urdu: "صفر المظفر", description: "Doosra Islami maheena." },
-  { num: 3, name: "Rabi' al-Awwal", arabic: "رَبِيع الأَوَّل", urdu: "ربیع الاول", description: "Huzoor Nabi Kareem ﷺ ki wiladat-e-ba-sa'adat ka maheena." },
-  { num: 4, name: "Rabi' al-Thani", arabic: "رَبِيع الآخِر", urdu: "ربیع الثانی / ربیع الآخر", description: "Chautha Islami maheena (Giyarween Sharif)." },
-  { num: 5, name: "Jumada al-Awwal", arabic: "جُمَادَىٰ الأُولَىٰ", urdu: "جمادی الاول", description: "Panchwa Islami maheena." },
-  { num: 6, name: "Jumada al-Thani", arabic: "جُمَادَىٰ الآخِرَة", urdu: "جمادی الثانی", description: "Chhata Islami maheena." },
-  { num: 7, name: "Rajab", arabic: "رَجَب", urdu: "رجب المرجب", description: "Hurmat wala maheena, Shab-e-Miraj-un-Nabi ﷺ (27 Rajab)." },
-  { num: 8, name: "Sha'ban", arabic: "شَعْبَان", urdu: "شعبان المعظم", description: "Barkaton wala maheena, Shab-e-Barat (15 Sha'ban)." },
-  { num: 9, name: "Ramadan", arabic: "رَمَضَان", urdu: "رمضان المبارک", description: "Rozon aur Quran-e-Pak ke nuzool ka babarkat tareen maheena, Shab-e-Qadr." },
-  { num: 10, name: "Shawwal", arabic: "شَوَّال", urdu: "شوال المکرم", description: "Eid-ul-Fitr (1 Shawwal) aur 6 nafli rozon ka maheena." },
-  { num: 11, name: "Dhu al-Qi'dah", arabic: "ذُو القَعْدَة", urdu: "ذی القعدہ", description: "Hurmat wala maheena, Hajj ki tayyari." },
-  { num: 12, name: "Dhu al-Hijjah", arabic: "ذُو الحِجَّة", urdu: "ذی الحجہ", description: "Hajj, Youm-e-Arafah (9 Zul-Hijjah) aur Eid-ul-Adha (10 Zul-Hijjah)." }
+  { num: 1, name: "Muharram", arabic: "مُحَرَّم", urdu: "محرم الحرام", description: "First Islamic month and one of the four sacred months." },
+  { num: 2, name: "Safar", arabic: "صَفَر", urdu: "صفر المظفر", description: "Second month of the Islamic calendar." },
+  { num: 3, name: "Rabi' al-Awwal", arabic: "رَبِيع الأَوَّل", urdu: "ربیع الاول", description: "The month of the blessed birth of Prophet Muhammad ﷺ." },
+  { num: 4, name: "Rabi' al-Thani", arabic: "رَبِيع الآخِر", urdu: "ربیع الثانی / ربیع الآخر", description: "Fourth month of the Islamic calendar." },
+  { num: 5, name: "Jumada al-Awwal", arabic: "جُمَادَىٰ الأُولَىٰ", urdu: "جمادی الاول", description: "Fifth month of the Islamic calendar." },
+  { num: 6, name: "Jumada al-Thani", arabic: "جُمَادَىٰ الآخِرَة", urdu: "جمادی الثانی", description: "Sixth month of the Islamic calendar." },
+  { num: 7, name: "Rajab", arabic: "رَجَب", urdu: "رجب المرجب", description: "A sacred month, featuring Al-Isra wal-Mi'raj (27 Rajab)." },
+  { num: 8, name: "Sha'ban", arabic: "شَعْبَان", urdu: "شعبان المعظم", description: "A blessed month preceding Ramadan, featuring 15 Sha'ban." },
+  { num: 9, name: "Ramadan", arabic: "رَمَضَان", urdu: "رمضان المبارک", description: "The blessed month of fasting and revelation of the Quran, featuring Laylat al-Qadr." },
+  { num: 10, name: "Shawwal", arabic: "شَوَّال", urdu: "شوال المکرم", description: "Month of Eid al-Fitr (1 Shawwal) and six recommended fasts." },
+  { num: 11, name: "Dhu al-Qi'dah", arabic: "ذُو القَعْدَة", urdu: "ذی القعدہ", description: "A sacred month of preparation for Hajj." },
+  { num: 12, name: "Dhu al-Hijjah", arabic: "ذُو الحِجَّة", urdu: "ذی الحجہ", description: "Month of Hajj, Day of Arafah (9 Dhu al-Hijjah), and Eid al-Adha (10 Dhu al-Hijjah)." }
 ];
 
 /**
  * Major Sacred Islamic Events & Festivals (Hijri Calendar)
  */
 export const MAJOR_ISLAMIC_EVENTS = [
-  { day: 1, month: 1, event: "Naya Islami Saal (Hijri New Year)", desc: "1st Muharram — Aaghaz-e-Saal-e-Nau" },
-  { day: 9, month: 1, event: "Tasu'a (Ashura se pehle ka roza)", desc: "9th Muharram — Sunnat Roza" },
-  { day: 10, month: 1, event: "Youm-e-Ashura", desc: "10th Muharram — Shahadat-e-Hazrat Imam Hussain (R.A) & Roza" },
-  { day: 12, month: 3, event: "Eid Milad-un-Nabi ﷺ", desc: "12th Rabi-ul-Awwal — Wiladat-e-Khatam-un-Nabiyyin ﷺ" },
-  { day: 27, month: 7, event: "Shab-e-Miraj-un-Nabi ﷺ", desc: "27th Rajab — Isra wal Miraj ki Mubarak Raat" },
-  { day: 15, month: 8, event: "Shab-e-Barat (Lailat-ul-Bara'ah)", desc: "15th Sha'ban — Maghfirat aur Rahmat ki Raat" },
-  { day: 1, month: 9, event: "Aaghaz-e-Ramazan-ul-Mubarak", desc: "1st Ramadan — Pehla Roza Mubarak" },
-  { day: 17, month: 9, event: "Ghazwa-e-Badr", desc: "17th Ramadan — Youm-ul-Furqan" },
-  { day: 27, month: 9, event: "Shab-e-Qadr (Lailat-ul-Qadr)", desc: "27th Ramadan — Hazar maheenon se behtar raat" },
-  { day: 1, month: 10, event: "Eid-ul-Fitr (Meethi Eid)", desc: "1st Shawwal — Ramazan ke baad Allah ki taraf se inaam" },
-  { day: 8, month: 12, event: "Aaghaz-e-Ayyam-e-Hajj", desc: "8th Zul-Hijjah — Youm-ut-Tarwiyah" },
-  { day: 9, month: 12, event: "Youm-e-Arafah (Hajj ka Azeem Din)", desc: "9th Zul-Hijjah — Wuqoof-e-Arafat aur Afzal Roza" },
-  { day: 10, month: 12, event: "Eid-ul-Adha (Bakra Eid / Sunnat-e-Ibrahimi)", desc: "10th Zul-Hijjah — Qurbani aur Eid" },
-  { day: 11, month: 12, event: "Ayyam-e-Tashreeq", desc: "11-13 Zul-Hijjah — Takbeerat-e-Tashreeq aur Qurbani ke din" }
+  { day: 1, month: 1, event: "Islamic New Year (Hijri New Year)", desc: "1st Muharram — Start of the new Hijri year" },
+  { day: 9, month: 1, event: "Tasu'a (Day before Ashura)", desc: "9th Muharram — Recommended Sunnah fast" },
+  { day: 10, month: 1, event: "Day of Ashura", desc: "10th Muharram — Martyrdom of Imam Hussain (RA) & Sunnah fast" },
+  { day: 12, month: 3, event: "Eid Milad-un-Nabi ﷺ", desc: "12th Rabi' al-Awwal — Birth of the Final Messenger ﷺ" },
+  { day: 27, month: 7, event: "Al-Isra wal-Mi'raj ﷺ", desc: "27th Rajab — The blessed Night Journey and Ascension" },
+  { day: 15, month: 8, event: "Night of 15th Sha'ban (Shab-e-Barat)", desc: "15th Sha'ban — Night of forgiveness and mercy" },
+  { day: 1, month: 9, event: "Start of Ramadan", desc: "1st Ramadan — First day of blessed fasting" },
+  { day: 17, month: 9, event: "Battle of Badr", desc: "17th Ramadan — Yawm al-Furqan" },
+  { day: 27, month: 9, event: "Laylat al-Qadr (Night of Power)", desc: "27th Ramadan — Better than a thousand months" },
+  { day: 1, month: 10, event: "Eid al-Fitr", desc: "1st Shawwal — Festival celebrating the completion of Ramadan" },
+  { day: 8, month: 12, event: "Start of Hajj Days", desc: "8th Dhu al-Hijjah — Day of Tarwiyah" },
+  { day: 9, month: 12, event: "Day of Arafah", desc: "9th Dhu al-Hijjah — Wuquf at Arafat and blessed fast" },
+  { day: 10, month: 12, event: "Eid al-Adha", desc: "10th Dhu al-Hijjah — Feast of Sacrifice" },
+  { day: 11, month: 12, event: "Days of Tashreeq", desc: "11-13 Dhu al-Hijjah — Days of Takbeerat and sacrifice" }
 ];
 
 /**
- * Get Today's Live Islamic Hijri Date with Arabic/Urdu Names & Events
+ * Get Today's Live Islamic Hijri Date with Arabic/English Names & Events
  */
 export async function getIslamicDate() {
   try {
@@ -779,12 +790,12 @@ export async function getIslamicDate() {
           monthNumber: monthNum,
           monthNameEn: h.month.en,
           monthNameAr: h.month.ar,
-          monthNameUrdu: monthInfo ? monthInfo.urdu : h.month.en,
+          monthNameUrdu: monthInfo ? monthInfo.name : h.month.en,
           year: h.year,
           designation: h.designation?.abbreviated || "AH",
           weekdayEn: h.weekday?.en,
           weekdayAr: h.weekday?.ar,
-          formattedHijri: `${dayNum} ${monthInfo ? monthInfo.urdu : h.month.en} ${h.year} Hijri (${h.month.ar})`,
+          formattedHijri: `${dayNum} ${monthInfo ? monthInfo.name : h.month.en} ${h.year} AH (${h.month.ar})`,
           formattedEnglish: `${g.day} ${g.month?.en} ${g.year}`,
           description: monthInfo?.description || null,
           eventToday: eventToday || null,
@@ -817,11 +828,11 @@ export async function getIslamicDate() {
     monthNumber: monthVal,
     monthNameEn: monthInfo?.name || "Islamic Month",
     monthNameAr: monthInfo?.arabic || "",
-    monthNameUrdu: monthInfo?.urdu || "Islami Maheena",
+    monthNameUrdu: monthInfo?.name || "Islamic Month",
     year: yearVal,
     designation: "AH",
     weekdayEn: weekdayVal,
-    formattedHijri: `${dayVal} ${monthInfo ? monthInfo.urdu : ''} ${yearVal} Hijri`,
+    formattedHijri: `${dayVal} ${monthInfo ? monthInfo.name : ''} ${yearVal} AH`,
     formattedEnglish: today.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }),
     description: monthInfo?.description || null,
     eventToday: eventToday || null,

@@ -42,19 +42,19 @@ async function say(ctx, text, extra = {}) {
 // ── guard helpers ────────────────────────────────────────────────────────────
 async function needGroup(ctx) {
   if (ctx.isGroup) return true;
-  await say(ctx, '❌ Ye command sirf groups mein kaam karta hai.');
+  await say(ctx, '❌ This command only works in groups.');
   return false;
 }
 
 async function needUserAdmin(ctx) {
   const ok = await isGroupAdmin(ctx.bot.sock, ctx.from, ctx.sender);
-  if (!ok) await say(ctx, '❌ Ye command sirf group admins ke liye hai.');
+  if (!ok) await say(ctx, '❌ Only group admins can use this command.');
   return ok;
 }
 
 async function needBotAdmin(ctx) {
   const ok = await isBotAdmin(ctx.bot.sock, ctx.from);
-  if (!ok) await say(ctx, '❌ Mujhe (bot ko) admin hona chahiye is command ke liye.');
+  if (!ok) await say(ctx, '❌ I need to be a group admin for this command.');
   return ok;
 }
 
@@ -104,7 +104,7 @@ function quotedDeleteKey(ctx) {
 function safe(fn) {
   return async (ctx, q) => {
     try { await fn(ctx, q); }
-    catch (e) { console.error('[batch8c] handler error:', e.message); await say(ctx, '❌ Kuch masla hua, dobara try karein.'); }
+    catch (e) { console.error('[batch8c] handler error:', e.message); await say(ctx, '❌ Something went wrong. Please try again.'); }
   };
 }
 
@@ -117,15 +117,15 @@ async function hAdd(ctx, query) {
   if (!(await needBotAdmin(ctx))) return;
   const target = resolveTarget(ctx, query);
   if (!target) {
-    await say(ctx, `📲 *Add*\n\nUsage: *${ctx.prefix}add <phone number>* ya *${ctx.prefix}add @user*\nExample: ${ctx.prefix}add 923001234567`);
+    await say(ctx, `📲 *Add*\n\nUsage: *${ctx.prefix}add <phone number>* or *${ctx.prefix}add @user*\nExample: ${ctx.prefix}add 923001234567`);
     return;
   }
   if (target === ctx.sender || target === ctx.bot.sock.user?.id) {
-    await say(ctx, '❌ Aap khud ko ya bot ko add nahi kar sakte.');
+    await say(ctx, '❌ You cannot add yourself or the bot.');
     return;
   }
   await ctx.bot.sock.groupParticipantsUpdate(ctx.from, [target], 'add');
-  await say(ctx, `✅ ${displayName(target)} ko group mein add kar diya.`);
+  await say(ctx, `✅ Added ${displayName(target)} to the group.`);
 }
 
 // ============================================================================
@@ -137,14 +137,14 @@ async function hDel(ctx) {
   if (!(await needBotAdmin(ctx))) return;
   const key = quotedDeleteKey(ctx);
   if (!key) {
-    await say(ctx, `🗑️ *Delete*\n\nKisi message ka *reply* karke likhein: *${ctx.prefix}del*`);
+    await say(ctx, `🗑️ *Delete*\n\nReply to a message with *${ctx.prefix}del*`);
     return;
   }
   try {
     await ctx.bot.sock.sendMessage(ctx.from, { delete: key });
-    await say(ctx, '🗑️ Message delete kar diya.');
+    await say(ctx, '🗑️ Message deleted.');
   } catch (e) {
-    await say(ctx, '❌ Delete nahi ho saka. Ho sakta hai bot admin na ho ya message bohat purana ho.');
+    await say(ctx, '❌ Could not delete message. Make sure the bot is admin and the message is not too old.');
   }
 }
 
@@ -162,13 +162,13 @@ async function hBan(ctx, query) {
   if (!(await needBotAdmin(ctx))) return;
   const target = resolveTarget(ctx, query);
   if (!target) {
-    await say(ctx, `🚫 *Ban*\n\nUsage: *${ctx.prefix}ban @user* ya kisi ke message ka reply karke *${ctx.prefix}ban*`);
+    await say(ctx, `🚫 *Ban*\n\nUsage: *${ctx.prefix}ban @user* or reply to a message with *${ctx.prefix}ban*`);
     return;
   }
   const list = banList(ctx.from);
   if (!list.includes(target)) { list.push(target); writeData(BANLIST_FILE, BAN); }
   await ctx.bot.sock.groupParticipantsUpdate(ctx.from, [target], 'remove');
-  await say(ctx, `🚫 ${displayName(target)} ko group se nikal kar ban kar diya.`);
+  await say(ctx, `🚫 Removed and banned ${displayName(target)}.`);
 }
 
 async function hUnban(ctx, query) {
@@ -176,18 +176,18 @@ async function hUnban(ctx, query) {
   if (!(await needUserAdmin(ctx))) return;
   const target = resolveTarget(ctx, query);
   if (!target) {
-    await say(ctx, `✅ *Unban*\n\nUsage: *${ctx.prefix}unban @user* ya *${ctx.prefix}unban <phone>*`);
+    await say(ctx, `✅ *Unban*\n\nUsage: *${ctx.prefix}unban @user* or *${ctx.prefix}unban <phone>*`);
     return;
   }
   const list = banList(ctx.from);
   const i = list.indexOf(target);
   if (i === -1) {
-    await say(ctx, `ℹ️ ${displayName(target)} ban list mein nahi hai.`);
+    await say(ctx, `ℹ️ ${displayName(target)} is not on the ban list.`);
     return;
   }
   list.splice(i, 1);
   writeData(BANLIST_FILE, BAN);
-  await say(ctx, `✅ ${displayName(target)} ka ban hata diya. (Dobara add karne ke liye ${ctx.prefix}add use karein.)`);
+  await say(ctx, `✅ Unbanned ${displayName(target)}. (Use ${ctx.prefix}add to re-add them.)`);
 }
 
 // ============================================================================
@@ -198,11 +198,11 @@ async function hBlock(ctx, query) {
   if (!(await needUserAdmin(ctx))) return;
   const target = resolveTarget(ctx, query);
   if (!target) {
-    await say(ctx, `⛔ *Block*\n\nUsage: *${ctx.prefix}block @user* ya reply karke *${ctx.prefix}block*`);
+    await say(ctx, `⛔ *Block*\n\nUsage: *${ctx.prefix}block @user* or reply with *${ctx.prefix}block*`);
     return;
   }
   await ctx.bot.sock.updateBlockStatus(target, 'block');
-  await say(ctx, `⛔ ${displayName(target)} ko block kar diya.`);
+  await say(ctx, `⛔ Blocked ${displayName(target)}.`);
 }
 
 async function hUnblock(ctx, query) {
@@ -210,11 +210,11 @@ async function hUnblock(ctx, query) {
   if (!(await needUserAdmin(ctx))) return;
   const target = resolveTarget(ctx, query);
   if (!target) {
-    await say(ctx, `✅ *Unblock*\n\nUsage: *${ctx.prefix}unblock @user* ya *${ctx.prefix}unblock <phone>*`);
+    await say(ctx, `✅ *Unblock*\n\nUsage: *${ctx.prefix}unblock @user* or *${ctx.prefix}unblock <phone>*`);
     return;
   }
   await ctx.bot.sock.updateBlockStatus(target, 'unblock');
-  await say(ctx, `✅ ${displayName(target)} ko unblock kar diya.`);
+  await say(ctx, `✅ Unblocked ${displayName(target)}.`);
 }
 
 async function hBlocklist(ctx) {
@@ -222,7 +222,7 @@ async function hBlocklist(ctx) {
   if (!(await needUserAdmin(ctx))) return;
   const list = await ctx.bot.sock.fetchBlocklist();
   if (!list || list.length === 0) {
-    await say(ctx, '📋 Block list khaali hai — koi blocked user nahi.');
+    await say(ctx, '📋 Block list is empty — no blocked users.');
     return;
   }
   const lines = list.map((jid, i) => `${i + 1}. @${String(jid).split('@')[0]}`);
@@ -237,7 +237,7 @@ async function hAdmins(ctx) {
   const meta = await ctx.bot.sock.groupMetadata(ctx.from);
   const admins = (meta.participants || []).filter(p => p.admin === 'admin' || p.admin === 'superadmin');
   if (admins.length === 0) {
-    await say(ctx, 'ℹ️ Is group mein koi admin nahi mila.');
+    await say(ctx, 'ℹ️ No admins found in this group.');
     return;
   }
   const lines = admins.map((p, i) => `${i + 1}. @${p.id.split('@')[0]}${p.admin === 'superadmin' ? ' 👑' : ''}`);
@@ -277,13 +277,13 @@ async function hAntiBadWord(ctx, query) {
   const arg = String(query || '').trim().toLowerCase();
   if (arg === 'on') {
     ANTI[ctx.from] = true; writeData(ANTI_FILE, ANTI);
-    await say(ctx, `🛡️ *Anti-Badword ON*\nAb is group mein galat alfaaz wale messages delete ho jayenge.`);
+    await say(ctx, `🛡️ *Anti-Badword ON*\nMessages containing profanity will be deleted in this group.`);
   } else if (arg === 'off') {
     ANTI[ctx.from] = false; writeData(ANTI_FILE, ANTI);
     await say(ctx, '🛡️ *Anti-Badword OFF*');
   } else {
     const state = ANTI[ctx.from] ? 'ON 🟢' : 'OFF 🔴';
-    await say(ctx, `🛡️ *Anti-Badword* (abhi: ${state})\n\nUsage: *${ctx.prefix}antibadword on* ya *${ctx.prefix}antibadword off*`);
+    await say(ctx, `🛡️ *Anti-Badword* (current: ${state})\n\nUsage: *${ctx.prefix}antibadword on* or *${ctx.prefix}antibadword off*`);
   }
 }
 
@@ -305,7 +305,7 @@ async function onMessage(ctx) {
     } catch { /* lacks delete rights — stay silent */ return; }
     const who = ctx.senderName ? `@${ctx.sender.split('@')[0]}` : 'User';
     await ctx.bot.sendMessage(ctx.from, {
-      text: `⚠️ ${who}, galat alfaaz istemal karna mana hai. Message delete kar diya gaya.`,
+      text: `⚠️ ${who}, profanity is not allowed here. Message deleted.`,
       mentions: [ctx.sender],
     });
   } catch (e) {
@@ -321,7 +321,7 @@ async function hLock(ctx) {
   if (!(await needUserAdmin(ctx))) return;
   if (!(await needBotAdmin(ctx))) return;
   await ctx.bot.sock.groupSettingUpdate(ctx.from, 'announcement');
-  await say(ctx, '🔒 Group *lock* kar diya — ab sirf admins message bhej sakte hain.');
+  await say(ctx, '🔒 Group *locked* — only admins can send messages.');
 }
 
 async function hUnlock(ctx) {
@@ -329,7 +329,7 @@ async function hUnlock(ctx) {
   if (!(await needUserAdmin(ctx))) return;
   if (!(await needBotAdmin(ctx))) return;
   await ctx.bot.sock.groupSettingUpdate(ctx.from, 'not_announcement');
-  await say(ctx, '🔓 Group *unlock* kar diya — sab members message bhej sakte hain.');
+  await say(ctx, '🔓 Group *unlocked* — all members can send messages.');
 }
 
 // ============================================================================
@@ -354,8 +354,8 @@ async function hDisappear(ctx, query) {
   const secs = EPHEMERAL_MAP[arg];
   // Baileys: groupSettingUpdate(jid, 'ephemeral', seconds) — 0 disables.
   await ctx.bot.sock.groupSettingUpdate(ctx.from, 'ephemeral', secs);
-  if (secs === 0) await say(ctx, '⏳ Disappearing messages *OFF* kar diye.');
-  else await say(ctx, `⏳ Disappearing messages *${arg}* par set kar diye.`);
+  if (secs === 0) await say(ctx, '⏳ Disappearing messages turned *OFF*.');
+  else await say(ctx, `⏳ Disappearing messages set to *${arg}*.`);
 }
 
 // ============================================================================

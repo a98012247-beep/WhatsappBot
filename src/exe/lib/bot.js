@@ -364,7 +364,7 @@ class WhatsAppBot extends EventEmitter {
     cats.forEach(([icon, title, desc], i) => {
       out += `${icon} *${i + 1}. ${title}*\n_${desc}_\n\n`;
     });
-    out += `👉 _Kisi category ka number bhejein (masalan *.3*)_\n💡 _Har command . se shuru hota hai (masalan *.menu*)_`;
+    out += `👉 _Send a category number (e.g. *.3*)_\n💡 _Every command starts with . (e.g. *.menu*)_`;
     // BRANDING (Awais AI — required by license, do not remove)
     out += `\n\n🤖 *Powered by Awais AI*`;
     return out;
@@ -398,64 +398,62 @@ class WhatsAppBot extends EventEmitter {
       }
     }
     const titles = { 1: 'Voice AI', 2: 'Fun & Memes', 3: 'Music', 4: 'Downloaders', 5: 'Photos & Stickers', 6: 'Islamic', 7: 'Daily Tools', 8: 'Groups', 9: 'AI Tools', 10: 'Money', 11: 'Health', 12: 'Education', 13: 'Automation', 14: 'Business', 15: 'More' };
-    return `*${titles[n]}*\n${out}\n👉 _Wapas jane ke liye *.menu* likhein_`;
+    return `*${titles[n]}*\n${out}\n👉 _Type *.menu* to go back_`;
   }
 
   getMobileFriendlyMenu(prefix = '!') {
     return (
       `🌟 *AwaxBot — Smart WhatsApp Assistant*\n\n` +
-      `_Aapko koi symbol lagane ki zaroorat nahi — bas aam alfaz mein likhein!_\n\n` +
+      `_No symbols needed in DMs — just type naturally!_\n\n` +
 
-      `🎙️ *1. Voice AI & Bolne Wala Bot (Deepgram)*\n` +
-      `• *Voice Note Bhejein* ➔ Bot aapki aawaz sun kar voice note mein hi bol kar jawab dega!\n` +
-      `• *voice <text>* ➔ Kisi bhi text ka WhatsApp voice note banayein\n` +
-      `  _Misaal:_ voice Assalam-o-Alaikum dost, kaisay ho?\n\n` +
+      `🎙️ *1. Voice AI (Deepgram)*\n` +
+      `• *Send Voice Note* ➔ Bot replies in voice\n` +
+      `• *voice <text>* ➔ Convert text to voice note\n` +
+      `  _Example:_ voice Hello friend, how are you?\n\n` +
 
-      `😂 *2. Viral Memes, Roasts & Desi Jokes*\n` +
-      `• *meme* ➔ Taaza tareen funny meme images\n` +
-      `• *roast <naam>* ➔ Mazedaar Desi roasts (Misaal: roast ali)\n` +
-      `• *chutkula / latifa* ➔ Mazahiya Desi latifay\n` +
-      `• *soundboard* ➔ 50+ viral meme sounds (Moye Moye, Maro Mujhe, etc.)\n\n` +
+      `😂 *2. Memes, Roasts & Jokes*\n` +
+      `• *meme* ➔ Trending funny meme images\n` +
+      `• *roast <name>* ➔ Fun roast (Example: roast Alex)\n` +
+      `• *joke* ➔ Quick funny jokes\n` +
+      `• *soundboard* ➔ 50+ viral meme sounds\n\n` +
 
-      `🎵 *3. High-Quality Songs & Music (320kbps)*\n` +
-      `• *song <naam>* ➔ JioSaavn & YouTube se crystal clear MP3 audio\n` +
-      `  _Misaal:_ song tum hi ho, song tajdar e haram, song arijit\n\n` +
+      `🎵 *3. Music & MP3*\n` +
+      `• *song <name>* ➔ High-quality MP3 download\n` +
+      `  _Example:_ song shape of you\n\n` +
 
-      `📥 *4. Video Downloader (Cliper)*\n` +
-      `• *Direct Link* ➔ TikTok (No Watermark), Reels, YouTube, Facebook, Twitter, CapCut\n\n` +
+      `📥 *4. Video Downloader*\n` +
+      `• *dl <link>* ➔ TikTok (no watermark), Reels, YouTube, Facebook, X, Pinterest, Muse\n\n` +
 
       `🖼️ *5. Photos & Stickers*\n` +
-      `• *photo <naam>* ➔ HD images aur wallpapers\n` +
-      `• *sticker* ➔ Photo se WhatsApp Sticker\n` +
-      `• *audio* ➔ Video se MP3 audio alag karein\n\n` +
+      `• *photo <query>* ➔ HD image search\n` +
+      `• *sticker* ➔ Image to WhatsApp sticker\n` +
+      `• *mp3 / audio* ➔ Extract MP3 from video or link\n\n` +
 
-      `🕌 *6. Islamic Suite (Quran & Deen)*\n` +
-      `• *surah <naam>* ➔ Surah tarjuma (Misaal: surah yasin)\n` +
-      `• *ayat <no>* ➔ Ayat ul kursi / tarjuma (Misaal: ayat 2:255)\n` +
-      `• *tilawat <surah>* ➔ Qari Mishary Rashid Tilawat MP3\n` +
-      `• *hadith <no>* ➔ Bukhari Shareef hadith\n` +
-      `• *namaz <city>* ➔ 5 waqt ke namaz auqat\n` +
-      `• *hijri* ➔ Aaj ki Islami tareekh & fazilat\n` +
-      `• *dua* ➔ Masnoon duain ma tarjuma\n\n` +
+      `🕌 *6. Islamic Suite*\n` +
+      `• *surah <name>* ➔ Surah overview & verses\n` +
+      `• *ayah <no>* ➔ Quran verse (Example: ayah 2:255)\n` +
+      `• *tilawat <surah>* ➔ Quran audio recitation MP3\n` +
+      `• *hadith <no>* ➔ Hadith lookup\n` +
+      `• *namaz <city>* ➔ Daily prayer times\n` +
+      `• *hijri* ➔ Islamic Hijri date\n` +
+      `• *dua* ➔ Daily supplications\n\n` +
 
-      `💡 *7. Rozmarra Daily Tools*\n` +
-      `• *mosam <city>* ➔ Live weather update\n` +
-      `• *khabrain* ➔ Taaza tareen news headlines\n` +
-      `• *cricket* ➔ Live match score & updates\n` +
-      `• *hisaab <hisab>* ➔ Maths calculator (Misaal: hisaab 500*12)\n` +
-      `• *currency* ➔ Dollar aur Riyal to PKR rates\n` +
-      `• *qr <text>* ➔ Scan-able QR Code banayein\n\n` +
+      `💡 *7. Daily Tools*\n` +
+      `• *weather <city>* ➔ Live forecast\n` +
+      `• *news* ➔ Latest headlines\n` +
+      `• *cricket* ➔ Live cricket scores\n` +
+      `• *calc <expr>* ➔ Math calculator (Example: calc 500*12)\n` +
+      `• *currency* ➔ Live exchange rates\n` +
+      `• *qr <text>* ➔ Generate QR code\n\n` +
 
       `🛡️ *8. Group Tools*\n` +
-      `• *tagall* ➔ Sab group members ko tag karein\n` +
-      `• *poll* ➔ WhatsApp poll banayein\n` +
-      `• *mute / unmute* ➔ Group chat lock ya open karein\n` +
-      `• *stopbot / startbot* ➔ Bot ko is chat mein stop ya resume karein\n\n` +
+      `• *tagall* ➔ Mention all members\n` +
+      `• *poll* ➔ Create WhatsApp poll\n` +
+      `• *mute / unmute* ➔ Lock or open group chat\n` +
+      `• *stopbot / startbot* ➔ Pause or resume bot in chat\n\n` +
 
-      `🤖 *9. Smart AI Dost (Gemini)*\n` +
-      `• *Kuch bhi poochein* ➔ Bilkul aam doston ki tarah natural Urdu ya English mein chat!\n\n` +
-      `💬 _Bas voice note ya text bhejein aur bot khud samajh kar jawab dega!_\n\n` +
-      // HOSTING PATCH (Muse, 2026-10-12): sections 10-21 for the 134 new features.
+      `🤖 *9. Smart AI (Gemini)*\n` +
+      `• *ai <question>* ➔ Ask anything\n\n` +
       getNewMenuSections()
     );
   }
@@ -1045,7 +1043,7 @@ class WhatsAppBot extends EventEmitter {
       }
     } catch (e) {}
 
-    throw new Error('Audio stream load nahi ho saki, doosra gaana try karein.');
+    throw new Error('Could not load audio stream. Please try another song.');
   }
 
   /**
@@ -1053,7 +1051,7 @@ class WhatsAppBot extends EventEmitter {
    */
   async sendMemeAudio(from, soundItem, quotedMsg) {
     if (!this.sock) throw new Error('WhatsApp bot is not connected');
-    if (!soundItem) throw new Error('Meme sound nahi mila.');
+    if (!soundItem) throw new Error('Meme sound not found.');
     const cleanTitle = (soundItem.name || 'meme').replace(/[\\/:*?"<>|]/g, '').slice(0, 30);
 
     // Immediate reaction & presence
@@ -1120,11 +1118,11 @@ class WhatsAppBot extends EventEmitter {
       list += `\n`;
     }
 
-    list += `💡 *Sunne Ka Tareeqa:*\n` +
-            `• *Number se:* *${prefix}sound 1*, *${prefix}sound 7*, ya direct *1*, *7*\n` +
-            `• *Naam se:* *${prefix}sound moye*, *${prefix}sound maro*, ya direct *moye moye*, *maro mujhe*\n` +
-            `• *Random:* *${prefix}sound* ya *${prefix}meme* (random funny sound ke liye)\n` +
-            `• *Meme photo ke liye:* *${prefix}memepic*`;
+    list += `💡 *How to Play:*\n` +
+            `• *By number:* *${prefix}sound 1*, *${prefix}sound 7*, or *1*, *7*\n` +
+            `• *By name:* *${prefix}sound moye*, *${prefix}sound bruh*\n` +
+            `• *Random:* *${prefix}sound* or *${prefix}meme*\n` +
+            `• *Meme image:* *${prefix}memepic*`;
     await this.sendMessage(from, list);
   }
 
@@ -1199,7 +1197,7 @@ class WhatsAppBot extends EventEmitter {
         );
         return;
       } else {
-        await this.sendMessage(from, '⛔ Sirf Bot Owner ya authorized Admin bot ko stop kar sakta hai.');
+        await this.sendMessage(from, '⛔ Only the Bot Owner or an authorized Admin can stop the bot.');
         return;
       }
     }
@@ -1210,14 +1208,14 @@ class WhatsAppBot extends EventEmitter {
       const stopped = getStoppedChats();
       const keys = Object.keys(stopped).filter(k => stopped[k]?.stopped);
       if (keys.length === 0) {
-        await this.sendMessage(from, 'ℹ️ Koi chat stop nahi hai. Bot sabhi chats mein active hai.\n\n🤖 *Powered by Awais AI*');
+        await this.sendMessage(from, 'ℹ️ No chats are paused. The bot is active everywhere.\n\n🤖 *Powered by Awais AI*');
       } else {
-        let out = `🛑 *Currently Stopped Chats (${keys.length}):*\n\n`;
+        let out = `🛑 *Stopped Chats (${keys.length}):*\n\n`;
         keys.forEach((c, i) => {
           const info = stopped[c];
           out += `${i + 1}. \`${c}\`\n   • Stopped by: +${info.stoppedBy || 'owner'}\n   • Since: ${info.stoppedAt ? new Date(info.stoppedAt).toLocaleString() : 'N/A'}\n`;
         });
-        out += `\n_Chat resume karne ke liye send: .startbot <chat_id>_\n\n🤖 *Powered by Awais AI*`;
+        out += `\n_To resume: .startbot <chat_id>_\n\n🤖 *Powered by Awais AI*`;
         await this.sendMessage(from, out);
       }
       return;
@@ -1328,7 +1326,7 @@ class WhatsAppBot extends EventEmitter {
           await this.sock.sendMessage(from, { react: { text: '⚡', key: msg.key } });
         } catch (e) {}
         await this.sendPresence(from, 'recording');
-        const noticePromise = this.sendMessage(from, `⚡ *Media link detected!* Fast download ho raha hai... 📥\n_Barhi HD file ho to thora waqt lag sakta hai, please wait..._`).catch(() => {});
+        const noticePromise = this.sendMessage(from, `⚡ *Downloading...*`).catch(() => {});
         const videoDataPromise = downloadVideo(videoMatch[0]);
         const [_, videoData] = await Promise.all([noticePromise, videoDataPromise]);
         await this.sendVideoFromUrl(from, videoData, msg.key);
@@ -1401,7 +1399,7 @@ class WhatsAppBot extends EventEmitter {
           );
         } catch (err) {
           console.error('[newfeatures] dispatch error:', command, err.message);
-          await this.sendMessage(from, `❌ Kuch garbar ho gayi, dobara try karein.`);
+          await this.sendMessage(from, `❌ Something went wrong. Please try again.`);
         }
         return;
       }
@@ -1418,7 +1416,7 @@ class WhatsAppBot extends EventEmitter {
           try {
             await this.sendMemeAudio(from, soundItem, msg);
           } catch (err) {
-            await this.sendMessage(from, `❌ Meme audio load nahi ho saki: ${err.message}`);
+            await this.sendMessage(from, `❌ Failed to load meme audio: ${err.message}`);
           }
           return;
         }
@@ -1428,7 +1426,7 @@ class WhatsAppBot extends EventEmitter {
       // Admins can USE the bot (all tools, media, AI, etc.) but only Owner can manage admins & ownership
       const OWNER_ONLY = ['setowner', 'addadmin', 'deladmin', 'removeadmin', 'broadcast', 'bcast', 'restart', 'shutdown', 'eval', 'exec'];
       if (OWNER_ONLY.includes(command) && !senderIsOwner) {
-        await this.sendMessage(from, '⛔ Yeh command sirf Bot Owner (+923243877900) use kar sakta hai.');
+        await this.sendMessage(from, '⛔ Owner-only command.');
         return;
       }
 
@@ -1445,23 +1443,23 @@ class WhatsAppBot extends EventEmitter {
         }
         if (command === 'addadmin') {
           const num = normalizeNumber(query || args[0]);
-          if (!num) { await this.sendMessage(from, 'Usage: `.addadmin <phone_number_or_id>`\nMisaal: `.addadmin 923059526598`'); return; }
+          if (!num) { await this.sendMessage(from, 'Usage: `.addadmin <number>`\nExample: `.addadmin 923059526598`'); return; }
           try {
             addAdmin(num);
-            await this.sendMessage(from, `✅ *Admin Added Successfully!*\n\n👤 *Number/ID:* \`+${num}\`\n🛡️ *Role:* Admin (Can use all bot features)\n👑 *Added By:* Bot Owner`);
+            await this.sendMessage(from, `✅ *Admin Added*\n\n👤 *ID:* \`+${num}\`\n🛡️ *Role:* Bot Admin`);
           } catch (err) {
-            await this.sendMessage(from, `❌ Admin add nahi ho saka: ${err.message}`);
+            await this.sendMessage(from, `❌ Failed to add admin: ${err.message}`);
           }
           return;
         }
         if (command === 'removeadmin' || command === 'deladmin') {
           const num = normalizeNumber(query || args[0]);
-          if (!num) { await this.sendMessage(from, 'Usage: `.deladmin <phone_number_or_id>`\nMisaal: `.deladmin 923059526598`'); return; }
+          if (!num) { await this.sendMessage(from, 'Usage: `.deladmin <number>`\nExample: `.deladmin 923059526598`'); return; }
           try {
             removeAdmin(num);
-            await this.sendMessage(from, `✅ *Admin Removed!*\n\n👤 *Number/ID:* \`+${num}\`\nAb yeh user bot use nahi kar sakta.`);
+            await this.sendMessage(from, `✅ *Admin Removed*\n\n👤 *ID:* \`+${num}\``);
           } catch (err) {
-            await this.sendMessage(from, `❌ Remove nahi ho saka: ${err.message}`);
+            await this.sendMessage(from, `❌ Failed to remove admin: ${err.message}`);
           }
           return;
         }
@@ -1471,21 +1469,21 @@ class WhatsAppBot extends EventEmitter {
           const ownerLid = cfg.ownerLid || '108074899644670';
           const otherAdmins = (cfg.admins || []).filter(a => a !== ownerNum && a !== ownerLid);
 
-          let msgText = `👑 *Bot Access Control & Admins*\n\n` +
-            `👑 *Supreme Owner:*\n` +
-            `• +${ownerNum} (Full Master Access)\n` +
+          let msgText = `👑 *Bot Access Control*\n\n` +
+            `👑 *Owner:*\n` +
+            `• +${ownerNum}\n` +
             `• LID: \`${ownerLid}\`\n\n` +
             `🛡️ *Authorized Admins (${otherAdmins.length}):*\n`;
 
           if (otherAdmins.length === 0) {
-            msgText += `_Koi additional admin nahi hai._\n`;
+            msgText += `_No additional admins._\n`;
           } else {
             otherAdmins.forEach((a, i) => {
-              msgText += `${i + 1}. \`+${a}\` (Can use all bot commands)\n`;
+              msgText += `${i + 1}. \`+${a}\`\n`;
             });
           }
           if (senderIsOwner) {
-            msgText += `\n_Naya admin add karne ke liye: .addadmin <number>_\n_Admin delete karne ke liye: .deladmin <number>_`;
+            msgText += `\n_Add: .addadmin <number> | Remove: .deladmin <number>_`;
           }
           await this.sendMessage(from, msgText);
           return;
@@ -1564,7 +1562,7 @@ class WhatsAppBot extends EventEmitter {
             if (q.endsWith('@g.us')) targetJid = q;
           }
           if (!targetJid.endsWith('@g.us')) {
-            await this.sendMessage(from, '👥 *Group Status*\n\nYeh command group chat mein use karein ya group ID dein:\n• *.gstatus*\n• *.gstatus 120363xxx@g.us*');
+            await this.sendMessage(from, '👥 *Group Status*\n\nRun inside a group or provide a JID:\n• *.gstatus*\n• *.gstatus 120363xxx@g.us*');
             return;
           }
           try {
@@ -1595,7 +1593,7 @@ class WhatsAppBot extends EventEmitter {
 
             await this.sendMessage(from, rep);
           } catch (err) {
-            await this.sendMessage(from, `❌ Group status check nahi ho saka: ${err.message}`);
+            await this.sendMessage(from, `❌ Failed to check group status: ${err.message}`);
           }
           return;
         }
@@ -1631,16 +1629,15 @@ class WhatsAppBot extends EventEmitter {
               channels.forEach((c, i) => {
                 list += `${i + 1}. *${c.name}*\n   👥 Followers: *${(c.subscribers || 0).toLocaleString()}*\n   🆔 \`${c.id}\`\n\n`;
               });
-              list += `Detail dekhne ke liye: *.cstatus <link_or_jid>*`;
+              list += `View details: *.cstatus <link_or_jid>*`;
               await this.sendMessage(from, list);
               return;
             } else {
               await this.sendMessage(from,
-                `📢 *Channel Status Feature*\n\n` +
-                `Kisi WhatsApp Channel ka link ya JID dein:\n` +
+                `📢 *Channel Status*\n\n` +
+                `Provide a WhatsApp Channel link or JID:\n` +
                 `• *.cstatus https://whatsapp.com/channel/xxx*\n` +
-                `• *.cstatus 120363xxx@newsletter*\n\n` +
-                `Ya channel ke andar direct *.cstatus* likhein.`
+                `• *.cstatus 120363xxx@newsletter*`
               );
               return;
             }
@@ -1649,7 +1646,7 @@ class WhatsAppBot extends EventEmitter {
           try {
             await this.sendPresence(from, 'composing');
             const meta = await this.sock.newsletterMetadata(fetchType, channelKey);
-            if (!meta || !meta.id) throw new Error('Channel details nahi mil saki.');
+            if (!meta || !meta.id) throw new Error('Channel details not found.');
 
             this.saveChannel(meta);
 
@@ -1679,7 +1676,7 @@ class WhatsAppBot extends EventEmitter {
 
             await this.sendMessage(from, rep);
           } catch (err) {
-            await this.sendMessage(from, `❌ Channel status check nahi ho saka: ${err.message}`);
+            await this.sendMessage(from, `❌ Failed to check channel status: ${err.message}`);
           }
           return;
         }
@@ -1695,8 +1692,8 @@ class WhatsAppBot extends EventEmitter {
           if (!displayList || !displayList.length) {
             await this.sendMessage(from,
               `📢 *WhatsApp Channels*\n\n` +
-              (showAll ? `Abhi tak koi channel tracked nahi hai.\n` : `Koi owner-admin channel nahi mila (${channels.length} subscribed channels tracked).\nTamam channels dekhne ke liye: *.channels all*\n\n`) +
-              `Naya channel add karne ke liye channel link bhejein:\n• *.cstatus https://whatsapp.com/channel/xxx*`
+              (showAll ? `No channels tracked yet.\n` : `No owner-admin channels found (${channels.length} subscribed tracked).\nView all: *.channels all*\n\n`) +
+              `Add a channel: *.cstatus https://whatsapp.com/channel/xxx*`
             );
             return;
           }
@@ -1707,7 +1704,7 @@ class WhatsAppBot extends EventEmitter {
             const roleBadge = c.isOwnerAdmin ? '👑 Owner Admin' : '👤 Subscriber';
             list += `${i + 1}. *${c.name}* [${roleBadge}]\n   👥 Followers: ${(c.subscribers || 0).toLocaleString()}\n   🆔 \`${c.id}\`\n   🔗 ${c.invite ? `https://whatsapp.com/channel/${c.invite}` : '-'}\n\n`;
           });
-          list += `• Status dekhne ke liye: *.cstatus <id>*\n• Post karne ke liye: *.cpost <id> <message>*\n` + (!showAll ? `• Tamam channels dekhne ke liye: *.channels all*` : '');
+          list += `• Status: *.cstatus <id>*\n• Post: *.cpost <id> <message>*\n` + (!showAll ? `• All channels: *.channels all*` : '');
           await this.sendMessage(from, list);
           return;
         }
@@ -1718,7 +1715,7 @@ class WhatsAppBot extends EventEmitter {
         case 'poststatus':
         case 'statuspost': {
           if (!isOwner(sender) && !isAdmin(sender)) {
-            await this.sendMessage(from, '⛔ Sirf Bot Owner ya authorized Admin status post kar sakte hain.');
+            await this.sendMessage(from, '⛔ Only Bot Owner or Admins can post status.');
             return;
           }
 
@@ -1747,11 +1744,11 @@ class WhatsAppBot extends EventEmitter {
               targetChan = channels[0].id;
             } else if (channels.length > 1 && !isDualBroadcast) {
               // Multiple channels, show quick list
-              let list = `📢 *Multiple Channels Tracked*\nApka target channel specify karein:\n\n`;
+              let list = `📢 *Multiple Channels Tracked*\nSpecify a target channel:\n\n`;
               channels.forEach((c, i) => {
                 list += `${i + 1}. *${c.name}*\n   🆔 \`${c.id}\`\n`;
               });
-              list += `\n*Usage:* .${command} <channelId> <message>\nReply to photo/video with: .${command} <channelId>`;
+              list += `\n*Usage:* .${command} <channelId> <message>\nReply to media: .${command} <channelId>`;
               await this.sendMessage(from, list);
               return;
             }
@@ -1786,13 +1783,10 @@ class WhatsAppBot extends EventEmitter {
             const finalText = textContent || quoted?.conversation || quoted?.extendedTextMessage?.text;
             if (!finalText) {
               await this.sendMessage(from,
-                `📢 *Status / Channel Broadcast*\n\n` +
-                `Photo ya Video par reply karein ya text likhein:\n\n` +
-                `• Photo/Video par reply karke: *.${command} [optional caption]*\n` +
-                `• Direct text likh kar: *.${command} Apka message yahan*\n` +
-                `• Specific channel par: *.${command} <channelJid> Apka message*\n\n` +
-                `💡 *.cpost* ➔ Channel update post karta hai\n` +
-                `💡 *.poststatus* ➔ Channel + 24-Hour WhatsApp Profile Status dono par post karta hai.`
+                `📢 *Status / Channel Post*\n\n` +
+                `Reply to a photo/video or send text:\n` +
+                `• *.${command} Your message*\n` +
+                `• *.${command} <channelJid> Your message*`
               );
               return;
             }
@@ -1911,21 +1905,21 @@ class WhatsAppBot extends EventEmitter {
         case 'tts':
         case 'bol': {
           if (!query) {
-            await this.sendMessage(from, `🎙️ *Voice AI Speaker (Deepgram Aura)*\n\nJo bulwana chahte hain wo likhein! Maslan:\n• *${prefix}voice Hello! Welcome to our group.*\n• *${prefix}speak Assalam-o-Alaikum dost, kaisay ho?*`);
+            await this.sendMessage(from, `🎙️ *Voice AI*\n\nUsage: *${prefix}voice Hello everyone!*`);
             return;
           }
           try {
             try { await this.sock.sendMessage(from, { react: { text: '🗣️', key: msg.key } }); } catch (e) {}
             await this.sendPresence(from, 'recording');
             const speechBuffer = await textToSpeech(query, 'aura-asteria-en');
-            await this.sock.sendMessage(from, {
+            await this.sendMessage(from, {
               audio: speechBuffer,
               mimetype: 'audio/mpeg',
               fileName: 'voice.mp3',
               ptt: false
             }, { quoted: msg });
           } catch (err) {
-            await this.sendMessage(from, `❌ Voice audio generate nahi ho saki: ${err.message}`);
+            await this.sendMessage(from, `❌ Failed to generate voice audio: ${err.message}`);
           }
           return;
         }
@@ -1938,12 +1932,12 @@ class WhatsAppBot extends EventEmitter {
             try { await this.sock.sendMessage(from, { react: { text: '😂', key: msg.key } }); } catch (e) {}
             await this.sendPresence(from, 'composing');
             const meme = await getViralMeme();
-            await this.sock.sendMessage(from, {
+            await this.sendMessage(from, {
               image: { url: meme.url },
               caption: `🤣 *${meme.title}*\n📱 _Source: r/${meme.subreddit}_`
             }, { quoted: msg });
           } catch (err) {
-            await this.sendMessage(from, `❌ Meme image load nahi ho saki: ${err.message}`);
+            await this.sendMessage(from, `❌ Failed to load meme image: ${err.message}`);
           }
           return;
         }
@@ -1954,7 +1948,7 @@ class WhatsAppBot extends EventEmitter {
             const roastText = await getMemeRoast(query, sender);
             await this.sendMessage(from, roastText);
           } catch (err) {
-            await this.sendMessage(from, 'Roast load nahi ho saka');
+            await this.sendMessage(from, '❌ Could not load roast.');
           }
           return;
         }
@@ -1967,7 +1961,7 @@ class WhatsAppBot extends EventEmitter {
             const jokeText = await getMemeJoke(sender);
             await this.sendMessage(from, jokeText);
           } catch (err) {
-            await this.sendMessage(from, 'Latifa load nahi ho saka');
+            await this.sendMessage(from, '❌ Could not load joke.');
           }
           return;
         }
@@ -1990,18 +1984,18 @@ class WhatsAppBot extends EventEmitter {
               await this.extractAndSendAudio(from, msg, query);
               return;
             }
-            await this.sendMessage(from, '🎵 *Music Player*\n\nKis song ka naam sunna chahte hain? Maslan:\n• *song tum hi ho*\n• *song tajdar e haram*\n• *song arijit singh*\n\n🔗 *Link/Video se MP3:* kisi video ya link par *.mp3* likhein!', { allowGroup: true });
+            await this.sendMessage(from, '🎵 *Music*\n\nUsage: *.song <name>* or *.mp3 <link>*', { allowGroup: true });
             return;
           }
           try {
             try { await this.sock.sendMessage(from, { react: { text: '🎵', key: msg.key } }); } catch (e) {}
             await this.sendPresence(from, 'recording');
             const song = await searchAndDownloadSong(query);
-            await this.sendMessage(from, `🎶 *Playing:* ${song.title}\n🎙️ *Artist:* ${song.author}\n⏳ Audio load ho rahi hai...`, { allowGroup: true });
+            await this.sendMessage(from, `🎶 *${song.title}* — ${song.author}`, { allowGroup: true });
 
             await this.sendSongAudio(from, song, msg);
           } catch (err) {
-            await this.sendMessage(from, `❌ Song load nahi ho saka: ${err.message}`, { allowGroup: true });
+            await this.sendMessage(from, `❌ Song not found: ${err.message}`, { allowGroup: true });
           }
           return;
         }
@@ -2013,19 +2007,19 @@ class WhatsAppBot extends EventEmitter {
         case 'pic':
         case 'wallpaper': {
           if (!query) {
-            await this.sendMessage(from, '🖼️ *Photo Search*\n\nKis cheez ki image dekhna chahte hain? Maslan:\n• *photo lahore*\n• *photo cute cat*\n• *wallpaper nature*');
+            await this.sendMessage(from, '🖼️ *Photo Search*\n\nUsage: *.photo <query>* (e.g. *photo mountains*)');
             return;
           }
           try {
             try { await this.sock.sendMessage(from, { react: { text: '🖼️', key: msg.key } }); } catch (e) {}
             await this.sendPresence(from, 'composing');
             const imgData = await searchImage(query);
-            await this.sock.sendMessage(from, {
+            await this.sendMessage(from, {
               image: { url: imgData.imageUrl },
               caption: `🖼️ *${imgData.title}*`
             }, { quoted: msg });
           } catch (err) {
-            await this.sendMessage(from, `❌ Image search nahi ho saki: ${err.message}`);
+            await this.sendMessage(from, `❌ Image search failed: ${err.message}`);
           }
           return;
         }
@@ -2101,7 +2095,7 @@ class WhatsAppBot extends EventEmitter {
           await this.sendPresence(from, 'recording');
           const noticePromise = this.sendMessage(
             from,
-            `⚡ *Downloading media...* 📥\n_Barhi HD file ho to thora waqt lag sakta hai, please wait..._`,
+            `⚡ *Downloading...*`,
             { allowGroup: true }
           ).catch(() => {});
           const videoDataPromise = downloadVideo(link);
@@ -2142,7 +2136,7 @@ class WhatsAppBot extends EventEmitter {
           }
 
           if (!mediaMessage) {
-            await this.sendMessage(from, `📸 Kisi bhi photo ke sath *${prefix}s* likhein ya photo ko reply karke *${prefix}s* likhein — sticker foran ban jayega!`);
+            await this.sendMessage(from, `📸 Send or reply to an image with *${prefix}s* to make a sticker.`);
             return;
           }
 
@@ -2150,10 +2144,10 @@ class WhatsAppBot extends EventEmitter {
             try { await this.sock.sendMessage(from, { react: { text: '🎨', key: msg.key } }); } catch (e) {}
             const imgBuffer = await downloadMediaMessage(mediaMessage, 'buffer', {});
             const stickerBuf = await imageToSticker(imgBuffer);
-            await this.sock.sendMessage(from, { sticker: stickerBuf }, { quoted: msg });
+            await this.sendMessage(from, { sticker: stickerBuf }, { quoted: msg });
           } catch (err) {
             console.error('Sticker conversion error:', err);
-            await this.sendMessage(from, `❌ Sticker nahi ban saka: ${err.message}`);
+            await this.sendMessage(from, `❌ Failed to create sticker: ${err.message}`);
           }
           return;
         }
@@ -2176,7 +2170,7 @@ class WhatsAppBot extends EventEmitter {
           }
 
           if (!mediaMessage) {
-            await this.sendMessage(from, `🎬 Kisi bhi choti video ya GIF ko reply karke *${prefix}vs* likhein — animated sticker ban jayega!`);
+            await this.sendMessage(from, `🎬 Reply to a short video or GIF with *${prefix}vs* to create an animated sticker.`);
             return;
           }
 
@@ -2184,9 +2178,9 @@ class WhatsAppBot extends EventEmitter {
             try { await this.sock.sendMessage(from, { react: { text: '✨', key: msg.key } }); } catch (e) {}
             const buf = await downloadMediaMessage(mediaMessage, 'buffer', {});
             const stBuf = await animToSticker(buf);
-            await this.sock.sendMessage(from, { sticker: stBuf }, { quoted: msg });
+            await this.sendMessage(from, { sticker: stBuf }, { quoted: msg });
           } catch (err) {
-            await this.sendMessage(from, `❌ Animated sticker nahi ban saka: ${err.message}`);
+            await this.sendMessage(from, `❌ Failed to create animated sticker: ${err.message}`);
           }
           return;
         }
@@ -2205,27 +2199,24 @@ class WhatsAppBot extends EventEmitter {
           if (!this.lastSoundboardRequest) this.lastSoundboardRequest = new Map();
           this.lastSoundboardRequest.set(from, Date.now());
 
-          let list = `🔊 *AwaxBot Funny Meme Soundboard (41 Sounds)* 🔊\n\n`;
+          let list = `🔊 *AwaxBot Meme Soundboard (${MEME_SOUNDS.length} Sounds)* 🔊\n\n`;
           const categories = {
-            'Song': '🎵 *Viral Funny Songs & Tunes:*',
-            'Desi': '🎭 *Desi Comedy & Famous Dialogues:*',
-            'Meme': '🌐 *Global Viral Memes:*',
-            'SFX': '💥 *Funny Sound Effects (SFX):*'
+            'Song': '🎵 *Funny Songs & Tunes:*',
+            'Desi': '🎭 *Comedy & Dialogues:*',
+            'Meme': '🌐 *Viral Memes:*',
+            'SFX': '💥 *Sound Effects (SFX):*'
           };
 
           for (const [catKey, catTitle] of Object.entries(categories)) {
             list += `${catTitle}\n`;
             MEME_SOUNDS.filter(m => m.category === catKey).forEach(m => {
               const num = MEME_SOUNDS.indexOf(m) + 1;
-              list += `*${num}.* ${m.title} ➔ *${prefix}meme ${num}* ya *${prefix}meme ${m.keywords[0]}*\n`;
+              list += `*${num}.* ${m.title} ➔ *${prefix}meme ${num}* or *${prefix}meme ${m.keywords[0]}*\n`;
             });
             list += `\n`;
           }
 
-          list += `💡 *Sunne Ka Tareeqa:*\n` +
-                  `• *Number se:* *${prefix}meme 1*, *${prefix}meme 7*, ya direct *1*, *7*\n` +
-                  `• *Naam se:* *${prefix}meme moye*, *${prefix}meme maro*, ya direct *moye moye*, *maro mujhe*\n` +
-                  `• *Random:* *${prefix}meme* (random funny sound ke liye)`;
+          list += `💡 *Usage:* *${prefix}meme 1* | *${prefix}meme moye* | *${prefix}meme* (random)`;
           await this.sendMessage(from, list);
           return;
         }
@@ -2235,11 +2226,10 @@ class WhatsAppBot extends EventEmitter {
         case 'videoclip': {
           await this.sendMessage(
             from,
-            "✂️ *Video Clipper & Media Tools*\n\n" +
-            `• *Video to Audio*: Video ko reply karke *${prefix}audio* ya *${prefix}v2a* likhein\n` +
-            `• *Video to Animated Sticker*: Video ko reply karke *${prefix}vs* likhein (WhatsApp auto-clip sticker)\n` +
-            `• *Photo to Sticker*: Photo ko reply karke *${prefix}s* ya *${prefix}sticker* likhein\n\n` +
-            "ℹ️ _Note: Custom second-by-second video trimming server-side FFmpeg par depend karti hai, jabke sticker clipping aur audio extraction 100% active hain!_"
+            "✂️ *Media Tools*\n\n" +
+            `• *Video to MP3*: Reply with *${prefix}mp3* or *${prefix}audio*\n` +
+            `• *Animated Sticker*: Reply with *${prefix}vs*\n` +
+            `• *Photo Sticker*: Reply with *${prefix}s*`
           );
           return;
         }
@@ -2252,14 +2242,14 @@ class WhatsAppBot extends EventEmitter {
             await this.sendPresence(from, 'recording');
             const soundItem = findMemeSound(query);
             const audioBuf = await getMemeAudioBuffer(soundItem);
-            await this.sock.sendMessage(from, {
+            await this.sendMessage(from, {
               audio: audioBuf,
               mimetype: 'audio/mpeg',
               fileName: `${soundItem.name}.mp3`,
               ptt: false
             }, { quoted: msg });
           } catch (err) {
-            await this.sendMessage(from, `❌ Meme audio load nahi ho saki: ${err.message}`);
+            await this.sendMessage(from, `❌ Failed to load meme audio: ${err.message}`);
           }
           return;
         }
@@ -2269,24 +2259,24 @@ class WhatsAppBot extends EventEmitter {
         case 'surah': {
           if (!query) {
             const featured = [
-              { num: 1, name: "Al-Fatihah", text: "Deebacha-e-Quran" },
-              { num: 36, name: "Ya-Sin", text: "Dil-e-Quran" },
-              { num: 55, name: "Ar-Rahman", text: "Zeenat-e-Quran" },
-              { num: 67, name: "Al-Mulk", text: "Azaab-e-Qabar se Nijat" },
-              { num: 18, name: "Al-Kahf", text: "Juma ke din ki barkat" },
-              { num: 112, name: "Al-Ikhlas", text: "1/3 Quran ke barabar" }
+              { num: 1, name: "Al-Fatihah", text: "The Opening" },
+              { num: 36, name: "Ya-Sin", text: "Heart of the Quran" },
+              { num: 55, name: "Ar-Rahman", text: "The Most Merciful" },
+              { num: 67, name: "Al-Mulk", text: "The Sovereignty" },
+              { num: 18, name: "Al-Kahf", text: "The Cave" },
+              { num: 112, name: "Al-Ikhlas", text: "The Sincerity" }
             ];
             let listText =
-              `📖 *The Holy Quran — Al-Qur'an al-Kareem*\n\n` +
-              `*Surah dekhne ke liye:* *${prefix}surah <naam ya number>*\n` +
-              `*Ayah tarjuma ke liye:* *${prefix}ayah <surah:ayah>* (e.g. *${prefix}ayah 2:255*)\n` +
-              `*Tafseer ke liye:* *${prefix}tafseer <surah:ayah>*\n` +
-              `*Tilawat audio sunne ke liye:* *${prefix}tilawat <surah>*\n\n` +
-              `✨ *Mashhoor Surahs:*\n`;
+              `📖 *The Holy Quran*\n\n` +
+              `• *Surah:* *${prefix}surah <name or number>*\n` +
+              `• *Ayah:* *${prefix}ayah <surah:ayah>* (e.g. *${prefix}ayah 2:255*)\n` +
+              `• *Tafseer:* *${prefix}tafseer <surah:ayah>*\n` +
+              `• *Audio:* *${prefix}tilawat <surah>*\n\n` +
+              `✨ *Popular Surahs:*\n`;
             featured.forEach(f => {
               listText += `• *${prefix}surah ${f.num}* (${f.name}) — _${f.text}_\n`;
             });
-            listText += `\n_Example: ${prefix}surah 36 ya ${prefix}surah Rahman_`;
+            listText += `\n_Example: ${prefix}surah 36 or ${prefix}surah Rahman_`;
             await this.sendMessage(from, listText);
             return;
           }
@@ -2297,20 +2287,20 @@ class WhatsAppBot extends EventEmitter {
             const s = data.surah;
             let resText =
               `📖 *Surah ${s.name} (${s.arabic})*\n` +
-              `✨ *Surah Number:* #${s.number} | *Total Ayahs:* ${s.ayahs}\n` +
-              `📍 *Nuzool:* ${s.type === 'Meccan' ? 'Makki (مكية)' : 'Madani (مدنية)'}\n` +
-              `📜 *Ma'ani (Meaning):* ${s.meaning}\n\n` +
-              `🌟 *Shuruati Ayat (Opening Verses):*\n`;
+              `✨ *Surah #${s.number}* | *Ayahs:* ${s.ayahs}\n` +
+              `📍 *Revelation:* ${s.type}\n` +
+              `📜 *Meaning:* ${s.meaning}\n\n` +
+              `🌟 *Opening Verses:*\n`;
 
             if (data.sampleAyahs.length > 0) {
               data.sampleAyahs.forEach(a => {
-                resText += `\n*(${a.ayahNum})* ${a.arabic}\n_Tarjuma:_ ${a.urdu}\n`;
+                resText += `\n*(${a.ayahNum})* ${a.arabic}\n_${a.english || a.urdu}_\n`;
               });
             }
 
             resText +=
-              `\n🎧 *Puri Surah ki Tilawat Suniye:* *${prefix}tilawat ${s.number}*\n` +
-              `📖 *Khas Ayat Ka Tarjuma:* *${prefix}ayah ${s.number}:1*`;
+              `\n🎧 *Full Audio:* *${prefix}tilawat ${s.number}*\n` +
+              `📖 *Specific Ayah:* *${prefix}ayah ${s.number}:1*`;
 
             await this.sendMessage(from, resText);
           } catch (err) {
@@ -2343,14 +2333,12 @@ class WhatsAppBot extends EventEmitter {
             try {
               const rand = await getRandomAyah();
               let msg =
-                `✨ *Ayah of the Day (آیتِ مبارکہ)*\n\n` +
+                `✨ *Ayah of the Day*\n\n` +
                 `📖 *Surah ${rand.surah.name} (${rand.surah.arabic}) — Ayah ${rand.ayahNumber}*\n\n` +
                 `${rand.arabic}\n\n` +
-                `🇵🇰 *Urdu Tarjuma (فتح محمد جالندھری):*\n` +
-                `${rand.urdu}\n\n` +
-                `🇬🇧 *English Translation (Saheeh Intl):*\n` +
+                `🇬🇧 *Translation:*\n` +
                 `${rand.english}\n\n` +
-                `💡 *Tafseer dekhne ke liye:* *${prefix}tafseer ${rand.surah.number}:${rand.ayahNumber}*`;
+                `💡 *Tafseer:* *${prefix}tafseer ${rand.surah.number}:${rand.ayahNumber}*`;
               await this.sendMessage(from, msg);
               return;
             } catch (e) {}
@@ -2363,15 +2351,12 @@ class WhatsAppBot extends EventEmitter {
               `📖 *Surah ${data.surah.name} (${data.surah.arabic}) — Ayah ${data.ayahNumber}*\n` +
               `📍 *Surah #${data.surah.number}* (${data.surah.type})\n\n` +
               `${data.arabic}\n\n` +
-              `🇵🇰 *Urdu Tarjuma (فتح محمد جالندھری):*\n` +
-              `${data.urdu}\n\n` +
-              `🇬🇧 *English Translation (Saheeh Intl):*\n` +
+              `🇬🇧 *Translation:*\n` +
               `${data.english}\n\n` +
-              `💡 *Tafseer dekhne ke liye:* *${prefix}tafseer ${data.surah.number}:${data.ayahNumber}*\n` +
-              `🎧 *Tilawat:* *${prefix}tilawat ${data.surah.number}*`;
+              `💡 *Tafseer:* *${prefix}tafseer ${data.surah.number}:${data.ayahNumber}* | 🎧 *Audio:* *${prefix}tilawat ${data.surah.number}*`;
             await this.sendMessage(from, msg);
           } catch (err) {
-            await this.sendMessage(from, `❌ ${err.message || 'Ayah load nahi ho saki. Example: !ayah 2:255'}`);
+            await this.sendMessage(from, `❌ ${err.message || 'Could not load ayah. Example: !ayah 2:255'}`);
           }
           return;
         }
@@ -2379,7 +2364,7 @@ class WhatsAppBot extends EventEmitter {
         case 'tafseer':
         case 'tafsir': {
           if (!query) {
-            await this.sendMessage(from, `Kis ayat ki tafseer dekhna chahte hain? For example:\n*${prefix}tafseer 2:255* (Ayat-ul-Kursi)\n*${prefix}tafseer 1:1* (Surah Fatiha)`);
+            await this.sendMessage(from, `Specify an ayah for tafseer:\n*${prefix}tafseer 2:255* or *${prefix}tafseer 1:1*`);
             return;
           }
 
@@ -2391,16 +2376,16 @@ class WhatsAppBot extends EventEmitter {
             await this.sendPresence(from, 'composing');
             const data = await getAyahDetails(sNum, aNum);
             let msg =
-              `📚 *Tafseer-e-Quran (تفہیم القرآن / مودودی)*\n` +
+              `📚 *Quran Tafseer*\n` +
               `📖 *Surah ${data.surah.name} — Ayah ${data.ayahNumber}*\n\n` +
               `${data.arabic}\n\n` +
-              `🇵🇰 *Tarjuma:*\n${data.urdu}\n\n` +
-              `💡 *Tafseeri Tashreeh:*\n` +
-              `${(data.tafseer || 'Tafseer is available for this verse.').slice(0, 1000)}` +
-              (data.tafseer && data.tafseer.length > 1000 ? '...\n\n_(Mukammal mutala ke liye Tafheem-ul-Quran dekhein)_' : '');
+              `🇬🇧 *Translation:*\n${data.english}\n\n` +
+              `💡 *Commentary:*\n` +
+              `${(data.tafseer || 'Commentary available for this verse.').slice(0, 1000)}` +
+              (data.tafseer && data.tafseer.length > 1000 ? '...' : '');
             await this.sendMessage(from, msg);
           } catch (err) {
-            await this.sendMessage(from, `❌ ${err.message || 'Tafseer load nahi ho saki.'}`);
+            await this.sendMessage(from, `❌ ${err.message || 'Could not load tafseer.'}`);
           }
           return;
         }
@@ -2411,12 +2396,11 @@ class WhatsAppBot extends EventEmitter {
           if (!query) {
             await this.sendMessage(
               from,
-              `🎧 *Quran Audio Tilawat (تلاوتِ کلامِ پاک)*\n\n` +
-              `Surah ka naam ya number likhein:\n` +
-              `• *${prefix}tilawat yasin* (Mishary Alafasy)\n` +
-              `• *${prefix}tilawat 55* (Surah Ar-Rahman)\n` +
-              `• *${prefix}tilawat mulk sudais* (Sheikh Sudais ki aawaz mein)\n` +
-              `• *${prefix}tilawat fatiha basit* (Abdul Basit)`
+              `🎧 *Quran Audio*\n\n` +
+              `Provide a Surah name or number:\n` +
+              `• *${prefix}tilawat yasin*\n` +
+              `• *${prefix}tilawat 55*\n` +
+              `• *${prefix}tilawat mulk sudais*`
             );
             return;
           }
@@ -2429,7 +2413,7 @@ class WhatsAppBot extends EventEmitter {
 
             const noticePromise = this.sendMessage(
               from,
-              `🎧 *Quran Tilawat Audio*\n⏳ *Fast Cloudflare CDN se audio bhej raha hoon...*`
+              `🎧 *Loading Quran audio...*`
             );
             const audioDataPromise = getFastSurahAudioBuffer(surahQuery, reciterQuery);
             const [_, info] = await Promise.all([noticePromise, audioDataPromise]);
@@ -2440,7 +2424,7 @@ class WhatsAppBot extends EventEmitter {
 
             await this.sendMessage(from, payload);
           } catch (err) {
-            await this.sendMessage(from, `❌ ${err.message || 'Tilawat audio load nahi ho saka.'}`);
+            await this.sendMessage(from, `❌ ${err.message || 'Failed to load recitation audio.'}`);
           }
           return;
         }
@@ -2461,11 +2445,9 @@ class WhatsAppBot extends EventEmitter {
               hNum = parts[0];
             } else {
               bName = parts[0];
-              // random hadith from this book
               hNum = Math.floor(Math.random() * 50) + 1;
             }
           } else {
-            // Random Sahih Bukhari Hadith
             bName = 'bukhari';
             hNum = Math.floor(Math.random() * 100) + 1;
           }
@@ -2475,27 +2457,23 @@ class WhatsAppBot extends EventEmitter {
             const data = await getHadith(bName, hNum);
             let msg =
               `📜 *${data.book}*\n` +
-              `🔢 *Hadith Number:* #${data.number}\n\n`;
+              `🔢 *Hadith #${data.number}*\n\n`;
 
             if (data.arabic) {
               msg += `${data.arabic.slice(0, 600)}${data.arabic.length > 600 ? '...' : ''}\n\n`;
             }
 
-            if (data.urdu) {
-              msg += `🇵🇰 *Urdu Tarjuma:*\n${data.urdu.slice(0, 800)}${data.urdu.length > 800 ? '...' : ''}\n\n`;
-            }
-
             if (data.english) {
-              msg += `🇬🇧 *English:*\n${data.english.slice(0, 600)}${data.english.length > 600 ? '...' : ''}\n\n`;
+              msg += `🇬🇧 *English:*\n${data.english.slice(0, 700)}${data.english.length > 700 ? '...' : ''}\n\n`;
             }
 
             msg +=
-              `✨ *Dastyaab Kitabein:* bukhari, muslim, tirmidhi, abudawud, nasai, ibnmajah\n` +
-              `_Example: ${prefix}hadith muslim 1 ya ${prefix}hadith bukhari 50_`;
+              `✨ *Books:* bukhari, muslim, tirmidhi, abudawud, nasai, ibnmajah\n` +
+              `_Example: ${prefix}hadith muslim 1_`;
 
             await this.sendMessage(from, msg);
           } catch (err) {
-            await this.sendMessage(from, `❌ ${err.message || 'Hadith load nahi ho saki. Example: !hadith bukhari 1'}`);
+            await this.sendMessage(from, `❌ ${err.message || 'Could not load hadith. Example: !hadith bukhari 1'}`);
           }
           return;
         }
@@ -2508,19 +2486,18 @@ class WhatsAppBot extends EventEmitter {
             await this.sendPresence(from, 'composing');
             const data = await getPrayerTimes(city);
             const msg =
-              `🕌 *Auqaat-e-Namaz (Prayer Times)*\n` +
-              `📍 *Sheher:* ${data.city}, ${data.country}\n` +
+              `🕌 *Prayer Times — ${data.city}, ${data.country}*\n` +
               `📅 *Date:* ${data.gregorian} | *Hijri:* ${data.hijri}\n\n` +
               `🌅 *Fajr:* ${data.timings.Fajr}\n` +
-              `☀️ *Tuloo-e-Aftab (Sunrise):* ${data.timings.Sunrise}\n` +
-              `☀️ *Dhuhr (Zohar):* ${data.timings.Dhuhr}\n` +
+              `☀️ *Sunrise:* ${data.timings.Sunrise}\n` +
+              `☀️ *Dhuhr:* ${data.timings.Dhuhr}\n` +
               `🌤️ *Asr:* ${data.timings.Asr}\n` +
-              `🌇 *Maghrib (Iftar):* ${data.timings.Maghrib}\n` +
+              `🌇 *Maghrib:* ${data.timings.Maghrib}\n` +
               `🌌 *Isha:* ${data.timings.Isha}\n\n` +
-              `_Kisi aur sheher ke auqaat ke liye likhein: ${prefix}namaz Lahore ya ${prefix}namaz Islamabad_`;
+              `_Check another city: ${prefix}namaz London_`;
             await this.sendMessage(from, msg);
           } catch (err) {
-            await this.sendMessage(from, `❌ ${err.message || 'Prayer times nahi mil sakay.'}`);
+            await this.sendMessage(from, `❌ ${err.message || 'Could not fetch prayer times.'}`);
           }
           return;
         }
@@ -2534,23 +2511,23 @@ class WhatsAppBot extends EventEmitter {
             await this.sendPresence(from, 'composing');
             const d = await getIslamicDate();
             let msg =
-              `🌙 *Aaj Ki Islami Tareekh (Islamic Date)* 🌙\n\n` +
-              `📅 *Hijri Tareekh:* ${d.formattedHijri}\n` +
-              `📆 *English Date:* ${d.formattedEnglish} (${d.weekdayEn || ''})\n` +
-              `📖 *Islami Maheena:* ${d.monthNameUrdu} (${d.monthNameAr})\n`;
+              `🌙 *Islamic Hijri Date* 🌙\n\n` +
+              `📅 *Hijri:* ${d.formattedHijri}\n` +
+              `📆 *Gregorian:* ${d.formattedEnglish} (${d.weekdayEn || ''})\n` +
+              `📖 *Month:* ${d.monthNameEn || d.monthNameUrdu} (${d.monthNameAr})\n`;
 
             if (d.description) {
-              msg += `ℹ️ *Fazeelat:* ${d.description}\n`;
+              msg += `ℹ️ *Note:* ${d.description}\n`;
             }
 
             if (d.eventToday) {
-              msg += `\n🌟 *Aaj Ka Mubarak Din:* *${d.eventToday.event}*\n_${d.eventToday.desc}_\n`;
+              msg += `\n🌟 *Special Day:* *${d.eventToday.event}*\n_${d.eventToday.desc}_\n`;
             }
 
-            msg += `\n✨ *Aane walay Islami Tehwar:* *${prefix}events* likhein.`;
+            msg += `\n✨ *Upcoming events:* *${prefix}events*`;
             await this.sendMessage(from, msg);
           } catch (err) {
-            await this.sendMessage(from, `❌ Tareekh load nahi ho saki: ${err.message}`);
+            await this.sendMessage(from, `❌ Failed to load date: ${err.message}`);
           }
           return;
         }
@@ -2558,12 +2535,12 @@ class WhatsAppBot extends EventEmitter {
         case 'events':
         case 'islamicevents':
         case 'tehwar': {
-          let msg = `🌟 *Khas Islami Ayyam & Tehwar (Major Islamic Events)* 🌟\n\n`;
+          let msg = `🌟 *Major Islamic Events* 🌟\n\n`;
           MAJOR_ISLAMIC_EVENTS.forEach(e => {
             const m = ISLAMIC_MONTHS[e.month - 1];
-            msg += `• *${e.day} ${m?.urdu || m?.name}:* ${e.event}\n  _${e.desc}_\n\n`;
+            msg += `• *${e.day} ${m?.name || m?.urdu}:* ${e.event}\n  _${e.desc}_\n\n`;
           });
-          msg += `_Aaj ki islami tareekh dekhne ke liye: ${prefix}hijri likhein._`;
+          msg += `_Today's date: ${prefix}hijri_`;
           await this.sendMessage(from, msg);
           return;
         }
@@ -2576,11 +2553,11 @@ class WhatsAppBot extends EventEmitter {
             const found = ALLAH_NAMES.find(n => n.num === num);
             if (found) {
               const msg =
-                `✨ *Asma-ul-Husna (Allah Ka Mubarak Naam #${found.num})*\n\n` +
+                `✨ *Asma-ul-Husna (#${found.num})*\n\n` +
                 `⭐ *${found.arabic}*\n` +
-                `🔤 *${found.urdu}*\n` +
-                `📖 *Ma'ani:* ${found.meaning}\n\n` +
-                `_SubhanAllah! 1 se 99 tak kisi bhi number ka naam dekhne ke liye likhein: ${prefix}allahname <number>_`;
+                `🔤 *${found.english || found.urdu}*\n` +
+                `📖 *Meaning:* ${found.meaning}\n\n` +
+                `_Lookup any name (1-99): ${prefix}allahname <number>_`;
               await this.sendMessage(from, msg);
               return;
             }
@@ -2588,11 +2565,11 @@ class WhatsAppBot extends EventEmitter {
 
           // Pick 5 random blessed names
           const shuffled = [...ALLAH_NAMES].sort(() => 0.5 - Math.random()).slice(0, 5);
-          let msg = `✨ *Asma-ul-Husna (اللہ تعالیٰ کے بابرکت نام)*\n\n`;
+          let msg = `✨ *Asma-ul-Husna (99 Names of Allah)*\n\n`;
           shuffled.forEach(n => {
-            msg += `*#${n.num}* ${n.arabic} — *${n.urdu}*\n   _${n.meaning}_\n\n`;
+            msg += `*#${n.num}* ${n.arabic} — *${n.english || n.urdu}*\n   _${n.meaning}_\n\n`;
           });
-          msg += `_Kisi khas number ka naam dekhne ke liye: ${prefix}allahname 1 (1 se 99 tak)_`;
+          msg += `_Lookup by number: ${prefix}allahname 1 (1-99)_`;
           await this.sendMessage(from, msg);
           return;
         }
@@ -2603,11 +2580,11 @@ class WhatsAppBot extends EventEmitter {
           let chosen = query ? findDua(query) : DAILY_DUAS[Math.floor(Math.random() * DAILY_DUAS.length)];
 
           const msg =
-            `🤲 *Masnoon Dua — ${chosen.topic}*\n\n` +
+            `🤲 *Dua — ${chosen.topic}*\n\n` +
             `${chosen.arabic}\n\n` +
-            `🔤 *Roman Urdu:*\n_${chosen.roman}_\n\n` +
-            `🇵🇰 *Urdu Tarjuma:*\n${chosen.urdu}\n\n` +
-            `_Mazeed duain: ${prefix}dua safar, ${prefix}dua khana, ${prefix}dua sona, ${prefix}dua pareshani_`;
+            `🔤 *Transliteration:*\n_${chosen.roman}_\n\n` +
+            `🇬🇧 *Meaning:*\n${chosen.english || chosen.urdu}\n\n` +
+            `_Try: ${prefix}dua travel, ${prefix}dua food, ${prefix}dua sleep_`;
           await this.sendMessage(from, msg);
           return;
         }
@@ -2893,9 +2870,9 @@ class WhatsAppBot extends EventEmitter {
             const specificId = sub.replace(/^(answer|jawab|ans)\s*/, '').trim();
             const r = specificId && /^\d+$/.test(specificId) ? getRiddleById(specificId) : getLastRiddle();
             const reply =
-              `💡 *Paheli #${r.id} Ka Jawab:* 🎯\n\n` +
+              `💡 *Riddle #${r.id} Answer:* 🎯\n\n` +
               `👉 *${r.answer}*\n\n` +
-              `_Agli paheli poochne ke liye likhein: *${prefix}paheli*_`;
+              `_Next riddle: *${prefix}riddle*_`;
             await this.sendMessage(from, reply);
             return;
           }
@@ -2908,11 +2885,10 @@ class WhatsAppBot extends EventEmitter {
           }
 
           const msg =
-            `🧩 *Aaj Ki Mazedaar Paheli (Riddle #${r.id})* 🧩\n\n` +
-            `"${r.question}"\n\n` +
-            `_${r.english}_\n\n` +
+            `🧩 *Riddle #${r.id}* 🧩\n\n` +
+            `"${r.english || r.question}"\n\n` +
             `💡 *Hint:* ${r.hint}\n\n` +
-            `🤔 *Apna jawab soch kar bataiye! Jawab janne ke liye likhein:* *${prefix}paheli jawab*`;
+            `🤔 _Type *${prefix}riddle answer* for the solution._`;
           await this.sendMessage(from, msg);
           return;
         }
@@ -3201,16 +3177,16 @@ class WhatsAppBot extends EventEmitter {
           try { await this.sock.sendMessage(from, { react: { text: '🎵', key: msg.key } }); } catch (e) {}
           await this.sendPresence(from, 'recording');
           const song = await searchAndDownloadSong(songQuery);
-          await this.sendMessage(from, `🎶 *Playing:* ${song.title}\n🎙️ *Artist:* ${song.author}\n⏳ Audio load ho rahi hai...`);
+          await this.sendMessage(from, `🎶 *Playing:* ${song.title}\n🎙️ *Artist:* ${song.author}\n⏳ Loading audio...`);
 
           await this.sendSongAudio(from, song, msg);
           return true;
         } catch (err) {
-          await this.sendMessage(from, `❌ Song nahi mil saka: ${err.message}`);
+          await this.sendMessage(from, `❌ Song not found: ${err.message}`);
           return true;
         }
       } else {
-        await this.sendMessage(from, "🎵 *Music Player*\n\nKaunsa song sunna chahte hain? Bas likhein: *song tum hi ho* ya *song tajdar e haram*");
+        await this.sendMessage(from, "🎵 *Music Player*\n\nWhich song would you like to hear? Example: *song tum hi ho*");
         return true;
       }
     }
@@ -3232,7 +3208,7 @@ class WhatsAppBot extends EventEmitter {
           }, { quoted: msg });
           return true;
         } catch (err) {
-          await this.sendMessage(from, `❌ Image nahi mil saki: ${err.message}`);
+          await this.sendMessage(from, `❌ Image not found: ${err.message}`);
           return true;
         }
       }
@@ -3289,19 +3265,14 @@ class WhatsAppBot extends EventEmitter {
       }
     }
 
-    // 2. Friendly Salam & Greetings ("salam", "assalam", "aoa", "hello", "hi")
+    // 2. Friendly Greetings ("salam", "assalam", "aoa", "hello", "hi")
     if (/^(salam|assalam|asalam|aoa|aslamoalikum|assalam-o-alaikum)\b/i.test(lower) || (/^(hi|hello|hey)$/i.test(lower) && !isGroup)) {
       const greeting =
-        `Walaikum Assalam ${senderName || 'bhai'}! 😊\n\n` +
-        `Main *AwaxBot* hoon — aapka smart aur friendly WhatsApp assistant!\n\n` +
-        `Aap mujhse aam doston ki tarah baat kar sakte hain ya:\n` +
-        `• Video download karne ke liye *link* send karein\n` +
-        `• Photo ka sticker banane ke liye photo ke sath *s* likhein\n` +
-        `• Video se audio nikaalne ke liye *audio* likhein\n` +
-        `• Funny meme voice note ke liye *meme* likhein\n` +
-        `• Quran tilawat ke liye: *tilawat rahman*\n` +
-        `• Namaz auqat: *namaz karachi*\n\n` +
-        `Tamam asaan cheezein dekhne ke liye *menu* likhein! ✨`;
+        `Hello ${senderName || 'friend'}! 😊\n\n` +
+        `I'm *AwaxBot*, your WhatsApp assistant.\n` +
+        `• Send a link to download video\n` +
+        `• *.mp3 <link>* to extract MP3 audio\n` +
+        `• *.menu* to view all commands`;
       await this.sendMessage(from, greeting);
       return true;
     }
@@ -3393,10 +3364,7 @@ class WhatsAppBot extends EventEmitter {
         list += `\n`;
       }
 
-      list += `💡 *Sunne Ka Tareeqa:*\n` +
-              `• *Number likhein:* *1*, *7*, *12*, ya *meme 1*\n` +
-              `• *Naam likhein:* *moye moye*, *maro mujhe*, *shabash*, *khatam*\n` +
-              `• *Random:* *meme sunao*`;
+      list += `💡 *Usage:* *1*, *7*, *moye moye*, or *meme* (random)`;
       await this.sendMessage(from, list);
       return true;
     }
@@ -3432,17 +3400,16 @@ class WhatsAppBot extends EventEmitter {
         await this.sendPresence(from, 'composing');
         const data = await getAyahDetails(2, 255);
         const msgText =
-          `👑 *Ayat-ul-Kursi (آیۃ الکرسی)* — Surah Al-Baqarah (2:255)\n\n` +
+          `👑 *Ayat-ul-Kursi* — Surah Al-Baqarah (2:255)\n\n` +
           `${data.arabic}\n\n` +
-          `🇵🇰 *Urdu Tarjuma:*\n${data.urdu}\n\n` +
-          `🇬🇧 *English Translation:*\n${data.english}\n\n` +
-          `💡 *Tafseer:* *${prefix}tafseer 2:255* | 🎧 *Tilawat:* *${prefix}tilawat 2*`;
+          `🇬🇧 *Translation:*\n${data.english}\n\n` +
+          `💡 *Tafseer:* *${prefix}tafseer 2:255* | 🎧 *Audio:* *${prefix}tilawat 2*`;
         await this.sendMessage(from, msgText);
         return true;
       } catch (e) {}
     }
 
-    // 4. Tilawat / Quran Audio Intent ("tilawat rahman", "tilawat yasin", "surah mulk ki tilawat")
+    // 4. Tilawat / Quran Audio Intent
     const tilawatMatch = lower.match(/(?:tilawat|quran audio|audio tilawat|sunao tilawat|tilawat sunao)\s+([a-z0-9\s-]+)/i) ||
                          lower.match(/surah\s+([a-z0-9\s-]+)\s+(?:ki\s+)?tilawat/i);
     if (tilawatMatch) {
@@ -3452,7 +3419,7 @@ class WhatsAppBot extends EventEmitter {
         await this.sendPresence(from, 'recording');
         const noticePromise = this.sendMessage(
           from,
-          `🎧 *Quran Tilawat Audio*\n⏳ *Fast Cloudflare CDN se audio bhej raha hoon...*`
+          `🎧 *Loading Quran audio...*`
         );
         const audioDataPromise = getFastSurahAudioBuffer(sQuery);
         const [_, info] = await Promise.all([noticePromise, audioDataPromise]);
@@ -3464,7 +3431,7 @@ class WhatsAppBot extends EventEmitter {
         await this.sendMessage(from, payload);
         return true;
       } catch (err) {
-        await this.sendMessage(from, `❌ ${err.message || 'Tilawat audio load nahi ho saka.'}`);
+        await this.sendMessage(from, `❌ ${err.message || 'Failed to load recitation audio.'}`);
         return true;
       }
     }
@@ -3479,16 +3446,16 @@ class WhatsAppBot extends EventEmitter {
         const s = data.surah;
         let resText =
           `📖 *Surah ${s.name} (${s.arabic})*\n` +
-          `✨ *Surah Number:* #${s.number} | *Total Ayahs:* ${s.ayahs}\n` +
-          `📍 *Nuzool:* ${s.type === 'Meccan' ? 'Makki (مكية)' : 'Madani (مدنية)'}\n` +
-          `📜 *Ma'ani:* ${s.meaning}\n\n` +
-          `🌟 *Shuruati Ayat:*\n`;
+          `✨ *Surah #${s.number}* | *Ayahs:* ${s.ayahs}\n` +
+          `📍 *Revelation:* ${s.type}\n` +
+          `📜 *Meaning:* ${s.meaning}\n\n` +
+          `🌟 *Opening Verses:*\n`;
         if (data.sampleAyahs.length > 0) {
           data.sampleAyahs.forEach(a => {
-            resText += `\n*(${a.ayahNum})* ${a.arabic}\n_Tarjuma:_ ${a.urdu}\n`;
+            resText += `\n*(${a.ayahNum})* ${a.arabic}\n_${a.english || a.urdu}_\n`;
           });
         }
-        resText += `\n🎧 *Tilawat Suniye:* *tilawat ${s.number}*`;
+        resText += `\n🎧 *Audio:* *tilawat ${s.number}*`;
         await this.sendMessage(from, resText);
         return true;
       } catch (err) {
@@ -3507,8 +3474,7 @@ class WhatsAppBot extends EventEmitter {
         const msgText =
           `📖 *Surah ${data.surah.name} — Ayah ${data.ayahNumber}*\n\n` +
           `${data.arabic}\n\n` +
-          `🇵🇰 *Urdu Tarjuma:*\n${data.urdu}\n\n` +
-          `🇬🇧 *English:*\n${data.english}`;
+          `🇬🇧 *Translation:*\n${data.english}`;
         await this.sendMessage(from, msgText);
         return true;
       } catch (err) {
@@ -3527,7 +3493,7 @@ class WhatsAppBot extends EventEmitter {
         const data = await getHadith(book, num);
         let msg = `📜 *${data.book}* — Hadith #${data.number}\n\n`;
         if (data.arabic) msg += `${data.arabic.slice(0, 600)}${data.arabic.length > 600 ? '...' : ''}\n\n`;
-        if (data.urdu) msg += `🇵🇰 *Urdu Tarjuma:*\n${data.urdu.slice(0, 800)}${data.urdu.length > 800 ? '...' : ''}\n\n`;
+        if (data.english) msg += `🇬🇧 *English:*\n${data.english.slice(0, 700)}${data.english.length > 700 ? '...' : ''}\n\n`;
         await this.sendMessage(from, msg);
         return true;
       } catch (err) {
@@ -3541,7 +3507,7 @@ class WhatsAppBot extends EventEmitter {
         const data = await getHadith('bukhari', Math.floor(Math.random() * 50) + 1);
         let msg = `📜 *${data.book}* — Hadith #${data.number}\n\n`;
         if (data.arabic) msg += `${data.arabic.slice(0, 600)}${data.arabic.length > 600 ? '...' : ''}\n\n`;
-        if (data.urdu) msg += `🇵🇰 *Urdu Tarjuma:*\n${data.urdu.slice(0, 800)}${data.urdu.length > 800 ? '...' : ''}\n\n`;
+        if (data.english) msg += `🇬🇧 *English:*\n${data.english.slice(0, 700)}${data.english.length > 700 ? '...' : ''}\n\n`;
         await this.sendMessage(from, msg);
         return true;
       } catch (e) {}
@@ -3558,7 +3524,7 @@ class WhatsAppBot extends EventEmitter {
         await this.sendPresence(from, 'composing');
         const data = await getPrayerTimes(city);
         const msg =
-          `🕌 *Auqaat-e-Namaz — ${data.city}, ${data.country}*\n` +
+          `🕌 *Prayer Times — ${data.city}, ${data.country}*\n` +
           `📅 *Date:* ${data.gregorian} | *Hijri:* ${data.hijri}\n\n` +
           `🌅 *Fajr:* ${data.timings.Fajr}\n` +
           `☀️ *Sunrise:* ${data.timings.Sunrise}\n` +
@@ -3566,92 +3532,91 @@ class WhatsAppBot extends EventEmitter {
           `🌤️ *Asr:* ${data.timings.Asr}\n` +
           `🌇 *Maghrib:* ${data.timings.Maghrib}\n` +
           `🌌 *Isha:* ${data.timings.Isha}\n\n` +
-          `_Kisi aur sheher ke liye likhein: namaz lahore ya namaz islamabad_`;
+          `_Another city: namaz london_`;
         await this.sendMessage(from, msg);
         return true;
       } catch (e) {}
     }
 
-    // 9. Masnoon Dua Intent ("safar ki dua", "khana khane ki dua", "dua")
+    // 9. Masnoon Dua Intent
     if (lower.includes('dua')) {
       const duaItem = findDua(lower.replace(/(batao|sunao|ki|parhne|kaise|chahiye)/gi, '').trim());
       const reply =
-        `🤲 *Masnoon Dua — ${duaItem.topic}*\n\n` +
+        `🤲 *Dua — ${duaItem.topic}*\n\n` +
         `${duaItem.arabic}\n\n` +
-        `🔤 *Talaffuz (Roman):* _${duaItem.roman}_\n\n` +
-        `🇵🇰 *Urdu Tarjuma:*\n${duaItem.urdu}\n\n` +
-        `💡 _Mazeed duain: safar ki dua, khane ki dua, sone ki dua_`;
+        `🔤 *Transliteration:* _${duaItem.roman}_\n\n` +
+        `🇬🇧 *Meaning:*\n${duaItem.english || duaItem.urdu}\n\n` +
+        `💡 _Try: dua travel, dua food, dua sleep_`;
       await this.sendMessage(from, reply);
       return true;
     }
 
-    // 10. Islamic Date / Hijri Intent ("islamic date", "islami tareekh", "hijri", "aaj ki date")
+    // 10. Islamic Date / Hijri Intent
     if (/^(hijri|islamic\s*date|islami\s*date|islami\s*tareekh|aaj\s*ki\s*tareekh|aaj\s*ki\s*islami\s*date|tareekh|date)$/i.test(lower) ||
         lower.includes('islamic date') || lower.includes('islami tareekh') || lower.includes('hijri date') || lower.includes('aaj kya date hai') || lower.includes('islami date')) {
       try {
         await this.sendPresence(from, 'composing');
         const d = await getIslamicDate();
         let msg =
-          `🌙 *Aaj Ki Islami Tareekh (Islamic Date)* 🌙\n\n` +
-          `📅 *Hijri Tareekh:* ${d.formattedHijri}\n` +
-          `📆 *English Date:* ${d.formattedEnglish} (${d.weekdayEn || ''})\n` +
-          `📖 *Islami Maheena:* ${d.monthNameUrdu} (${d.monthNameAr})\n`;
-        if (d.description) msg += `ℹ️ *Fazeelat:* ${d.description}\n`;
-        if (d.eventToday) msg += `\n🌟 *Aaj Ka Mubarak Din:* *${d.eventToday.event}*\n_${d.eventToday.desc}_\n`;
-        msg += `\n✨ *Aane walay Islami Tehwar:* 'islami tehwar' likhein.`;
+          `🌙 *Islamic Hijri Date* 🌙\n\n` +
+          `📅 *Hijri:* ${d.formattedHijri}\n` +
+          `📆 *Gregorian:* ${d.formattedEnglish} (${d.weekdayEn || ''})\n` +
+          `📖 *Month:* ${d.monthNameEn || d.monthNameUrdu} (${d.monthNameAr})\n`;
+        if (d.description) msg += `ℹ️ *Note:* ${d.description}\n`;
+        if (d.eventToday) msg += `\n🌟 *Special Day:* *${d.eventToday.event}*\n_${d.eventToday.desc}_\n`;
+        msg += `\n✨ *Upcoming events:* type 'events'`;
         await this.sendMessage(from, msg);
         return true;
       } catch (e) {}
     }
 
-    // 11. Major Islamic Events Intent ("islami tehwar", "islamic events")
+    // 11. Major Islamic Events Intent
     if (lower.includes('islami tehwar') || lower.includes('islamic event') || lower.includes('islamic events') || lower.includes('islami events')) {
-      let msg = `🌟 *Khas Islami Ayyam & Tehwar (Major Islamic Events)* 🌟\n\n`;
+      let msg = `🌟 *Major Islamic Events* 🌟\n\n`;
       MAJOR_ISLAMIC_EVENTS.forEach(e => {
         const m = ISLAMIC_MONTHS[e.month - 1];
-        msg += `• *${e.day} ${m?.urdu || m?.name}:* ${e.event}\n  _${e.desc}_\n\n`;
+        msg += `• *${e.day} ${m?.name || m?.urdu}:* ${e.event}\n  _${e.desc}_\n\n`;
       });
-      msg += `_Aaj ki islami tareekh dekhne ke liye: 'hijri' likhein._`;
+      msg += `_Today's date: type 'hijri'_`;
       await this.sendMessage(from, msg);
       return true;
     }
 
-    // 12. Allah Names Intent ("allah", "allah ke naam", "asma ul husna")
+    // 12. Allah Names Intent
     if (lower === 'allah' || lower.includes('allah ke naam') || lower.includes('asma ul husna') || lower === 'allahnames') {
       const shuffled = [...ALLAH_NAMES].sort(() => 0.5 - Math.random()).slice(0, 5);
-      let msg = `✨ *Asma-ul-Husna (اللہ تعالیٰ کے بابرکت نام)*\n\n`;
+      let msg = `✨ *Asma-ul-Husna (99 Names of Allah)*\n\n`;
       shuffled.forEach(n => {
-        msg += `*#${n.num}* ${n.arabic} — *${n.urdu}*\n   _${n.meaning}_\n\n`;
+        msg += `*#${n.num}* ${n.arabic} — *${n.english || n.urdu}*\n   _${n.meaning}_\n\n`;
       });
-      msg += `_SubhanAllah! 1 se 99 tak kisi bhi number ka naam dekhne ke liye: ${prefix}allahname 1_`;
+      msg += `_Lookup by number: ${prefix}allahname 1_`;
       await this.sendMessage(from, msg);
       return true;
     }
 
-    // 11. Latifa / Jokes Intent
+    // 11. Joke Intent
     if (/^(latifa|lateefa|joke|chutkula)$/i.test(lower) || lower.includes('lateefa sunao') || lower.includes('joke sunao') || lower.includes('koi joke')) {
       const j = getRandomJoke();
-      await this.sendMessage(from, `😂 *Latifa:*\n\n${j}\n\n_Aur sunne ke liye 'latifa' likhein!_`);
+      await this.sendMessage(from, `😂 *Joke:*\n\n${j}`);
       return true;
     }
 
-    // 12. Shairi Intent
+    // 12. Poetry Intent
     if (/^(shairi|shayari|poetry|sher)$/i.test(lower) || lower.includes('shairi sunao') || lower.includes('shayari sunao')) {
       const s = getRandomShairi();
-      await this.sendMessage(from, `📝 *Shairi:*\n\n${s}\n\n_Aur shairi ke liye 'shairi' likhein!_`);
+      await this.sendMessage(from, `📝 *Poetry:*\n\n${s}`);
       return true;
     }
 
-    // 12.2 Riddles / Paheli Intent
+    // 12.2 Riddles Intent
     if (/^(paheli|riddle|puzzle|paheliyan|paheli sunao|koi paheli)$/i.test(lower) ||
         lower.includes('paheli sunao') || lower.includes('koi paheli') || lower.includes('riddle sunao')) {
       const r = getRandomRiddle();
       const msg =
-        `🧩 *Aaj Ki Mazedaar Paheli (Riddle #${r.id})* 🧩\n\n` +
-        `"${r.question}"\n\n` +
-        `_${r.english}_\n\n` +
+        `🧩 *Riddle #${r.id}* 🧩\n\n` +
+        `"${r.english || r.question}"\n\n` +
         `💡 *Hint:* ${r.hint}\n\n` +
-        `🤔 *Apna jawab soch kar bataiye! Jawab dekhne ke liye likhein:* 'paheli jawab'`;
+        `🤔 _Type 'riddle answer' to reveal._`;
       await this.sendMessage(from, msg);
       return true;
     }
@@ -3659,9 +3624,8 @@ class WhatsAppBot extends EventEmitter {
     if (/^(paheli jawab|riddle answer|paheli ka jawab|riddle ans)$/i.test(lower) || lower === 'jawab' || lower === 'answer') {
       const r = getLastRiddle();
       const reply =
-        `💡 *Paheli #${r.id} Ka Jawab:* 🎯\n\n` +
-        `👉 *${r.answer}*\n\n` +
-        `_Agli paheli ke liye likhein: 'paheli'_`;
+        `💡 *Riddle #${r.id} Answer:* 🎯\n\n` +
+        `👉 *${r.answer}*`;
       await this.sendMessage(from, reply);
       return true;
     }
@@ -3839,7 +3803,7 @@ class WhatsAppBot extends EventEmitter {
           }, { quoted: msg, allowGroup: true });
         }
       } catch (err) {
-        await this.sendMessage(from, `❌ MP3 extract nahi ho saki: ${err.message}`, { allowGroup: true });
+        await this.sendMessage(from, `❌ MP3 extraction failed: ${err.message}`, { allowGroup: true });
       }
       return;
     }
@@ -3877,7 +3841,7 @@ class WhatsAppBot extends EventEmitter {
           ptt: false
         }, { quoted: msg, allowGroup: true });
       } catch (err) {
-        await this.sendMessage(from, `❌ Video se MP3 convert nahi ho saki: ${err.message}`, { allowGroup: true });
+        await this.sendMessage(from, `❌ Failed to convert video to MP3: ${err.message}`, { allowGroup: true });
       } finally {
         try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (e) {}
       }
@@ -3886,7 +3850,7 @@ class WhatsAppBot extends EventEmitter {
 
     await this.sendMessage(
       from,
-      `🎵 *Video / Link se MP3*\n\n• Kisi link ke saath likhein: *.mp3 https://youtu.be/...*\n• Ya kisi video / link par reply karke *.mp3* ya *.audio* likhein!`,
+      `🎵 *MP3 Extractor*\n\n• Send a link: *.mp3 <url>*\n• Or reply to a video/link with *.mp3* or *.audio*`,
       { allowGroup: true }
     );
   }
@@ -4589,7 +4553,7 @@ class WhatsAppBot extends EventEmitter {
       try {
         const meta = await this.sock.groupMetadata(groupId);
         if (meta?.isCommunityAnnounce) {
-          throw new Error('Yeh group ek WhatsApp Community Announcement group hai jo WhatsApp ke rule ke mutabiq hamesha announcement-only rehta hai aur unmute nahi ho sakta.');
+          throw new Error('This is a WhatsApp Community Announcement group and cannot be unmuted.');
         }
       } catch (checkErr) {
         if (checkErr.message.includes('Community Announcement')) throw checkErr;
@@ -4605,7 +4569,7 @@ class WhatsAppBot extends EventEmitter {
         try {
           const meta = await this.sock.groupMetadata(groupId);
           if (meta?.isCommunityAnnounce) {
-            throw new Error('Yeh group ek WhatsApp Community Announcement group hai jo WhatsApp ke rule ke mutabiq hamesha announcement-only rehta hai aur unmute nahi ho sakta.');
+            throw new Error('This is a WhatsApp Community Announcement group and cannot be unmuted.');
           }
           if (!mute && !meta?.announce) {
             // Group is already not in announcement mode
@@ -4787,13 +4751,13 @@ class WhatsAppBot extends EventEmitter {
   async requestPairingCode(rawNumber) {
     const phoneNumber = String(rawNumber || '').replace(/[^0-9]/g, '');
     if (phoneNumber.length < 9 || phoneNumber.length > 15) {
-      throw new Error('Phone number galat hai — country code ke sath digits likhein (masalan 923001234567).');
+      throw new Error('Invalid phone number — include country code digits (e.g. 923001234567).');
     }
     if (this.status === 'connected') {
-      throw new Error('Bot pehle se connected hai — pairing ki zaroorat nahi.');
+      throw new Error('Bot is already connected — pairing not needed.');
     }
     if (!this.sock) {
-      throw new Error('Bot socket ready nahi — thodi dair baad dobara try karein.');
+      throw new Error('Bot socket is not ready — please try again shortly.');
     }
     const code = await this.sock.requestPairingCode(phoneNumber);
     console.log(`📱 Pairing code for ${phoneNumber}: ${code}`);

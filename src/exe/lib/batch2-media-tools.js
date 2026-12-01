@@ -18,7 +18,7 @@ const MAXW = 60 * 1024 * 1024; // WhatsApp media limit
 const say = (ctx, t) => ctx.bot.sendMessage(ctx.from, String(t));
 const safe = (fn) => async (ctx, query) => {
   try { await fn(ctx, (query || '').trim()); }
-  catch (e) { try { await say(ctx, '⚠️ Kuch ghalat ho gaya, dobara try karein.'); } catch {} }
+  catch (e) { try { await say(ctx, '⚠️ Something went wrong, please try again.'); } catch {} }
 };
 
 async function jget(url, headers = {}) {
@@ -75,15 +75,15 @@ async function sendMediaUrl(ctx, url, caption = '') {
 async function genericDl(ctx, q, usage, label, fn) {
   if (!q) return say(ctx, usage);
   const url = q.split(/\s+/)[0];
-  if (!/^https?:\/\//i.test(url)) return say(ctx, '⚠️ Sahi link bhejein.\n' + usage);
-  await say(ctx, '⏳ ' + label + ' download ho raha hai...');
+  if (!/^https?:\/\//i.test(url)) return say(ctx, '⚠️ Please send a valid link.\n' + usage);
+  await say(ctx, '⏳ Downloading ' + label + '...');
   try {
     const media = await fn(url);
-    if (!media) return say(ctx, '⚠️ Download nahi ho saka, link check kar ke dobara try karein.');
+    if (!media) return say(ctx, '⚠️ Could not download. Check the link and try again.');
     await sendMediaUrl(ctx, media, '✅ ' + label);
   } catch (e) {
-    if (e && e.tooBig) return say(ctx, '⚠️ File 60MB se bari hai, direct link:\n' + url);
-    return say(ctx, '⚠️ Download nahi ho saka, thori der baad try karein.');
+    if (e && e.tooBig) return say(ctx, '⚠️ File exceeds 60MB. Direct link:\n' + url);
+    return say(ctx, '⚠️ Download failed, please try again later.');
   }
 }
 
@@ -280,16 +280,16 @@ export const HANDLERS = {
   spotidl: safe(async (ctx, q) => {
     if (!q || !/spotify\.com/i.test(q)) return say(ctx, '🎵 Usage: .spotidl <spotify track link>');
     const url = q.split(/\s+/)[0];
-    await say(ctx, '⏳ Spotify MP3 download ho raha hai...');
+    await say(ctx, '⏳ Downloading Spotify MP3...');
     try {
       const j = await jget('https://api.siputzx.my.id/api/d/spotify?url=' + encodeURIComponent(url));
       const media = pickDirectUrl(j);
-      if (!media) return say(ctx, '⚠️ Download nahi ho saka, link check kar ke dobara try karein.');
+      if (!media) return say(ctx, '⚠️ Could not download. Check the link and try again.');
       const { buf } = await fetchBin(media);
       await ctx.bot.sock.sendMessage(ctx.from, { audio: buf, mimetype: 'audio/mpeg' }, { quoted: ctx.msg });
     } catch (e) {
-      if (e && e.tooBig) return say(ctx, '⚠️ File 60MB se bari hai:\n' + url);
-      return say(ctx, '⚠️ Download nahi ho saka, thori der baad try karein.');
+      if (e && e.tooBig) return say(ctx, '⚠️ File exceeds 60MB:\n' + url);
+      return say(ctx, '⚠️ Download failed, please try again later.');
     }
   }),
   spotify: 'spotidl',
@@ -297,20 +297,20 @@ export const HANDLERS = {
   ytpl: safe(async (ctx, q) => {
     if (!q) return say(ctx, '🎶 Usage: .ytpl <youtube playlist link>');
     const url = q.split(/\s+/)[0];
-    if (!/^https?:\/\//i.test(url)) return say(ctx, '⚠️ Sahi playlist link bhejein.\n🎶 Usage: .ytpl <youtube playlist link>');
-    await say(ctx, '⏳ Playlist parh raha hoon...');
+    if (!/^https?:\/\//i.test(url)) return say(ctx, '⚠️ Please send a valid playlist link.\n🎶 Usage: .ytpl <youtube playlist link>');
+    await say(ctx, '⏳ Reading playlist...');
     let html = '';
     try {
       const r = await fetch(url, { signal: T(), headers: UA });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       html = await r.text();
-    } catch { return say(ctx, '⚠️ Playlist nahi khul saki, link check karein.'); }
+    } catch { return say(ctx, '⚠️ Could not open playlist, check the link.'); }
     const ids = [...new Set([...html.matchAll(/watch\?v=([\w-]{11})/g)].map((m) => m[1]))].slice(0, 3);
-    if (!ids.length) return say(ctx, '⚠️ Playlist mein koi video nahi mili.');
+    if (!ids.length) return say(ctx, '⚠️ No videos found in this playlist.');
     let mod;
     try { mod = await import('./downloader.js'); }
-    catch { return say(ctx, '⚠️ Audio engine load nahi ho saka.'); }
-    await say(ctx, `🎶 Playlist ke pehle ${ids.length} songs bhej raha hoon...`);
+    catch { return say(ctx, '⚠️ Could not load audio engine.'); }
+    await say(ctx, `🎶 Sending the first ${ids.length} songs from the playlist...`);
     for (const id of ids) {
       try {
         const a = await mod.downloadAudio('https://youtu.be/' + id);
@@ -318,25 +318,25 @@ export const HANDLERS = {
         const mt = a?.mimetype || 'audio/mpeg';
         if (a?.buffer) await ctx.bot.sock.sendMessage(ctx.from, { audio: a.buffer, mimetype: mt }, { quoted: ctx.msg });
         else if (au) await ctx.bot.sock.sendMessage(ctx.from, { audio: { url: au }, mimetype: mt }, { quoted: ctx.msg });
-        else await say(ctx, '⚠️ Ek song download nahi ho saka, agla bhej raha hoon...');
-      } catch { await say(ctx, '⚠️ Ek song download nahi ho saka, agla bhej raha hoon...'); }
+        else await say(ctx, '⚠️ Failed to download one song, moving to the next...');
+      } catch { await say(ctx, '⚠️ Failed to download one song, moving to the next...'); }
     }
   }),
 
   // ---- 7-14. Media editing (reply to media) ----
   togif: safe(async (ctx, q) => {
-    if (!HAS_FFMPEG) return say(ctx, '⚠️ GIF feature is waqt available nahi.');
+    if (!HAS_FFMPEG) return say(ctx, '⚠️ GIF feature is currently unavailable.');
     const m = await getMediaBuffer(ctx.msg, 'video');
-    if (!m) return say(ctx, '🎬 Kisi video par reply kar ke !togif likhein.');
-    await say(ctx, '⏳ GIF ban raha hai...');
+    if (!m) return say(ctx, '🎬 Reply to a video with !togif.');
+    await say(ctx, '⏳ Creating GIF...');
     const d = tmpdir();
     try {
       const inp = path.join(d, 'in.mp4'), out = path.join(d, 'out.gif');
       fs.writeFileSync(inp, m.buffer);
       runFfmpeg(['-i', inp, '-t', '3', '-vf', 'fps=10,scale=320:-1:flags=lanczos', out]);
       const buf = fs.readFileSync(out);
-      await ctx.bot.sock.sendMessage(ctx.from, { video: buf, gifPlayback: true, caption: '🎞 GIF tayyar!' }, { quoted: ctx.msg });
-    } catch { await say(ctx, '⚠️ GIF nahi ban saka.'); }
+      await ctx.bot.sock.sendMessage(ctx.from, { video: buf, gifPlayback: true, caption: '🎞 GIF ready!' }, { quoted: ctx.msg });
+    } catch { await say(ctx, '⚠️ Could not create GIF.'); }
     finally { cleanTmp(d); }
   }),
   gif: 'togif',
@@ -344,12 +344,12 @@ export const HANDLERS = {
   photofx: safe(async (ctx, q) => {
     const fx = (q.split(/\s+/)[0] || '').toLowerCase();
     const m = await getMediaBuffer(ctx.msg, 'image');
-    if (!m) return say(ctx, '🖼 Kisi photo par reply kar ke !photofx <filter> likhein.\nFilters: grey, sepia, blur, bright, invert');
+    if (!m) return say(ctx, '🖼 Reply to a photo with !photofx <filter>.\nFilters: grey, sepia, blur, bright, invert');
     if (!['grey', 'sepia', 'blur', 'bright', 'invert'].includes(fx))
-      return say(ctx, '🎨 Filter chunein: grey, sepia, blur, bright, invert\nExample: .photofx sepia');
+      return say(ctx, '🎨 Choose a filter: grey, sepia, blur, bright, invert\nExample: .photofx sepia');
     const sharp = await getSharp();
-    if (!sharp) return say(ctx, '⚠️ Photo feature is waqt available nahi.');
-    await say(ctx, '⏳ Filter lag raha hai...');
+    if (!sharp) return say(ctx, '⚠️ Photo feature is currently unavailable.');
+    await say(ctx, '⏳ Applying filter...');
     try {
       let p = sharp(m.buffer);
       if (fx === 'grey') p = p.greyscale();
@@ -359,44 +359,44 @@ export const HANDLERS = {
       else if (fx === 'invert') p = p.negate();
       const buf = await p.jpeg({ quality: 85 }).toBuffer();
       await ctx.bot.sock.sendMessage(ctx.from, { image: buf, caption: `✨ Filter: ${fx}` }, { quoted: ctx.msg });
-    } catch { await say(ctx, '⚠️ Photo process nahi ho saki.'); }
+    } catch { await say(ctx, '⚠️ Could not process photo.'); }
   }),
   fx: 'photofx',
 
   hdphoto: safe(async (ctx, q) => {
     const m = await getMediaBuffer(ctx.msg, 'image');
-    if (!m) return say(ctx, '🖼 Kisi photo par reply kar ke !hdphoto likhein.');
+    if (!m) return say(ctx, '🖼 Reply to a photo with !hdphoto.');
     const sharp = await getSharp();
-    if (!sharp) return say(ctx, '⚠️ Photo feature is waqt available nahi.');
-    await say(ctx, '⏳ Photo enhance ho rahi hai...');
+    if (!sharp) return say(ctx, '⚠️ Photo feature is currently unavailable.');
+    await say(ctx, '⏳ Enhancing photo...');
     try {
       const meta = await sharp(m.buffer).metadata();
       const w = Math.min((meta.width || 800) * 2, 4000);
       const buf = await sharp(m.buffer).resize({ width: w, withoutEnlargement: false }).sharpen().normalize().jpeg({ quality: 90 }).toBuffer();
-      await ctx.bot.sock.sendMessage(ctx.from, { image: buf, caption: '✨ Enhanced! Quality behtar kar di.' }, { quoted: ctx.msg });
-    } catch { await say(ctx, '⚠️ Enhance nahi ho saka.'); }
+      await ctx.bot.sock.sendMessage(ctx.from, { image: buf, caption: '✨ Enhanced! Photo quality improved.' }, { quoted: ctx.msg });
+    } catch { await say(ctx, '⚠️ Could not enhance photo.'); }
   }),
   enhance: 'hdphoto',
 
   shrinkphoto: safe(async (ctx, q) => {
     const m = await getMediaBuffer(ctx.msg, 'image');
-    if (!m) return say(ctx, '🖼 Kisi photo par reply kar ke !shrinkphoto likhein.');
+    if (!m) return say(ctx, '🖼 Reply to a photo with !shrinkphoto.');
     const sharp = await getSharp();
-    if (!sharp) return say(ctx, '⚠️ Photo feature is waqt available nahi.');
+    if (!sharp) return say(ctx, '⚠️ Photo feature is currently unavailable.');
     try {
       const buf = await sharp(m.buffer).jpeg({ quality: 60 }).toBuffer();
       const kb = (b) => (b / 1024).toFixed(1);
       const saved = Math.max(0, Math.round((1 - buf.length / m.buffer.length) * 100));
-      await ctx.bot.sock.sendMessage(ctx.from, { image: buf, caption: `📉 Compress ho gaya!\n${kb(m.buffer.length)} KB → ${kb(buf.length)} KB (${saved}% chhota)` }, { quoted: ctx.msg });
-    } catch { await say(ctx, '⚠️ Compress nahi ho saka.'); }
+      await ctx.bot.sock.sendMessage(ctx.from, { image: buf, caption: `📉 Compressed!\n${kb(m.buffer.length)} KB → ${kb(buf.length)} KB (${saved}% smaller)` }, { quoted: ctx.msg });
+    } catch { await say(ctx, '⚠️ Could not compress photo.'); }
   }),
   compress: 'shrinkphoto',
 
   shrinkvideo: safe(async (ctx, q) => {
-    if (!HAS_FFMPEG) return say(ctx, '⚠️ Video compress is waqt available nahi.');
+    if (!HAS_FFMPEG) return say(ctx, '⚠️ Video compression is currently unavailable.');
     const m = await getMediaBuffer(ctx.msg, 'video');
-    if (!m) return say(ctx, '🎬 Kisi video par reply kar ke !shrinkvideo likhein.');
-    await say(ctx, '⏳ Video compress ho rahi hai, thora wait karein...');
+    if (!m) return say(ctx, '🎬 Reply to a video with !shrinkvideo.');
+    await say(ctx, '⏳ Compressing video, please wait...');
     const d = tmpdir();
     try {
       const inp = path.join(d, 'in.mp4'), out = path.join(d, 'out.mp4');
@@ -404,20 +404,20 @@ export const HANDLERS = {
       runFfmpeg(['-i', inp, '-crf', '28', '-preset', 'veryfast', '-vcodec', 'libx264', '-acodec', 'aac', out], 120000);
       const buf = fs.readFileSync(out);
       const mb = (b) => (b / 1048576).toFixed(1);
-      await ctx.bot.sock.sendMessage(ctx.from, { video: buf, caption: `📉 Compress ho gaya!\n${mb(m.buffer.length)} MB → ${mb(buf.length)} MB` }, { quoted: ctx.msg });
-    } catch { await say(ctx, '⚠️ Video compress nahi ho saki.'); }
+      await ctx.bot.sock.sendMessage(ctx.from, { video: buf, caption: `📉 Compressed!\n${mb(m.buffer.length)} MB → ${mb(buf.length)} MB` }, { quoted: ctx.msg });
+    } catch { await say(ctx, '⚠️ Could not compress video.'); }
     finally { cleanTmp(d); }
   }),
   vidcompress: 'shrinkvideo',
 
   trim: safe(async (ctx, q) => {
-    if (!HAS_FFMPEG) return say(ctx, '⚠️ Audio trim is waqt available nahi.');
+    if (!HAS_FFMPEG) return say(ctx, '⚠️ Audio trim is currently unavailable.');
     const m = await getMediaBuffer(ctx.msg, 'audio');
-    if (!m) return say(ctx, '🎵 Kisi audio par reply kar ke !trim <start-end> likhein.\nExample: .trim 0:10-0:30');
+    if (!m) return say(ctx, '🎵 Reply to an audio with !trim <start-end>.\nExample: .trim 0:10-0:30');
     const mm = q.match(/(\S+)\s*-\s*(\S+)/) || [];
     const s = parseTs(mm[1] || ''), e = parseTs(mm[2] || '');
     if (s == null || e == null || e <= s) return say(ctx, '⚠️ Format: !trim 0:10-0:30');
-    await say(ctx, '⏳ Audio kaat raha hoon...');
+    await say(ctx, '⏳ Trimming audio...');
     const d = tmpdir();
     try {
       const inp = path.join(d, 'in'), out = path.join(d, 'out.mp3');
@@ -425,18 +425,18 @@ export const HANDLERS = {
       runFfmpeg(['-ss', String(s), '-to', String(e), '-i', inp, '-c:a', 'libmp3lame', out]);
       const buf = fs.readFileSync(out);
       await ctx.bot.sock.sendMessage(ctx.from, { audio: buf, mimetype: 'audio/mpeg' }, { quoted: ctx.msg });
-    } catch { await say(ctx, '⚠️ Audio trim nahi ho saka.'); }
+    } catch { await say(ctx, '⚠️ Could not trim audio.'); }
     finally { cleanTmp(d); }
   }),
   cutaudio: 'trim',
 
   tez: safe(async (ctx, q) => {
-    if (!HAS_FFMPEG) return say(ctx, '⚠️ Speed feature is waqt available nahi.');
+    if (!HAS_FFMPEG) return say(ctx, '⚠️ Speed feature is currently unavailable.');
     const m = await getMediaBuffer(ctx.msg, 'audio');
-    if (!m) return say(ctx, '🎵 Kisi audio par reply kar ke !tez <0.5-2> likhein.\nExample: .tez 1.5');
+    if (!m) return say(ctx, '🎵 Reply to an audio with !tez <0.5-2>.\nExample: .tez 1.5');
     const r = parseFloat(q.split(/\s+/)[0] || '');
-    if (!isFinite(r) || r < 0.5 || r > 2) return say(ctx, '⚠️ Speed 0.5 se 2 ke darmiyan likhein.\nExample: .tez 1.5');
-    await say(ctx, '⏳ Speed change ho rahi hai...');
+    if (!isFinite(r) || r < 0.5 || r > 2) return say(ctx, '⚠️ Enter a speed between 0.5 and 2.\nExample: .tez 1.5');
+    await say(ctx, '⏳ Adjusting speed...');
     const d = tmpdir();
     try {
       const inp = path.join(d, 'in'), out = path.join(d, 'out.mp3');
@@ -444,19 +444,19 @@ export const HANDLERS = {
       runFfmpeg(['-i', inp, '-filter:a', `atempo=${r}`, out]);
       const buf = fs.readFileSync(out);
       await ctx.bot.sock.sendMessage(ctx.from, { audio: buf, mimetype: 'audio/mpeg' }, { quoted: ctx.msg });
-    } catch { await say(ctx, '⚠️ Speed change nahi ho saki.'); }
+    } catch { await say(ctx, '⚠️ Could not change audio speed.'); }
     finally { cleanTmp(d); }
   }),
   speedaudio: 'tez',
 
   ringtone: safe(async (ctx, q) => {
-    if (!HAS_FFMPEG) return say(ctx, '⚠️ Ringtone feature is waqt available nahi.');
+    if (!HAS_FFMPEG) return say(ctx, '⚠️ Ringtone feature is currently unavailable.');
     const m = await getMediaBuffer(ctx.msg, 'audio');
-    if (!m) return say(ctx, '🎵 Kisi audio par reply kar ke !ringtone <seconds> likhein.\nExample: .ringtone 30');
+    if (!m) return say(ctx, '🎵 Reply to an audio with !ringtone <seconds>.\nExample: .ringtone 30');
     let n = parseInt(q.split(/\s+/)[0] || '', 10);
     if (!isFinite(n) || n <= 0) n = 30;
     n = Math.min(n, 60);
-    await say(ctx, '⏳ Ringtone ban raha hai...');
+    await say(ctx, '⏳ Creating ringtone...');
     const d = tmpdir();
     try {
       const inp = path.join(d, 'in'), out = path.join(d, 'out.mp3');
@@ -464,8 +464,8 @@ export const HANDLERS = {
       runFfmpeg(['-t', String(n), '-i', inp, '-c:a', 'libmp3lame', out]);
       const buf = fs.readFileSync(out);
       await ctx.bot.sock.sendMessage(ctx.from, { audio: buf, mimetype: 'audio/mpeg' }, { quoted: ctx.msg });
-      await say(ctx, `📱 ${n} second ka ringtone tayyar!`);
-    } catch { await say(ctx, '⚠️ Ringtone nahi ban saka.'); }
+      await say(ctx, `📱 ${n}-second ringtone ready!`);
+    } catch { await say(ctx, '⚠️ Could not create ringtone.'); }
     finally { cleanTmp(d); }
   }),
   ring: 'ringtone',
@@ -473,8 +473,8 @@ export const HANDLERS = {
   // ---- 15-29. Daily utilities ----
   qrscan: safe(async (ctx, q) => {
     const m = await getMediaBuffer(ctx.msg, 'image');
-    if (!m) return say(ctx, '🔍 QR wali photo par reply kar ke !qrscan likhein.');
-    await say(ctx, '⏳ QR scan ho raha hai...');
+    if (!m) return say(ctx, '🔍 Reply to a QR code photo with !qrscan.');
+    await say(ctx, '⏳ Scanning QR code...');
     try {
       const fd = new FormData();
       fd.append('file', new Blob([m.buffer], { type: 'image/png' }), 'qr.png');
@@ -482,9 +482,9 @@ export const HANDLERS = {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json();
       const sym = j?.[0]?.symbol?.[0];
-      if (sym?.data) await say(ctx, '✅ QR mein ye likha hai:\n\n' + sym.data);
-      else await say(ctx, '⚠️ QR parha nahi ja saka.' + (sym?.error ? '\n(' + sym.error + ')' : ''));
-    } catch { await say(ctx, '⚠️ QR scan nahi ho saka.'); }
+      if (sym?.data) await say(ctx, '✅ QR code content:\n\n' + sym.data);
+      else await say(ctx, '⚠️ Could not read QR code.' + (sym?.error ? '\n(' + sym.error + ')' : ''));
+    } catch { await say(ctx, '⚠️ QR scan failed.'); }
   }),
   scanqr: 'qrscan',
 
@@ -493,7 +493,7 @@ export const HANDLERS = {
     try {
       const { buf } = await fetchBin('https://barcode.tec-it.com/barcode.ashx?data=' + encodeURIComponent(q.slice(0, 60)) + '&code=Code128');
       await ctx.bot.sock.sendMessage(ctx.from, { image: buf, caption: `📊 Barcode: ${q.slice(0, 60)}` }, { quoted: ctx.msg });
-    } catch { await say(ctx, '⚠️ Barcode nahi ban saka.'); }
+    } catch { await say(ctx, '⚠️ Could not generate barcode.'); }
   }),
   mkbarcode: 'barcode',
 
@@ -504,7 +504,7 @@ export const HANDLERS = {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*-_+=';
     let pw = '';
     for (let i = 0; i < n; i++) pw += chars[crypto.randomInt(chars.length)];
-    await say(ctx, `🔑 Mazboot password (${n} harf):\n\`\`\`${pw}\`\`\`\n⚠️ Ye kisi ke saath share na karein.`);
+    await say(ctx, `🔑 Strong password (${n} chars):\n\`\`\`${pw}\`\`\`\n⚠️ Keep this private — do not share it.`);
   }),
   newpass: 'passgen',
 
@@ -515,8 +515,8 @@ export const HANDLERS = {
       const r = await fetch('https://is.gd/create.php?format=simple&url=' + encodeURIComponent(url), { signal: T(), headers: UA });
       const t = (await r.text()).trim();
       if (!r.ok || /^error/i.test(t)) throw new Error(t);
-      await say(ctx, '🔗 Chhota link:\n' + t);
-    } catch { await say(ctx, '⚠️ Link chhota nahi ho saka.'); }
+      await say(ctx, '🔗 Short link:\n' + t);
+    } catch { await say(ctx, '⚠️ Could not shorten link.'); }
   }),
   tinyurl: 'shorturl',
 
@@ -528,7 +528,7 @@ export const HANDLERS = {
 
     if (sub === 'inbox') {
       if (!userSession || !userSession.token) {
-        return say(ctx, `⚠️ Aap ka koi active temp email nahi hai.\nPehle *${ctx.prefix || '!'}tempemail* likhein.`);
+        return say(ctx, `⚠️ You don't have an active temp email.\nRun *${ctx.prefix || '!'}tempemail* first.`);
       }
       try {
         const res = await fetch('https://api.mail.tm/messages', {
@@ -537,18 +537,18 @@ export const HANDLERS = {
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const msgs = (await res.json())?.['hydra:member'] || [];
-        if (!msgs.length) return say(ctx, `📭 Inbox khaali hai (${userSession.address})\nAbhi tak koi email nahi aayi.`);
-        const lines = msgs.slice(0, 10).map((m) => `• *ID:* \`${m.id}\`\n  *From:* ${m.from?.address || m.from?.name || 'Unknown'}\n  *Sub:* "${m.subject || '(no subject)'}"\n  *Waqt:* ${new Date(m.createdAt).toLocaleTimeString()}`).join('\n\n');
-        await say(ctx, `📥 *Inbox (${userSession.address}):*\n\n${lines}\n\n📖 Parhne ke liye: *${ctx.prefix || '!'}tempemail read <id>*`);
-      } catch (e) { await say(ctx, '⚠️ Inbox check nahi ho saka: ' + e.message); }
+        if (!msgs.length) return say(ctx, `📭 Inbox is empty (${userSession.address})\nNo emails received yet.`);
+        const lines = msgs.slice(0, 10).map((m) => `• *ID:* \`${m.id}\`\n  *From:* ${m.from?.address || m.from?.name || 'Unknown'}\n  *Sub:* "${m.subject || '(no subject)'}"\n  *Time:* ${new Date(m.createdAt).toLocaleTimeString()}`).join('\n\n');
+        await say(ctx, `📥 *Inbox (${userSession.address}):*\n\n${lines}\n\n📖 Read email: *${ctx.prefix || '!'}tempemail read <id>*`);
+      } catch (e) { await say(ctx, '⚠️ Could not check inbox: ' + e.message); }
       return;
     }
 
     if (sub === 'read') {
       const msgId = a[1];
-      if (!msgId) return say(ctx, `⚠️ Email ID likhein: *${ctx.prefix || '!'}tempemail read <id>*`);
+      if (!msgId) return say(ctx, `⚠️ Enter an email ID: *${ctx.prefix || '!'}tempemail read <id>*`);
       if (!userSession || !userSession.token) {
-        return say(ctx, `⚠️ Pehle *${ctx.prefix || '!'}tempemail* banayein.`);
+        return say(ctx, `⚠️ Create a *${ctx.prefix || '!'}tempemail* first.`);
       }
       try {
         const res = await fetch(`https://api.mail.tm/messages/${encodeURIComponent(msgId)}`, {
@@ -558,18 +558,18 @@ export const HANDLERS = {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const m = await res.json();
         const body = (m.text || (m.html ? m.html.join(' ') : '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 1500);
-        await say(ctx, `✉️ *${m.subject || '(no subject)'}*\n*From:* ${m.from?.address || ''}\n*Date:* ${new Date(m.createdAt).toLocaleString()}\n\n${body || '(khaali)'}`);
-      } catch (e) { await say(ctx, '⚠️ Email nahi khul saka.'); }
+        await say(ctx, `✉️ *${m.subject || '(no subject)'}*\n*From:* ${m.from?.address || ''}\n*Date:* ${new Date(m.createdAt).toLocaleString()}\n\n${body || '(empty)'}`);
+      } catch (e) { await say(ctx, '⚠️ Could not open email.'); }
       return;
     }
 
     // Generate fresh temp mailbox
     try {
-      await say(ctx, '⏳ Naya temp email banaya ja raha hai...');
+      await say(ctx, '⏳ Creating new temp email...');
       const domRes = await fetch('https://api.mail.tm/domains', { signal: AbortSignal.timeout(8000) });
       const domJson = await domRes.json();
       const domain = domJson?.['hydra:member']?.[0]?.domain;
-      if (!domain) throw new Error('Domain nahi mil saka');
+      if (!domain) throw new Error('Could not fetch domain');
 
       const rand = Math.floor(100000 + Math.random() * 900000);
       const address = `user${rand}@${domain}`;
@@ -581,7 +581,7 @@ export const HANDLERS = {
         body: JSON.stringify({ address, password }),
         signal: AbortSignal.timeout(10000)
       });
-      if (!createRes.ok && createRes.status !== 201) throw new Error('Account nahi ban saka');
+      if (!createRes.ok && createRes.status !== 201) throw new Error('Could not create account');
 
       const tokenRes = await fetch('https://api.mail.tm/token', {
         method: 'POST',
@@ -590,14 +590,14 @@ export const HANDLERS = {
         signal: AbortSignal.timeout(10000)
       });
       const tokenJson = await tokenRes.json();
-      if (!tokenJson.token) throw new Error('Token nahi mil saka');
+      if (!tokenJson.token) throw new Error('Could not get token');
 
       mailStore[ctx.sender] = { address, password, token: tokenJson.token, createdAt: Date.now() };
       writeData('tempmail.json', mailStore);
 
-      await say(ctx, `📧 *Temp Email Tayyar!*\n\n*Address:*\n\`${address}\`\n\n📥 *Inbox dekhne ke liye:*\n*${ctx.prefix || '!'}tempemail inbox*\n\n✉️ *Email parhne ke liye:*\n*${ctx.prefix || '!'}tempemail read <id>*\n\n_Naya email banane ke liye: *${ctx.prefix || '!'}tempemail new*_`);
+      await say(ctx, `📧 *Temp Email Ready!*\n\n*Address:*\n\`${address}\`\n\n📥 *Check inbox:*\n*${ctx.prefix || '!'}tempemail inbox*\n\n✉️ *Read an email:*\n*${ctx.prefix || '!'}tempemail read <id>*\n\n_Create a new email: *${ctx.prefix || '!'}tempemail new*_`);
     } catch (e) {
-      await say(ctx, '⚠️ Temp email nahi ban saka: ' + e.message);
+      await say(ctx, '⚠️ Could not create temp email: ' + e.message);
     }
   }),
   fakemail: 'tempemail',
@@ -605,11 +605,11 @@ export const HANDLERS = {
   numinfo: safe(async (ctx, q) => {
     if (!q) return say(ctx, '📱 Usage: .numinfo <number>\nExample: .numinfo 03001234567');
     const d = q.replace(/\D/g, '');
-    if (d.length < 10) return say(ctx, '⚠️ Sahi number likhein. Example: .numinfo 03001234567');
+    if (d.length < 10) return say(ctx, '⚠️ Enter a valid number. Example: .numinfo 03001234567');
     let local = d;
     if (d.startsWith('92') && d.length >= 12) local = '0' + d.slice(2);
     const car = pkCarrier(local);
-    await say(ctx, `📱 Number: ${q}\n🌍 Mulk: Pakistan\n📶 Carrier: ${car || 'Maloom nahi'}\n📞 Type: Mobile`);
+    await say(ctx, `📱 Number: ${q}\n🌍 Country: Pakistan\n📶 Carrier: ${car || 'Unknown'}\n📞 Type: Mobile`);
   }),
   siminfo: 'numinfo',
 
@@ -617,11 +617,11 @@ export const HANDLERS = {
     if (!q) return say(ctx, '📸 Usage: .websnap <website>\nExample: .websnap google.com');
     let u = q.split(/\s+/)[0];
     if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
-    await say(ctx, '⏳ Screenshot le raha hoon...');
+    await say(ctx, '⏳ Taking screenshot...');
     try {
       const { buf } = await fetchBin('https://image.thum.io/get/width/800/crop/600/noanimate/' + u);
       await ctx.bot.sock.sendMessage(ctx.from, { image: buf, caption: `📸 ${u}` }, { quoted: ctx.msg });
-    } catch { await say(ctx, '⚠️ Screenshot nahi le saka.'); }
+    } catch { await say(ctx, '⚠️ Could not capture screenshot.'); }
   }),
   sitepic: 'websnap',
 
@@ -633,11 +633,11 @@ export const HANDLERS = {
     try {
       const r = await fetch(u, { signal: T(10000), headers: UA, redirect: 'follow' });
       const ms = Date.now() - t0;
-      if (r.ok) await say(ctx, `🟢 UP — ${u}\n⚡ ${ms}ms mein jawab mila (HTTP ${r.status})`);
+      if (r.ok) await say(ctx, `🟢 UP — ${u}\n⚡ Responded in ${ms}ms (HTTP ${r.status})`);
       else await say(ctx, `🔴 DOWN — ${u}\nHTTP ${r.status} (${ms}ms)`);
     } catch (e) {
       const why = e && e.name === 'AbortError' ? 'timeout (10s)' : (e?.message || 'error');
-      await say(ctx, `🔴 DOWN — ${u}\nWajah: ${why}`);
+      await say(ctx, `🔴 DOWN — ${u}\nReason: ${why}`);
     }
   }),
   isdown: 'sitedown',
@@ -647,7 +647,7 @@ export const HANDLERS = {
     if (!m) return say(ctx, '📏 Usage: .unitconv <number> <from> <to>\nExample: .unitconv 5 km miles\nUnits: km, miles, m, cm, inch, ft | kg, g, lbs | c, f, k | liter, gallon, ml | marla, kanal, acre');
     const val = parseFloat(m[1]), f = m[2].toLowerCase(), t = m[3].toLowerCase();
     const uf = UNITS[f], ut = UNITS[t];
-    if (!uf || !ut || uf[0] !== ut[0]) return say(ctx, '⚠️ Ye units convert nahi ho saktin. List upar dekhein.');
+    if (!uf || !ut || uf[0] !== ut[0]) return say(ctx, '⚠️ Cannot convert between these units. Check the supported units above.');
     let res;
     if (uf[0] === 'temp') {
       const c = f[0] === 'c' ? val : f[0] === 'f' ? (val - 32) * 5 / 9 : val - 273.15;
@@ -668,7 +668,7 @@ export const HANDLERS = {
       const rate = j?.rates?.[to];
       if (!isFinite(rate)) throw new Error('no rate');
       await say(ctx, `💱 ${fmtNum(amt)} ${from} = ${fmtNum(amt * rate)} ${to}\n(1 ${from} = ${fmtNum(rate)} ${to})`);
-    } catch { await say(ctx, '⚠️ Rate nahi mil saka, thori der baad try karein.'); }
+    } catch { await say(ctx, '⚠️ Could not fetch exchange rate, try again later.'); }
   }),
   pkrate: 'currency',
 
@@ -676,16 +676,16 @@ export const HANDLERS = {
     const a = q.split(/\s+/).filter(Boolean);
     if (a.length < 3) return say(ctx, '🕐 Usage: .timeconv <time> <from> <to>\nExample: .timeconv 15:00 karachi london\nExample: .timeconv 3pm Asia/Karachi Europe/London');
     const tm = parseTimeToken(a[0]);
-    if (!tm) return say(ctx, '⚠️ Time samajh nahi aaya. Example: 15:00 ya 3pm');
+    if (!tm) return say(ctx, '⚠️ Invalid time format. Example: 15:00 or 3pm');
     const fz = resolveTz(a[1]), tz = resolveTz(a[2]);
-    if (!fz || !tz) return say(ctx, '⚠️ Timezone samajh nahi aaya. Example: karachi, london, dubai ya Asia/Karachi');
+    if (!fz || !tz) return say(ctx, '⚠️ Unknown timezone. Example: karachi, london, dubai, or Asia/Karachi');
     try {
       const ymd = new Intl.DateTimeFormat('en-CA', { timeZone: fz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
       const [y, mo, d] = ymd.split('-').map(Number);
       const utcMs = zonedToUtc(fz, y, mo, d, tm.h, tm.m);
       const fmt = (tzx) => new Intl.DateTimeFormat('en-GB', { timeZone: tzx, weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(utcMs));
       await say(ctx, `🕐 ${fmt(fz)} (${a[1]})\n➡️ ${fmt(tz)} (${a[2]})`);
-    } catch { await say(ctx, '⚠️ Time convert nahi ho saka.'); }
+    } catch { await say(ctx, '⚠️ Could not convert time.'); }
   }),
   timezone: 'timeconv',
 
@@ -703,16 +703,16 @@ export const HANDLERS = {
     if (!m) return say(ctx, '🎂 Usage: .age <YYYY-MM-DD>\nExample: .age 2000-05-12');
     const bd = new Date(+m[1], +m[2] - 1, +m[3]);
     if (isNaN(bd) || bd.getFullYear() !== +m[1] || bd.getMonth() !== +m[2] - 1 || bd.getDate() !== +m[3])
-      return say(ctx, '⚠️ Sahi tareekh likhein. Example: .age 2000-05-12');
+      return say(ctx, '⚠️ Enter a valid date. Example: .age 2000-05-12');
     const now = new Date();
-    if (bd > now) return say(ctx, '⚠️ Ye tareekh to mustaqbil ki hai! 😄');
+    if (bd > now) return say(ctx, '⚠️ That date is in the future! 😄');
     let y = now.getFullYear() - bd.getFullYear(), mo = now.getMonth() - bd.getMonth(), d = now.getDate() - bd.getDate();
     if (d < 0) { mo--; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
     if (mo < 0) { y--; mo += 12; }
     let nb = new Date(now.getFullYear(), bd.getMonth(), bd.getDate());
     if (nb <= now) nb = new Date(now.getFullYear() + 1, bd.getMonth(), bd.getDate());
     const daysTo = Math.ceil((nb - now) / 86400000);
-    await say(ctx, `🎂 Age: ${y} years, ${mo} months, ${d} din\n🎉 Agli birthday mein ${daysTo} days baqi!`);
+    await say(ctx, `🎂 Age: ${y} years, ${mo} months, ${d} days\n🎉 ${daysTo} days until your next birthday!`);
   }),
   agecalc: 'age',
   bemyage: 'age',
@@ -730,17 +730,17 @@ export const HANDLERS = {
 
   fileconv: safe(async (ctx, q) => {
     const t = (q.split(/\s+/)[0] || '').toLowerCase();
-    if (!['txt', 'json', 'csv'].includes(t)) return say(ctx, '📄 Kisi file par reply kar ke likhein:\n!fileconv txt | json | csv');
+    if (!['txt', 'json', 'csv'].includes(t)) return say(ctx, '📄 Reply to a file with:\n!fileconv txt | json | csv');
     const m = await getMediaBuffer(ctx.msg, 'document');
-    if (!m) return say(ctx, '📄 Kisi .txt/.json/.csv file par reply kar ke !fileconv <txt|json|csv> likhein.');
+    if (!m) return say(ctx, '📄 Reply to a .txt/.json/.csv file with !fileconv <txt|json|csv>.');
     try {
       const text = m.buffer.toString('utf-8');
-      if (text.length > 500000) return say(ctx, '⚠️ File bohat bari hai (500KB se kam honi chahiye).');
+      if (text.length > 500000) return say(ctx, '⚠️ File is too large (must be under 500KB).');
       const out = convertFile(text, detectSrc(text), t);
-      if (!out) return say(ctx, '⚠️ Convert nahi ho saka. File ka format check karein.');
+      if (!out) return say(ctx, '⚠️ Could not convert. Check the file format.');
       const mime = t === 'json' ? 'application/json' : t === 'csv' ? 'text/csv' : 'text/plain';
       await ctx.bot.sock.sendMessage(ctx.from, { document: Buffer.from(out, 'utf-8'), mimetype: mime, fileName: `converted.${t}` }, { quoted: ctx.msg });
-    } catch { await say(ctx, '⚠️ File convert nahi ho saki.'); }
+    } catch { await say(ctx, '⚠️ Could not convert file.'); }
   }),
   convertfile: 'fileconv',
 };
@@ -751,32 +751,32 @@ export const MENU_SECTION = `📥 *12. Downloader Pro*
 • *dmd <link>* ➔ Dailymotion video
 • *vimeodl <link>* ➔ Vimeo video
 • *spotidl <link>* ➔ Spotify MP3
-• *ytpl <link>* ➔ Playlist ke pehle 3 songs
-• *togif* ➔ Video se GIF (reply karein)
+• *ytpl <link>* ➔ First 3 songs from playlist
+• *togif* ➔ Video to GIF (reply)
 • *photofx <grey|sepia|blur>* ➔ Photo filters (reply)
-• *hdphoto* ➔ Photo enhance 2x (reply)
-• *shrinkphoto* ➔ Photo compress (reply)
-• *shrinkvideo* ➔ Video compress (reply)
-• *trim <0:10-0:30>* ➔ Audio kaat lein (reply)
+• *hdphoto* ➔ Enhance photo 2x (reply)
+• *shrinkphoto* ➔ Compress photo (reply)
+• *shrinkvideo* ➔ Compress video (reply)
+• *trim <0:10-0:30>* ➔ Trim audio (reply)
 • *tez <0.5-2>* ➔ Audio speed (reply)
-• *ringtone <sec>* ➔ Ringtone banayein (reply)
+• *ringtone <sec>* ➔ Make a ringtone (reply)
 
 🧰 *13. Daily Utilities*
-• *qrscan* ➔ QR photo scan (reply)
+• *qrscan* ➔ Scan QR photo (reply)
 • *barcode <text>* ➔ Barcode image
 • *passgen <len>* ➔ Strong password
-• *shorturl <link>* ➔ Chhota link
+• *shorturl <link>* ➔ Shorten link
 • *tempemail* ➔ Free temp email + inbox
-• *numinfo <number>* ➔ SIM carrier maloom karein
-• *websnap <url>* ➔ Website ka screenshot
-• *sitedown <url>* ➔ Site up ya down?
+• *numinfo <number>* ➔ Check SIM carrier
+• *websnap <url>* ➔ Website screenshot
+• *sitedown <url>* ➔ Site up or down?
 • *unitconv <5 km miles>* ➔ Unit converter
 • *currency <100 usd pkr>* ➔ Currency rates
 • *timeconv <3pm Karachi London>* ➔ Time zone
 • *bmi <70 175>* ➔ BMI calculator
-• *age <2000-05-12>* ➔ Umar calculator
+• *age <2000-05-12>* ➔ Age calculator
 • *emi <500000 18 24>* ➔ Loan EMI
-• *fileconv <txt|json|csv>* ➔ File convert (reply)`;
+• *fileconv <txt|json|csv>* ➔ Convert file (reply)`;
 
 export const WEB_COMMANDS = [
   { cmd: '!pindl <link>', desc: 'Pinterest video/photo downloader' },
@@ -784,30 +784,30 @@ export const WEB_COMMANDS = [
   { cmd: '!dmd <link>', desc: 'Dailymotion video downloader' },
   { cmd: '!vimeodl <link>', desc: 'Vimeo video downloader' },
   { cmd: '!spotidl <link>', desc: 'Spotify MP3 downloader' },
-  { cmd: '!ytpl <link>', desc: 'Playlist ke pehle 3 songs' },
-  { cmd: '!togif', desc: 'Video se GIF banayein (reply)' },
+  { cmd: '!ytpl <link>', desc: 'First 3 songs from playlist' },
+  { cmd: '!togif', desc: 'Convert video to GIF (reply)' },
   { cmd: '!photofx <filter>', desc: 'Photo filters — grey, sepia, blur, bright, invert (reply)' },
-  { cmd: '!hdphoto', desc: 'Photo enhance 2x quality (reply)' },
-  { cmd: '!shrinkphoto', desc: 'Photo compress, size kam karein (reply)' },
-  { cmd: '!shrinkvideo', desc: 'Video compress, size kam karein (reply)' },
-  { cmd: '!trim <start-end>', desc: 'Audio ka hissa kaat lein (reply)' },
-  { cmd: '!tez <0.5-2>', desc: 'Audio ki speed change karein (reply)' },
-  { cmd: '!ringtone <sec>', desc: 'Audio se ringtone banayein (reply)' },
-  { cmd: '!qrscan', desc: 'QR code photo scan karein (reply)' },
-  { cmd: '!barcode <text>', desc: 'Text se barcode image banayein' },
-  { cmd: '!passgen <len>', desc: 'Mazboot random password' },
-  { cmd: '!shorturl <link>', desc: 'Lamba link chhota karein' },
+  { cmd: '!hdphoto', desc: 'Enhance photo 2x quality (reply)' },
+  { cmd: '!shrinkphoto', desc: 'Compress photo to reduce size (reply)' },
+  { cmd: '!shrinkvideo', desc: 'Compress video to reduce size (reply)' },
+  { cmd: '!trim <start-end>', desc: 'Trim audio clip (reply)' },
+  { cmd: '!tez <0.5-2>', desc: 'Change audio speed (reply)' },
+  { cmd: '!ringtone <sec>', desc: 'Make a ringtone from audio (reply)' },
+  { cmd: '!qrscan', desc: 'Scan QR code from photo (reply)' },
+  { cmd: '!barcode <text>', desc: 'Generate barcode image from text' },
+  { cmd: '!passgen <len>', desc: 'Strong random password' },
+  { cmd: '!shorturl <link>', desc: 'Shorten a long link' },
   { cmd: '!tempemail', desc: 'Free temporary email + inbox' },
-  { cmd: '!numinfo <number>', desc: 'Pakistani SIM ka carrier maloom karein' },
-  { cmd: '!websnap <url>', desc: 'Kisi website ka screenshot' },
-  { cmd: '!sitedown <url>', desc: 'Website up hai ya down?' },
-  { cmd: '!unitconv <5 km miles>', desc: 'Unit converter (lambai, wazan, garmi...)' },
+  { cmd: '!numinfo <number>', desc: 'Check Pakistani SIM carrier' },
+  { cmd: '!websnap <url>', desc: 'Take a website screenshot' },
+  { cmd: '!sitedown <url>', desc: 'Check if website is up or down' },
+  { cmd: '!unitconv <5 km miles>', desc: 'Unit converter (length, weight, temp...)' },
   { cmd: '!currency <100 usd pkr>', desc: 'Live currency converter' },
   { cmd: '!timeconv <3pm Karachi London>', desc: 'Time zone converter' },
   { cmd: '!bmi <70 175>', desc: 'BMI calculator' },
-  { cmd: '!age <2000-05-12>', desc: 'Umar calculator' },
+  { cmd: '!age <2000-05-12>', desc: 'Age calculator' },
   { cmd: '!emi <500000 18 24>', desc: 'Loan EMI calculator' },
-  { cmd: '!fileconv <txt|json|csv>', desc: 'txt/json/csv file convert (reply)' },
+  { cmd: '!fileconv <txt|json|csv>', desc: 'Convert txt/json/csv file (reply)' },
 ];
 
 registerBatch({ MENU_SECTION, WEB_COMMANDS, HANDLERS });

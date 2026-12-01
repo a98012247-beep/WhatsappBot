@@ -9,64 +9,64 @@ import { Store } from './store.js';
 import { getViralMeme } from './memes.js';
 
 export const MENU_SECTION = `🤖 *10. AI Smart Tools*
-• *imggen <prompt>* ➔ AI se image banayein
-• *editphoto <prompt>* ➔ Photo ka AI stylized version (photo reply karein)
-• *summarize <text>* ➔ Lambi text ka khulasa
-• *askdoc <sawal>* ➔ Reply kiye message se sawal poochein
-• *tr <lang> <text>* ➔ Translator (Misaal: tr en Salam)
-• *grammar <text>* ➔ Grammar theek karein
-• *letter <topic>* ➔ Application/letter likhein
-• *codehelp <code>* ➔ Code samjhein ya fix karein
-• *cv <details>* ➔ CV banayein
-• *brandname <business>* ➔ Naam + slogans
-• *kahani <topic>* ➔ Bachon ki kahani
-• *horoscope <star>* ➔ Daily sitara (fun)
-• *khwab <khwab>* ➔ Khwab ki tabeer
-• *personality* ➔ 5 sawal personality quiz
+• *imggen <prompt>* ➔ Generate an AI image
+• *editphoto <prompt>* ➔ AI stylized photo (reply to a photo)
+• *summarize <text>* ➔ Summarize long text
+• *askdoc <question>* ➔ Ask about a replied message/doc
+• *tr <lang> <text>* ➔ Translator (e.g. tr ur Hello)
+• *grammar <text>* ➔ Fix grammar & spelling
+• *letter <topic>* ➔ Write an application/letter
+• *codehelp <code>* ➔ Explain or fix code
+• *cv <details>* ➔ Build a CV
+• *brandname <business>* ➔ Brand names + slogans
+• *kahani <topic>* ➔ Kids bedtime story
+• *horoscope <star>* ➔ Daily horoscope (just for fun)
+• *khwab <dream>* ➔ Dream interpretation
+• *personality* ➔ 5-question personality quiz
 
 🎮 *11. Games*
-• *tictactoe* ➔ Bot se XO khelein
-• *hangman* ➔ Lafz guess karein
+• *tictactoe* ➔ Play XO vs bot
+• *hangman* ➔ Guess the word
 • *quiz* ➔ GK quiz + scoreboard
-• *truthdare <truth|dare>* ➔ Truth ya dare
-• *8ball <sawal>* ➔ Magic jawab
-• *rps <rock|paper|scissors>* ➔ Pathar kaichi khelein
-• *guessnum* ➔ Number guess (1-100)
-• *wordchain <lafz>* ➔ Word chain game
-• *emojimovie* ➔ Emoji se movie guess
-• *scramble* ➔ Ulte lafz seedhe karein
-• *mathduel* ➔ Speed maths challenge
+• *truthdare <truth|dare>* ➔ Truth or dare
+• *8ball <question>* ➔ Magic 8-ball answer
+• *rps <rock|paper|scissors>* ➔ Rock Paper Scissors
+• *guessnum* ➔ Guess the number (1-100)
+• *wordchain <word>* ➔ Word chain game
+• *emojimovie* ➔ Guess movie from emojis
+• *scramble* ➔ Unscramble the word
+• *mathduel* ➔ Speed math challenge
 • *gameboard* ➔ Top gamers
-• *memecaption <caption>* ➔ Caption ka funny score`;
+• *memecaption <caption>* ➔ Rate your meme caption`;
 
 export const WEB_COMMANDS = [
   { cmd: '!imggen flying cat', desc: 'AI image generator' },
-  { cmd: '!editphoto cyberpunk style', desc: 'AI photo editor (photo pe reply karein)' },
-  { cmd: '!summarize <lambi text>', desc: 'Text ka khulasa' },
-  { cmd: '!askdoc yeh kis bare mein hai?', desc: 'Reply kiye message se sawal' },
-  { cmd: '!tr en Salam kya haal hai', desc: 'Translator' },
+  { cmd: '!editphoto cyberpunk style', desc: 'AI photo editor (reply to photo)' },
+  { cmd: '!summarize <long text>', desc: 'Summarize text' },
+  { cmd: '!askdoc what is this about?', desc: 'Ask about replied message' },
+  { cmd: '!tr ur Hello how are you', desc: 'Translator' },
   { cmd: '!grammar He go to school', desc: 'Grammar fixer' },
-  { cmd: '!letter 3 din ki chutti', desc: 'Application/letter writer' },
-  { cmd: '!codehelp for loop samjhao', desc: 'Code explainer' },
-  { cmd: '!cv Ali, driver, 3 saal tajurba', desc: 'CV builder' },
-  { cmd: '!brandname chai ka dhaba', desc: 'Business names + slogans' },
-  { cmd: '!kahani bahadur billa', desc: 'Bachon ki kahani' },
-  { cmd: '!horoscope aries', desc: 'Daily sitara (fun)' },
-  { cmd: '!khwab maine samandar dekha', desc: 'Khwab ki tabeer' },
+  { cmd: '!letter 3 days sick leave', desc: 'Application/letter writer' },
+  { cmd: '!codehelp explain for loop', desc: 'Code explainer' },
+  { cmd: '!cv Ali, driver, 3 years experience', desc: 'CV builder' },
+  { cmd: '!brandname coffee shop', desc: 'Business names + slogans' },
+  { cmd: '!kahani brave cat', desc: 'Kids bedtime story' },
+  { cmd: '!horoscope aries', desc: 'Daily horoscope (fun)' },
+  { cmd: '!khwab I saw an ocean', desc: 'Dream interpretation' },
   { cmd: '!personality', desc: 'Personality quiz' },
   { cmd: '!tictactoe', desc: 'Tic-tac-toe vs bot' },
   { cmd: '!hangman', desc: 'Hangman word game' },
   { cmd: '!quiz', desc: 'GK quiz + scoreboard' },
-  { cmd: '!truthdare truth', desc: 'Truth ya dare' },
-  { cmd: '!8ball kya main ameer banunga?', desc: 'Magic 8-ball jawab' },
-  { cmd: '!rps rock', desc: 'Pathar kaichi kagaz' },
-  { cmd: '!guessnum', desc: 'Number guess (1-100)' },
+  { cmd: '!truthdare truth', desc: 'Truth or dare' },
+  { cmd: '!8ball will I be rich?', desc: 'Magic 8-ball answer' },
+  { cmd: '!rps rock', desc: 'Rock Paper Scissors' },
+  { cmd: '!guessnum', desc: 'Guess the number (1-100)' },
   { cmd: '!wordchain apple', desc: 'Word chain game' },
-  { cmd: '!emojimovie', desc: 'Emoji se movie guess' },
-  { cmd: '!scramble', desc: 'Ulte lafz seedhe karein' },
-  { cmd: '!mathduel', desc: 'Speed maths challenge' },
+  { cmd: '!emojimovie', desc: 'Guess movie from emojis' },
+  { cmd: '!scramble', desc: 'Unscramble the word' },
+  { cmd: '!mathduel', desc: 'Speed math challenge' },
   { cmd: '!gameboard', desc: 'Top gamers leaderboard' },
-  { cmd: '!memecaption jab bijli chali jaye', desc: 'Caption ka funny score' },
+  { cmd: '!memecaption when WiFi drops at 1%', desc: 'Rate your meme caption' },
 ];
 
 // ---------- shared helpers ----------
@@ -79,7 +79,7 @@ function wrap(fn) {
       await fn(ctx, (query || '').trim());
     } catch (e) {
       console.error('[batch1] handler error:', e.message);
-      try { await ctx.bot.sendMessage(ctx.from, '😅 Kuch ghalat ho gaya, dobara try karein!'); } catch {}
+      try { await ctx.bot.sendMessage(ctx.from, '😅 Something went wrong, please try again!'); } catch {}
     }
   };
 }
@@ -108,10 +108,10 @@ function personaPrefix(from) {
     const map = readData('batch-persona.json', null);
     const style = map && map[from];
     const lines = {
-      funny: 'Jawab mazahiya aur funny andaaz mein do.',
-      teacher: 'Ek ustad ki tarah wazeh aur tafseel se samjhao.',
-      formal: 'Formal aur tehzeeb-yafta lehje mein jawab do.',
-      poet: 'Shayarana lehje mein jawab do.',
+      funny: 'Reply in a witty, funny tone.',
+      teacher: 'Explain clearly and thoroughly like a teacher.',
+      formal: 'Reply in a formal and polite tone.',
+      poet: 'Reply in a poetic tone.',
     };
     return (style && lines[style]) ? lines[style] + ' ' : '';
   } catch { return ''; }
@@ -131,26 +131,26 @@ const rnd = (n) => Math.floor(Math.random() * n);
 
 // ---------- static data ----------
 const HORO_TEMPLATES = [
-  'Aaj kismat aap ke sath hai! Koi purani rukawat door hogi. Paison ke mamle mein ehtiyat rakhein. ⭐',
-  'Aaj dil khush rahega, doston se mulaqat hogi. Sehat ka khayal rakhein, zyada meetha na khayein. 😊',
-  'Kaam mein kamyabi milegi! Boss ya ustad khush honge. Shaam ko achi khabar mil sakti hai. 💼',
-  'Aaj sabar ka din hai, jaldbazi nuqsan de sakti hai. Kisi buzurg ki dua lein. 🤲',
-  'Mohabbat ke sitaare chamak rahe hain! Koi khaas shakhs aap ko yaad karega. 💕',
-  'Safar ka yog hai — chhota safar faida dega. Naye logon se mulaqat hogi. 🧳',
-  'Paison ka din hai! Koi ruka hua paisa mil sakta hai. Lekin fazool kharchi se bachein. 💰',
-  'Sehat behtar hogi, purani thakan door hogi. Walk ya exercise zaroor karein. 🏃',
-  'Aaj aapki baat mein wazan hoga, log sunenge. Koi zaroori faisla le sakte hain. 🗣️',
-  'Ghar mein khushiyan! Family ke sath waqt guzarein, koi mehmaan aa sakta hai. 🏠',
-  'Parhai ya naye hunar ke liye behtreen din. Dimagh tez chalega. 📚',
-  'Aaj muskurahat baantein — kisi ajnabi ki madad karein, dil ko sukoon milega. 😄',
+  'Luck is on your side today! An old obstacle will clear up. Stay cautious with money. ⭐',
+  'Great mood today — expect a fun catch-up with friends. Watch your sweet tooth and take care of your health. 😊',
+  'Success at work or study! Your boss or teacher will be pleased. Good news may arrive by evening. 💼',
+  'Patience pays off today — rushing could backfire. Seek blessings from your elders. 🤲',
+  'Love is in the air! Someone special is thinking about you. 💕',
+  'Travel looks favorable — a short trip will bring good results and new connections. 🧳',
+  'Money matters look bright! Delayed funds may come through, just avoid impulse spending. 💰',
+  'Your energy is bouncing back. Make time for a walk or workout today. 🏃',
+  'Your words carry weight today — people will listen. Good day for an important decision. 🗣️',
+  'Warm vibes at home! Spend quality time with family; an unexpected guest might drop by. 🏠',
+  'A great day for studying or picking up a new skill. Your mind is sharp! 📚',
+  'Spread a smile today — helping a stranger will bring real peace of mind. 😄',
 ];
 
 const PQ = [
-  'Weekend pe sab se zyada kya pasand hai?\n(a) Doston ke sath hangout (b) Akele movie/series (c) Family ke sath waqt (d) Kaam ya parhai',
-  'Mushkil waqt mein pehla reaction kya hota hai?\n(a) Dost se baat karta hoon (b) Akele sochta hoon (c) Foran hal nikalta hoon (d) Dua karta hoon',
-  'Party mein aap kaise hote hain?\n(a) Center of attention (b) Ek kone mein chill (c) Sab se ghul mil jata hoon (d) Party mein jata hi nahi',
-  'Sab se zyada khushi kis mein milti hai?\n(a) Logon ki madad karke (b) Kuch naya seekh ke (c) Kamyabi haasil karke (d) Sukoon se waqt guzar ke',
-  'Agar 1 crore mil jaye to kya karenge?\n(a) Business shuru karunga (b) Duniya ghoomunga (c) Ghar walon pe kharch karunga (d) Bacha ke rakhunga',
+  'What do you enjoy most on a weekend?\n(a) Hanging out with friends (b) Watching movies/shows alone (c) Family time (d) Working or studying',
+  'What is your first reaction in a tough situation?\n(a) Talk to a friend (b) Think it through alone (c) Find a solution right away (d) Pray about it',
+  'How are you at a party?\n(a) Center of attention (b) Chilling in a corner (c) Mingling with everyone (d) I skip parties altogether',
+  'What brings you the most happiness?\n(a) Helping people (b) Learning something new (c) Achieving a big goal (d) Enjoying peaceful quiet time',
+  'If you suddenly won $100,000, what would you do?\n(a) Start a business (b) Travel the world (c) Spoil my family (d) Save and invest it',
 ];
 
 const HW = ('pakistan cricket mango school mobile laptop chai biryani lahore karachi islamabad quetta peshawar ' +
@@ -192,88 +192,88 @@ const WC = [...new Set((
 ).split(/\s+/))];
 
 const QQ = [
-  { q: 'Pakistan ka dar-ul-hukumat kaun sa hai?', o: ['Lahore', 'Karachi', 'Islamabad', 'Peshawar'], a: 'c' },
-  { q: 'Duniya ka sab se bara samandar kaun sa hai?', o: ['Atlantic', 'Indian', 'Arctic', 'Pacific'], a: 'd' },
-  { q: 'Quran ki pehli surah kaun si hai?', o: ['Al-Baqarah', 'Al-Fatiha', 'Al-Ikhlas', 'Yasin'], a: 'b' },
-  { q: 'Pakistan ki qomi zaban kaun si hai?', o: ['Punjabi', 'Urdu', 'English', 'Sindhi'], a: 'b' },
+  { q: 'What is the capital of Pakistan?', o: ['Lahore', 'Karachi', 'Islamabad', 'Peshawar'], a: 'c' },
+  { q: 'Which is the largest ocean in the world?', o: ['Atlantic', 'Indian', 'Arctic', 'Pacific'], a: 'd' },
+  { q: 'Which is the first Surah of the Quran?', o: ['Al-Baqarah', 'Al-Fatiha', 'Al-Ikhlas', 'Yasin'], a: 'b' },
+  { q: 'What is the national language of Pakistan?', o: ['Punjabi', 'Urdu', 'English', 'Sindhi'], a: 'b' },
   { q: '2 + 2 × 2 = ?', o: ['8', '6', '4', '10'], a: 'b' },
-  { q: 'Taj Mahal kahan hai?', o: ['Delhi', 'Agra', 'Jaipur', 'Lucknow'], a: 'b' },
-  { q: 'Duniya ki sab se lambi nadi kaun si hai?', o: ['Amazon', 'Nile', 'Ganga', 'Indus'], a: 'b' },
-  { q: 'Pakistan ka qomi khel kaun sa hai?', o: ['Cricket', 'Hockey', 'Football', 'Kabaddi'], a: 'b' },
-  { q: 'Chand pe pehla qadam kis ne rakha?', o: ['Buzz Aldrin', 'Neil Armstrong', 'Yuri Gagarin', 'Michael Collins'], a: 'b' },
-  { q: 'Islam ke pehle khalifa kaun the?', o: ['Hazrat Umar', 'Hazrat Usman', 'Hazrat Ali', 'Hazrat Abu Bakr'], a: 'd' },
-  { q: 'K2 ki bulandi kitni hai?', o: ['8611m', '8848m', '8000m', '8125m'], a: 'a' },
-  { q: 'Computer ka "dimagh" kya kehlata hai?', o: ['RAM', 'CPU', 'Monitor', 'Keyboard'], a: 'b' },
-  { q: 'Sab se tez dorne wala janwar kaun sa hai?', o: ['Sher', 'Cheetah', 'Ghora', 'Hiran'], a: 'b' },
-  { q: 'Pakistan ne aazadi kab hasil ki?', o: ['1946', '1947', '1948', '1950'], a: 'b' },
-  { q: 'Suraj ke gird zameen ka chakkar kitne din mein poora hota hai?', o: ['360', '364', '365', '366'], a: 'c' },
-  { q: '"Allama" ke laqab se kaun mashhoor hai?', o: ['Ghalib', 'Iqbal', 'Faiz', 'Mir'], a: 'b' },
-  { q: 'Pani ka chemical formula kya hai?', o: ['CO2', 'H2O', 'O2', 'NaCl'], a: 'b' },
-  { q: 'Raqbey ke lihaz se duniya ka sab se bara mulk?', o: ['China', 'USA', 'Russia', 'Canada'], a: 'c' },
-  { q: 'Khana Kaaba kis sheher mein hai?', o: ['Madina', 'Jeddah', 'Makkah', 'Taif'], a: 'c' },
-  { q: 'Insani jism mein kul kitni haddiyan hoti hain?', o: ['196', '206', '216', '226'], a: 'b' },
-  { q: 'Pakistan ka qomi phool kaun sa hai?', o: ['Gulab', 'Chambeli', 'Genda', 'Lotus'], a: 'b' },
-  { q: 'Mount Everest ki bulandi kitni hai?', o: ['8848m', '8611m', '8000m', '9000m'], a: 'a' },
-  { q: 'Cricket ke ek over mein kitni balls hoti hain?', o: ['5', '6', '8', '10'], a: 'b' },
-  { q: 'Telephone kis ne ijad kiya?', o: ['Edison', 'Graham Bell', 'Tesla', 'Newton'], a: 'b' },
-  { q: 'Pakistan ki sab se bari masjid kaun si hai?', o: ['Badshahi', 'Faisal', 'Shah Jahan', 'Wazir Khan'], a: 'b' },
-  { q: 'Duniya mein sab se zyada boli jane wali zaban?', o: ['English', 'Hindi', 'Mandarin', 'Spanish'], a: 'c' },
-  { q: 'Roze kis Islami mahine mein rakhe jate hain?', o: ['Shawwal', 'Ramadan', 'Zil Hajj', 'Muharram'], a: 'b' },
+  { q: 'Where is the Taj Mahal located?', o: ['Delhi', 'Agra', 'Jaipur', 'Lucknow'], a: 'b' },
+  { q: 'Which is the longest river in the world?', o: ['Amazon', 'Nile', 'Ganges', 'Indus'], a: 'b' },
+  { q: 'What is the national sport of Pakistan?', o: ['Cricket', 'Hockey', 'Football', 'Kabaddi'], a: 'b' },
+  { q: 'Who was the first person to walk on the Moon?', o: ['Buzz Aldrin', 'Neil Armstrong', 'Yuri Gagarin', 'Michael Collins'], a: 'b' },
+  { q: 'Who was the first Caliph of Islam?', o: ['Hazrat Umar', 'Hazrat Usman', 'Hazrat Ali', 'Hazrat Abu Bakr'], a: 'd' },
+  { q: 'What is the height of K2?', o: ['8611m', '8848m', '8000m', '8125m'], a: 'a' },
+  { q: 'Which part is called the "brain" of a computer?', o: ['RAM', 'CPU', 'Monitor', 'Keyboard'], a: 'b' },
+  { q: 'Which is the fastest land animal?', o: ['Lion', 'Cheetah', 'Horse', 'Deer'], a: 'b' },
+  { q: 'In which year did Pakistan gain independence?', o: ['1946', '1947', '1948', '1950'], a: 'b' },
+  { q: 'How many days does Earth take to orbit the Sun?', o: ['360', '364', '365', '366'], a: 'c' },
+  { q: 'Who is famously known by the title "Allama"?', o: ['Ghalib', 'Iqbal', 'Faiz', 'Mir'], a: 'b' },
+  { q: 'What is the chemical formula of water?', o: ['CO2', 'H2O', 'O2', 'NaCl'], a: 'b' },
+  { q: 'Which is the largest country in the world by area?', o: ['China', 'USA', 'Russia', 'Canada'], a: 'c' },
+  { q: 'In which city is the Holy Kaaba located?', o: ['Madina', 'Jeddah', 'Makkah', 'Taif'], a: 'c' },
+  { q: 'How many bones are in the adult human body?', o: ['196', '206', '216', '226'], a: 'b' },
+  { q: 'What is the national flower of Pakistan?', o: ['Rose', 'Jasmine', 'Marigold', 'Lotus'], a: 'b' },
+  { q: 'What is the height of Mount Everest?', o: ['8848m', '8611m', '8000m', '9000m'], a: 'a' },
+  { q: 'How many legal balls are in a cricket over?', o: ['5', '6', '8', '10'], a: 'b' },
+  { q: 'Who invented the telephone?', o: ['Edison', 'Graham Bell', 'Tesla', 'Newton'], a: 'b' },
+  { q: 'Which is the largest mosque in Pakistan?', o: ['Badshahi', 'Faisal', 'Shah Jahan', 'Wazir Khan'], a: 'b' },
+  { q: 'Which language has the most native speakers worldwide?', o: ['English', 'Hindi', 'Mandarin', 'Spanish'], a: 'c' },
+  { q: 'In which Islamic month do Muslims fast?', o: ['Shawwal', 'Ramadan', 'Zil Hajj', 'Muharram'], a: 'b' },
   { q: '15 × 4 = ?', o: ['45', '50', '60', '70'], a: 'c' },
-  { q: 'Statue of Liberty kahan hai?', o: ['London', 'Paris', 'New York', 'Rome'], a: 'c' },
-  { q: 'Lahore ka mashhoor qila kaun sa hai?', o: ['Rohtas', 'Shahi Qila', 'Bala Hisar', 'Attock'], a: 'b' },
-  { q: 'Insani dil mein kitne khane (chambers) hote hain?', o: ['2', '3', '4', '5'], a: 'c' },
-  { q: 'Quaid-e-Azam ka poora naam kya tha?', o: ['Muhammad Ali Jinnah', 'Ali Jinnah', 'Muhammad Jinnah', 'Jinnah Khan'], a: 'a' },
-  { q: 'Bijli ki taqat (power) ka unit kya hai?', o: ['Watt', 'Volt', 'Ampere', 'Ohm'], a: 'a' },
-  { q: 'Pakistan ka qomi darakht kaun sa hai?', o: ['Neem', 'Deodar', 'Peepal', 'Sheesham'], a: 'b' },
-  { q: 'Olympic games kitne saal baad hote hain?', o: ['2', '3', '4', '5'], a: 'c' },
-  { q: 'Madina mein Nabi ﷺ ki masjid ka naam?', o: ['Masjid Quba', 'Masjid Nabawi', 'Masjid Haram', 'Masjid Aqsa'], a: 'b' },
-  { q: 'Zameen ke sab se qareeb sayyara kaun sa hai?', o: ['Mars', 'Venus', 'Mercury', 'Jupiter'], a: 'b' },
-  { q: '"Shahnama" kis ne likhi?', o: ['Rumi', 'Firdausi', 'Saadi', 'Hafiz'], a: 'b' },
-  { q: '1000 gram barabar kitne kilogram?', o: ['1 kg', '10 kg', '100 kg', '0.1 kg'], a: 'a' },
-  { q: 'Abadi ke lihaz se Pakistan ka sab se bara sheher?', o: ['Lahore', 'Karachi', 'Faisalabad', 'Islamabad'], a: 'b' },
+  { q: 'Where is the Statue of Liberty located?', o: ['London', 'Paris', 'New York', 'Rome'], a: 'c' },
+  { q: 'Which is the famous fort in Lahore?', o: ['Rohtas', 'Shahi Qila', 'Bala Hisar', 'Attock'], a: 'b' },
+  { q: 'How many chambers does the human heart have?', o: ['2', '3', '4', '5'], a: 'c' },
+  { q: 'What was Quaid-e-Azam\'s full name?', o: ['Muhammad Ali Jinnah', 'Ali Jinnah', 'Muhammad Jinnah', 'Jinnah Khan'], a: 'a' },
+  { q: 'What is the SI unit of electrical power?', o: ['Watt', 'Volt', 'Ampere', 'Ohm'], a: 'a' },
+  { q: 'What is the national tree of Pakistan?', o: ['Neem', 'Deodar', 'Peepal', 'Sheesham'], a: 'b' },
+  { q: 'How often are the Olympic Games held?', o: ['Every 2 years', 'Every 3 years', 'Every 4 years', 'Every 5 years'], a: 'c' },
+  { q: 'What is the name of the Prophet\'s ﷺ mosque in Madina?', o: ['Masjid Quba', 'Masjid Nabawi', 'Masjid Haram', 'Masjid Aqsa'], a: 'b' },
+  { q: 'Which planet is closest to Earth?', o: ['Mars', 'Venus', 'Mercury', 'Jupiter'], a: 'b' },
+  { q: 'Who wrote the epic "Shahnameh"?', o: ['Rumi', 'Firdausi', 'Saadi', 'Hafiz'], a: 'b' },
+  { q: '1000 grams equals how many kilograms?', o: ['1 kg', '10 kg', '100 kg', '0.1 kg'], a: 'a' },
+  { q: 'Which is the largest city in Pakistan by population?', o: ['Lahore', 'Karachi', 'Faisalabad', 'Islamabad'], a: 'b' },
 ];
 
 const TRUTHS = [
-  'Apki sab se bari khwahish kya hai?', 'Bachpan ki sab se mazedar yaad kya hai?',
-  'Kis cheez se sab se zyada dar lagta hai?', 'School ka sab se funny waqia kya tha?',
-  'Konsa khana bilkul nahi kha sakte?', 'Agar ek din ke liye ameer hote to kya karte?',
-  'Apka favorite ustad kaun tha aur kyun?', 'Konsi aadat chhorna chahte hain?',
-  'Pehli tankhwah pe kya khareeda tha?', 'Sab se zyada pyaar kis se karte hain?',
-  'Konsa gaana sun ke mood theek ho jata hai?', 'Agar kahin ghoomne ja sakte to kahan jate?',
-  'Zindagi ka sab se bara sabak kya seekha?', 'Subah uth ke sab se pehle kya karte hain?',
-  'Konsi movie 10 baar dekh sakte hain?', 'Apne bare mein ek achi baat batayein.',
-  'Bachpan mein bare ho ke kya banna chahte the?', 'Konsa kaam sab se mushkil lagta hai?',
-  'Eid pe sab se zyada eidi kis se mili?', 'Agar superpower milti to konsi lete?',
-  'Sab se ache dost ka naam batayein.', 'Konsa season sab se pasand hai?',
-  'Mobile mein sab se zyada konsi app use karte hain?', 'Wo khwab jo abhi tak poora nahi hua?',
-  'Apni zindagi ka sab se fakhr wala lamha kaun sa tha?',
+  'What is your biggest wish right now?', 'What is your funniest childhood memory?',
+  'What are you most afraid of?', 'What was the funniest moment from your school days?',
+  'Which food can you absolutely not stand?', 'If you were rich for one day, what would you do?',
+  'Who was your favorite teacher and why?', 'Which habit do you wish you could quit?',
+  'What did you buy with your very first paycheck?', 'Who do you love the most in life?',
+  'Which song instantly puts you in a good mood?', 'If you could travel anywhere right now, where would you go?',
+  'What is the biggest life lesson you have learned?', 'What is the very first thing you do after waking up?',
+  'Which movie could you watch 10 times without getting bored?', 'Share one thing you genuinely like about yourself.',
+  'What did you want to be when you grew up?', 'Which everyday task feels the hardest to you?',
+  'Who gave you the best gift you have ever received?', 'If you could have one superpower, what would it be?',
+  'Who is your closest friend?', 'What is your favorite season of the year?',
+  'Which app on your phone do you use the most?', 'What is one dream you haven\'t fulfilled yet?',
+  'What has been the proudest moment of your life so far?',
 ];
 
 const DARES = [
-  'Apni gallery ki aakhri photo group mein bhejein 📸', '10 pushups lagayein 💪',
-  'Apne favorite gaane ki 2 lines likhein 🎵', 'Agle 5 minute tak sirf emojis mein baat karein 😎',
-  'Apna sab se funny selfie bhejein 🤳', 'Ulte haath se apna naam likh ke photo bhejein ✍️',
-  '30 second tak ek taang pe khare rahein 🦵', 'Apni pasand ka ek sher likhein 📝',
-  'Bot ko ek tareef bhejein 😄', 'Apne naam ka matlab Google karke batayein 🔍',
-  '"S" se shuru hone wale 5 lafz likhein ⚡', 'Apne sheher ki ek achi baat batayein 🏙️',
-  'Ek minute mein 10 janwaron ke naam likhein 🦁', 'Apne dost ko abhi "miss you" ka message bhejein 💌',
-  'Pani ka ek glass ek saans mein piyein 💧', 'Apni zubaan se naak chhune ki koshish karein 😜',
-  '3 baar tez tez "kachcha papad pakka papad" bolein 🗣️', 'Apne bachpan ki photo dhoond ke bhejein 👶',
-  'Agli baat mein khud ko teesre shakhs mein introduce karein 🎤', 'Ek nayi achi aadat ka waada karein 🤝',
-  'Apne favorite khane ki recipe 2 lines mein likhein 🍛', 'Bina haathon ke ek biscuit khayein 🍪',
-  'Apne phone ka wallpaper dikhayein 📱', '20 se 1 tak ulti ginti likhein 🔢',
-  'Group mein sab ko ek dua dein 🤲',
+  'Send the last photo in your gallery to the chat 📸', 'Do 10 push-ups right now 💪',
+  'Send 2 lines from your favorite song 🎵', 'Talk using only emojis for the next 5 minutes 😎',
+  'Send your funniest selfie 🤳', 'Write your name with your non-dominant hand and send a photo ✍️',
+  'Stand on one leg for 30 seconds 🦵', 'Send a 2-line poem or quote you like 📝',
+  'Send the bot a genuine compliment 😄', 'Google the meaning of your name and share it 🔍',
+  'Type 5 words starting with "S" as fast as you can ⚡', 'Share one great thing about your city 🏙️',
+  'Name 10 animals in one minute 🦁', 'Text a friend "miss you" right now 💌',
+  'Drink a full glass of water without stopping 💧', 'Try to touch your nose with your tongue 😜',
+  'Say "she sells seashells by the seashore" 3 times fast 🗣️', 'Find and share a childhood photo of yourself 👶',
+  'Introduce yourself in the third person in your next message 🎤', 'Promise to start one good new habit today 🤝',
+  'Write the recipe of your favorite dish in 2 lines 🍛', 'Eat a snack without using your hands 🍪',
+  'Share your phone wallpaper 📱', 'Count backwards from 20 to 1 🔢',
+  'Send a kind wish for everyone in the chat 🤲',
 ];
 
 const BALL8 = [
-  'Bilkul haan! ✅', 'Mushkil lagta hai... 🤔', 'Haan, lekin thoda sabar karo ⏳',
-  'Bilkul nahi! ❌', 'Sitare keh rahe hain HAAN 🌟', 'Abhi waqt theek nahi hai 🕐',
-  '50-50 chance hai 🎲', 'Mehnat karo, ho jayega 💪', 'Dua maango, phir dekho 🤲',
-  'Haan, aur bohot jald! 🎉', 'Shayad... dobara poochho 🔮', 'Iska jawab tum khud jante ho 😉',
-  'Nahi, is baar nahi 🙅', 'Haan, bas himmat rakho 🦁', 'Koshish jari rakho, Allah behtar karega 🤲',
-  'Bilkul sahi soch rahe ho 👍', 'Thoda risk hai, soch samajh ke ⚠️', 'Haan! Khush khabri qareeb hai 📯',
-  'Abhi focus parhai/kaam pe rakho 📚', 'Poochhne ki baat hi nahi, HAAN! 😄',
+  'Yes, definitely! ✅', 'Seems unlikely... 🤔', 'Yes, just be a little patient ⏳',
+  'Not a chance! ❌', 'The stars say YES 🌟', 'Not the right time yet 🕐',
+  'It\'s a 50-50 shot 🎲', 'Put in the effort and it\'ll happen 💪', 'Pray on it and see 🤲',
+  'Yes, and very soon! 🎉', 'Maybe... ask again later 🔮', 'You already know the answer 😉',
+  'No, not this time 🙅', 'Yes, just stay brave 🦁', 'Keep trying, good things are ahead 🤲',
+  'You\'re thinking on the right track 👍', 'A bit risky — think carefully ⚠️', 'Yes! Good news is close 📯',
+  'Focus on your work/studies for now 📚', 'Without a doubt, YES! 😄',
 ];
 
 const EM = [
@@ -301,10 +301,10 @@ const EM = [
 
 // ---------- 1-14: AI & SMART TOOLS ----------
 const imggen = wrap(async (ctx, q) => {
-  if (!q) return send(ctx, '🎨 Misaal: *!imggen flying cat in space*');
+  if (!q) return send(ctx, '🎨 Example: *!imggen flying cat in space*');
   await react(ctx, '🎨');
   try { await ctx.bot.sendPresence(ctx.from, 'composing'); } catch {}
-  await send(ctx, '🎨 Image ban rahi hai, thoda sabar karein...');
+  await send(ctx, '🎨 Generating your image, please wait...');
   const seed = rnd(999999);
   const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(q)}?width=1024&height=1024&nologo=true&seed=${seed}`;
   try {
@@ -312,16 +312,16 @@ const imggen = wrap(async (ctx, q) => {
       { image: { url }, caption: `🎨 *AwaisxBot AI Image*\nPrompt: ${q}` },
       { quoted: ctx.msg });
   } catch {
-    await send(ctx, '😅 Image nahi ban saki, prompt chota karke dobara try karein.');
+    await send(ctx, '😅 Could not generate image. Try a shorter prompt.');
   }
 });
 
 const editphoto = wrap(async (ctx, q) => {
-  if (!q) return send(ctx, '🖼️ Kisi photo pe reply karke likhein: *!editphoto cyberpunk style*');
+  if (!q) return send(ctx, '🖼️ Reply to a photo with: *!editphoto cyberpunk style*');
   const media = await getMediaBuffer(ctx.msg, 'image');
-  if (!media) return send(ctx, '❌ Koi photo nahi mili! Pehle photo bhejein, phir us pe reply karke *!editphoto <prompt>* likhein.');
+  if (!media) return send(ctx, '❌ No photo found! Send or reply to a photo with *!editphoto <prompt>*.');
   await react(ctx, '🖼️');
-  await send(ctx, '🖼️ Photo samajh raha hoon, thoda sabar karein...');
+  await send(ctx, '🖼️ Analyzing photo, please wait...');
   let desc = '';
   try {
     const { data } = await callGemini(':generateContent', {
@@ -332,28 +332,28 @@ const editphoto = wrap(async (ctx, q) => {
     }, { timeoutMs: 15000 });
     desc = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
   } catch (e) { console.error('[batch1] editphoto vision:', e.message); }
-  if (!desc) return send(ctx, '😅 Photo samajh nahi aayi, dobara try karein.');
+  if (!desc) return send(ctx, '😅 Could not understand the photo, please try again.');
   const seed = rnd(999999);
   const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(desc + ', ' + q)}?width=1024&height=1024&nologo=true&seed=${seed}`;
   try {
     await ctx.bot.sock.sendMessage(ctx.from,
-      { image: { url }, caption: `📝 Photo pehchani: ${desc}\n🎨 Style: ${q}` },
+      { image: { url }, caption: `📝 Detected: ${desc}\n🎨 Style: ${q}` },
       { quoted: ctx.msg });
   } catch {
-    await send(ctx, '😅 Nayi image nahi ban saki, dobara try karein.');
+    await send(ctx, '😅 Could not generate the new image, please try again.');
   }
 });
 
 const summarize = wrap(async (ctx, q) => {
   const text = q || quotedText(ctx);
-  if (!text) return send(ctx, '📝 Misaal: *!summarize <lambi text>*\nYa kisi message pe reply karke *!summarize* likhein.');
+  if (!text) return send(ctx, '📝 Example: *!summarize <long text>*\nOr reply to any message with *!summarize*.');
   try { await ctx.bot.sendPresence(ctx.from, 'composing'); } catch {}
-  const out = await askAIp('Is text ka mukhtasar khulasa Roman Urdu mein do:\n\n' + text.slice(0, 4000), ctx);
-  await send(ctx, '📝 *Khulasa:*\n' + out);
+  const out = await askAIp('Give a concise summary of this text in clear English:\n\n' + text.slice(0, 4000), ctx);
+  await send(ctx, '📝 *Summary:*\n' + out);
 });
 
 const askdoc = wrap(async (ctx, q) => {
-  if (!q) return send(ctx, '📄 Kisi text message ya document pe reply karke likhein:\n*!askdoc yeh kis bare mein hai?*');
+  if (!q) return send(ctx, '📄 Reply to a text message or document with:\n*!askdoc what is this about?*');
   let text = quotedText(ctx);
   if (!text) {
     const media = await getMediaBuffer(ctx.msg, 'document');
@@ -361,14 +361,14 @@ const askdoc = wrap(async (ctx, q) => {
       try { text = media.buffer.toString('utf8'); } catch {}
     }
   }
-  if (!text) return send(ctx, '❌ Reply mein koi text ya document nahi mila!');
+  if (!text) return send(ctx, '❌ No text or document found in the replied message!');
   try { await ctx.bot.sendPresence(ctx.from, 'composing'); } catch {}
-  const out = await askAIp(`Neeche diye gaye text ki bunyad par is sawal ka jawab do: ${q}\n\nTEXT:\n${text.slice(0, 6000)}`, ctx);
+  const out = await askAIp(`Answer this question in clear English based on the text below: ${q}\n\nTEXT:\n${text.slice(0, 6000)}`, ctx);
   await send(ctx, '📄 ' + out);
 });
 
 const translate = wrap(async (ctx, q) => {
-  if (!q) return send(ctx, '🌐 Misaal: *!tr en Salam kya haal hai*\n(en = English, ur = Urdu, ar = Arabic...)');
+  if (!q) return send(ctx, '🌐 Example: *!tr ur Hello how are you*\n(en = English, ur = Urdu, ar = Arabic...)');
   // Parse formats: "hello to urdu" | "ur hello" | "en|ur hello" | plain text (default en->ur)
   let target = 'ur', source = 'en', text = q;
   const langNames = { english: 'en', urdu: 'ur', arabic: 'ar', hindi: 'hi', french: 'fr', german: 'de', spanish: 'es', turkish: 'tr', chinese: 'zh', punjabi: 'pa' };
@@ -389,7 +389,7 @@ const translate = wrap(async (ctx, q) => {
     source = 'ur';
     if (target === 'ur') target = 'en';
   }
-  if (!text) return send(ctx, '🌐 Text bhi likhein: *!tr en Salam*');
+  if (!text) return send(ctx, '🌐 Please include text to translate: *!tr en Salam*');
   try {
     const res = await fetch(
       `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${source}|${target}`,
@@ -409,71 +409,71 @@ const translate = wrap(async (ctx, q) => {
       await send(ctx, `🌐 *${target.toUpperCase()}:*\n${out}`);
     } catch (e2) {
       console.error('[batch1] translate fallback:', e2.message);
-      await send(ctx, '😅 Translate nahi ho saka, dobara try karein.');
+      await send(ctx, '😅 Could not translate right now, please try again.');
     }
   }
 });
 
 const grammar = wrap(async (ctx, q) => {
   const text = q || quotedText(ctx);
-  if (!text) return send(ctx, '✍️ Misaal: *!grammar He go to school yesterday*');
+  if (!text) return send(ctx, '✍️ Example: *!grammar He go to school yesterday*');
   try { await ctx.bot.sendPresence(ctx.from, 'composing'); } catch {}
   const out = await askAIp('Fix the grammar and spelling, keep the same language, reply only corrected text:\n' + text, ctx);
-  await send(ctx, '✍️ *Theek:*\n' + out);
+  await send(ctx, '✍️ *Corrected:*\n' + out);
 });
 
 const letter = wrap(async (ctx, q) => {
-  if (!q) return send(ctx, '💌 Misaal: *!letter 3 din ki chutti ki darkhwast*');
+  if (!q) return send(ctx, '💌 Example: *!letter 3 days sick leave application*');
   try { await ctx.bot.sendPresence(ctx.from, 'composing'); } catch {}
-  const out = await askAIp('Write a short formal application/letter in English about: ' + q + ' — then a 2-line Roman Urdu summary.', ctx);
+  const out = await askAIp('Write a short, formal application/letter in clear English about: ' + q, ctx);
   await send(ctx, '💌 *Application:*\n' + out);
 });
 
 const codehelp = wrap(async (ctx, q) => {
-  if (!q) return send(ctx, '💻 Misaal: *!codehelp for loop kaise kaam karta hai*');
+  if (!q) return send(ctx, '💻 Example: *!codehelp explain how a for loop works*');
   try { await ctx.bot.sendPresence(ctx.from, 'composing'); } catch {}
-  const out = await askAIp('Explain/fix this simply in Roman Urdu:\n' + q, ctx);
+  const out = await askAIp('Explain or fix this code simply in clear English:\n' + q, ctx);
   await send(ctx, '💻 ' + out);
 });
 
 const cv = wrap(async (ctx, q) => {
-  if (!q) return send(ctx, '📋 Misaal: *!cv Ali, driver, 3 saal tajurba, Lahore*');
+  if (!q) return send(ctx, '📋 Example: *!cv Ali, driver, 3 years experience, Lahore*');
   try { await ctx.bot.sendPresence(ctx.from, 'composing'); } catch {}
-  const out = await askAIp('Is info se ek neat professional CV banao (English, simple WhatsApp-friendly format): ' + q, ctx);
+  const out = await askAIp('Create a neat, professional CV from this info in a clean WhatsApp-friendly English format: ' + q, ctx);
   await send(ctx, '📋 *CV:*\n' + out);
 });
 
 const brandname = wrap(async (ctx, q) => {
-  if (!q) return send(ctx, '🏷️ Misaal: *!brandname chai ka dhaba*');
+  if (!q) return send(ctx, '🏷️ Example: *!brandname specialty coffee shop*');
   try { await ctx.bot.sendPresence(ctx.from, 'composing'); } catch {}
-  const out = await askAIp('Is business ke liye 10 catchy business names aur 5 slogans do (Roman Urdu/English mix allowed): ' + q, ctx);
+  const out = await askAIp('Give 10 catchy business names and 5 taglines/slogans in English for: ' + q, ctx);
   await send(ctx, '🏷️ ' + out);
 });
 
 const kahani = wrap(async (ctx, q) => {
-  if (!q) return send(ctx, '📖 Misaal: *!kahani bahadur billa*');
+  if (!q) return send(ctx, '📖 Example: *!kahani the brave little cat*');
   try { await ctx.bot.sendPresence(ctx.from, 'composing'); } catch {}
-  const out = await askAIp('Bachon ke liye ek chhoti pyari bedtime story likho Roman Urdu mein, achi seekh ke sath. Topic: ' + q, ctx);
-  await send(ctx, '📖 *Kahani:*\n' + out);
+  const out = await askAIp('Write a short, heartwarming bedtime story for kids in English with a good moral. Topic: ' + q, ctx);
+  await send(ctx, '📖 *Story:*\n' + out);
 });
 
 const horoscope = wrap(async (ctx, q) => {
   const stars = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'];
-  if (!q) return send(ctx, '⭐ Misaal: *!horoscope aries*\n(aries, taurus, gemini, cancer, leo, virgo, libra, scorpio, sagittarius, capricorn, aquarius, pisces)');
+  if (!q) return send(ctx, '⭐ Example: *!horoscope aries*\n(aries, taurus, gemini, cancer, leo, virgo, libra, scorpio, sagittarius, capricorn, aquarius, pisces)');
   const star = q.toLowerCase();
-  if (!stars.includes(star)) return send(ctx, '⭐ Star ka naam theek likhein: aries, taurus, gemini... pisces');
+  if (!stars.includes(star)) return send(ctx, '⭐ Please enter a valid zodiac sign: aries, taurus, gemini... pisces');
   const today = new Date().toISOString().slice(0, 10);
   let seed = 0;
   for (const c of star + today) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
   const pick = HORO_TEMPLATES[seed % HORO_TEMPLATES.length];
-  await send(ctx, `⭐ *${star.toUpperCase()} — Aaj ka sitara:*\n${pick}\n\n(fun — serious na lein 😄)`);
+  await send(ctx, `⭐ *${star.toUpperCase()} — Today's Horoscope:*\n${pick}\n\n(Just for fun 😄)`);
 });
 
 const khwab = wrap(async (ctx, q) => {
-  if (!q) return send(ctx, '🌙 Misaal: *!khwab maine samandar dekha*');
+  if (!q) return send(ctx, '🌙 Example: *!khwab I saw a calm ocean*');
   try { await ctx.bot.sendPresence(ctx.from, 'composing'); } catch {}
-  const out = await askAIp('Is khwab ki Islami tabeer Roman Urdu mein mukhtasar batao:\n' + q, ctx);
-  await send(ctx, '🌙 *Tabeer:*\n' + out);
+  const out = await askAIp('Give a concise Islamic dream interpretation in clear English for:\n' + q, ctx);
+  await send(ctx, '🌙 *Dream Interpretation:*\n' + out);
 });
 
 const personality = wrap(async (ctx, q) => {
@@ -482,20 +482,20 @@ const personality = wrap(async (ctx, q) => {
   if (!st) {
     st = { i: 0, answers: [] };
     gameStore.set(key, st);
-    return send(ctx, '🧠 *Personality Quiz!* 5 sawalon ke jawab dein (a/b/c/d).\n\n*Sawal 1/5:*\n' + PQ[0] + '\n\nJawab: *!personality a*');
+    return send(ctx, '🧠 *Personality Quiz!* Answer 5 quick questions (a/b/c/d).\n\n*Question 1/5:*\n' + PQ[0] + '\n\nReply: *!personality a*');
   }
-  if (!q) return send(ctx, `🧠 Jawab dein: *!personality a* (ya b/c/d)\n\n*Sawal ${st.i + 1}/5:*\n` + PQ[st.i]);
+  if (!q) return send(ctx, `🧠 Reply with: *!personality a* (or b/c/d)\n\n*Question ${st.i + 1}/5:*\n` + PQ[st.i]);
   st.answers.push(q.slice(0, 60));
   st.i++;
   if (st.i < PQ.length) {
     gameStore.set(key, st);
-    return send(ctx, `*Sawal ${st.i + 1}/5:*\n` + PQ[st.i] + '\n\nJawab: *!personality a*');
+    return send(ctx, `*Question ${st.i + 1}/5:*\n` + PQ[st.i] + '\n\nReply: *!personality a*');
   }
   gameStore.del(key);
   try { await ctx.bot.sendPresence(ctx.from, 'composing'); } catch {}
-  const out = await askAIp('Is shakhs ke 5 jawabon ki bunyad par uski personality ka fun aur pyara tajziya karo Roman Urdu mein:\n' +
+  const out = await askAIp('Based on these 5 answers, write a fun, upbeat personality analysis in concise English:\n' +
     st.answers.map((a, i) => `Q${i + 1} (${PQ[i].split('\n')[0]}): ${a}`).join('\n'), ctx);
-  await send(ctx, '🧠 *Aapki Personality:*\n' + out);
+  await send(ctx, '🧠 *Your Personality:*\n' + out);
 });
 
 // ---------- 15-27: GAMES ----------
@@ -515,27 +515,27 @@ const tictactoe = wrap(async (ctx, q) => {
     st = { b: Array(9).fill('') };
     if (!/^[1-9]$/.test(q)) {
       gameStore.set(key, st);
-      return send(ctx, '❌⭕ *TicTacToe!* Aap ❌, Bot ⭕\n' + tttRender(st.b) + '\n\nKhelein: *!ttt <1-9>* (cell number)');
+      return send(ctx, '❌⭕ *TicTacToe!* You ❌, Bot ⭕\n' + tttRender(st.b) + '\n\nPlay: *!ttt <1-9>* (cell number)');
     }
   }
-  if (!/^[1-9]$/.test(q)) return send(ctx, '1 se 9 tak number dein: *!ttt 5*\n' + tttRender(st.b));
+  if (!/^[1-9]$/.test(q)) return send(ctx, 'Pick a number from 1 to 9: *!ttt 5*\n' + tttRender(st.b));
   const i = parseInt(q, 10) - 1;
-  if (st.b[i]) return send(ctx, 'Woh khaana bhar gaya hai! Koi aur chunein:\n' + tttRender(st.b));
+  if (st.b[i]) return send(ctx, 'That spot is already taken! Pick another:\n' + tttRender(st.b));
   st.b[i] = '❌';
   let w = tttWin(st.b);
   if (w) {
     gameStore.del(key);
-    return send(ctx, tttRender(st.b) + '\n' + (w === 'draw' ? '🤝 Draw ho gaya!' : '🎉 Aap jeet gaye! Mubarak! 🥳'));
+    return send(ctx, tttRender(st.b) + '\n' + (w === 'draw' ? '🤝 It\'s a draw!' : '🎉 You win! Congrats! 🥳'));
   }
   const empty = st.b.map((v, idx) => (v ? null : idx)).filter(v => v !== null);
   st.b[empty[rnd(empty.length)]] = '⭕';
   w = tttWin(st.b);
   if (w) {
     gameStore.del(key);
-    return send(ctx, tttRender(st.b) + '\n' + (w === 'draw' ? '🤝 Draw ho gaya!' : '🤖 Bot jeet gaya! Phir try karein 😎'));
+    return send(ctx, tttRender(st.b) + '\n' + (w === 'draw' ? '🤝 It\'s a draw!' : '🤖 Bot wins! Try again 😎'));
   }
   gameStore.set(key, st);
-  return send(ctx, tttRender(st.b) + '\n\nAapki baari: *!ttt <1-9>*');
+  return send(ctx, tttRender(st.b) + '\n\nYour turn: *!ttt <1-9>*');
 });
 
 function hmRender(st) {
@@ -548,20 +548,20 @@ const hangman = wrap(async (ctx, q) => {
   if (!st) {
     st = { word: HW[rnd(HW.length)], guessed: [], lives: 6 };
     gameStore.set(key, st);
-    return send(ctx, '🎯 *Hangman!* Lafz guess karein, 6 zindagiyan.\n' + hmRender(st) + '\n\nGuess: *!hangman <letter>*');
+    return send(ctx, '🎯 *Hangman!* Guess the word, 6 lives.\n' + hmRender(st) + '\n\nGuess: *!hangman <letter>*');
   }
   const letter = (q.toLowerCase().match(/[a-z]/) || [])[0];
-  if (!letter) return send(ctx, 'Ek English letter guess karein: *!hangman a*\n' + hmRender(st));
-  if (st.guessed.includes(letter)) return send(ctx, `'${letter}' pehle guess ho chuka hai!\n` + hmRender(st));
+  if (!letter) return send(ctx, 'Guess a single English letter: *!hangman a*\n' + hmRender(st));
+  if (st.guessed.includes(letter)) return send(ctx, `'${letter}' was already guessed!\n` + hmRender(st));
   st.guessed.push(letter);
   if (!st.word.includes(letter)) st.lives--;
   if (st.word.split('').every(c => st.guessed.includes(c))) {
     gameStore.del(key);
-    return send(ctx, `🎉 *Jeet gaye!* Lafz tha: *${st.word.toUpperCase()}* 🥳`);
+    return send(ctx, `🎉 *You win!* The word was: *${st.word.toUpperCase()}* 🥳`);
   }
   if (st.lives <= 0) {
     gameStore.del(key);
-    return send(ctx, `💀 *Haar gaye!* Lafz tha: *${st.word.toUpperCase()}*\nPhir try karein: *!hangman*`);
+    return send(ctx, `💀 *Game over!* The word was: *${st.word.toUpperCase()}*\nPlay again: *!hangman*`);
   }
   gameStore.set(key, st);
   return send(ctx, hmRender(st) + '\n\nGuess: *!hangman <letter>*');
@@ -574,10 +574,10 @@ const quizgame = wrap(async (ctx, q) => {
     const item = QQ[rnd(QQ.length)];
     st = { item };
     gameStore.set(key, st);
-    return send(ctx, `❓ *Quiz:*\n${item.q}\nA) ${item.o[0]}\nB) ${item.o[1]}\nC) ${item.o[2]}\nD) ${item.o[3]}\n\nJawab: *!quiz b*`);
+    return send(ctx, `❓ *Quiz:*\n${item.q}\nA) ${item.o[0]}\nB) ${item.o[1]}\nC) ${item.o[2]}\nD) ${item.o[3]}\n\nAnswer: *!quiz b*`);
   }
   const ans = (q.toLowerCase()[0] || '');
-  if (!['a', 'b', 'c', 'd'].includes(ans)) return send(ctx, 'a, b, c ya d mein jawab dein: *!quiz b*');
+  if (!['a', 'b', 'c', 'd'].includes(ans)) return send(ctx, 'Reply with a, b, c, or d: *!quiz b*');
   gameStore.del(key);
   const correct = ans === st.item.a;
   const scores = loadScores();
@@ -587,36 +587,36 @@ const quizgame = wrap(async (ctx, q) => {
   if (correct) scores.quiz[id].score++;
   writeData(SCORE_FILE, scores);
   return send(ctx, correct
-    ? `✅ *Sahi jawab!* 🎉 (Aapka score: ${scores.quiz[id].score})`
-    : `❌ Ghalat! Sahi jawab tha: *${st.item.a.toUpperCase()}* (${st.item.o['abcd'.indexOf(st.item.a)]})`);
+    ? `✅ *Correct!* 🎉 (Your score: ${scores.quiz[id].score})`
+    : `❌ Wrong! Correct answer: *${st.item.a.toUpperCase()}* (${st.item.o['abcd'.indexOf(st.item.a)]})`);
 });
 
 const truthdare = wrap(async (ctx, q) => {
   const c = q.toLowerCase();
   if (c !== 'truth' && c !== 'dare') {
-    return send(ctx, '😏 Likhein: *!truthdare truth* ya *!truthdare dare*');
+    return send(ctx, '😏 Type: *!truthdare truth* or *!truthdare dare*');
   }
   const pick = c === 'truth' ? TRUTHS[rnd(TRUTHS.length)] : DARES[rnd(DARES.length)];
   return send(ctx, (c === 'truth' ? '🙊 *Truth:*\n' : '🔥 *Dare:*\n') + pick);
 });
 
 const eightball = wrap(async (ctx, q) => {
-  if (!q) return send(ctx, '🔮 Misaal: *!8ball kya main ameer banunga?*');
+  if (!q) return send(ctx, '🔮 Example: *!8ball will I become rich?*');
   await send(ctx, `🔮 *${q}*\n\n${BALL8[rnd(BALL8.length)]}`);
 });
 
 const rps = wrap(async (ctx, q) => {
   const map = { rock: 'rock', r: 'rock', pathar: 'rock', paper: 'paper', p: 'paper', kagaz: 'paper', scissors: 'scissors', s: 'scissors', kaichi: 'scissors', kainchi: 'scissors' };
   const c = map[q.toLowerCase()];
-  if (!c) return send(ctx, '✊✋✌️ Likhein: *!rps rock* / *paper* / *scissors*\n(ya: r/p/s, pathar/kagaz/kaichi)');
+  if (!c) return send(ctx, '✊✋✌️ Type: *!rps rock* / *paper* / *scissors*\n(or: r/p/s)');
   const bot = ['rock', 'paper', 'scissors'][rnd(3)];
   const EMO = { rock: '✊', paper: '✋', scissors: '✌️' };
-  const NAME = { rock: 'Pathar', paper: 'Kagaz', scissors: 'Kaichi' };
+  const NAME = { rock: 'Rock', paper: 'Paper', scissors: 'Scissors' };
   let res;
   if (c === bot) res = '🤝 Draw!';
-  else if ((c === 'rock' && bot === 'scissors') || (c === 'paper' && bot === 'rock') || (c === 'scissors' && bot === 'paper')) res = '🎉 Aap jeet gaye!';
-  else res = '🤖 Bot jeet gaya!';
-  await send(ctx, `Aap: ${EMO[c]} ${NAME[c]}  vs  Bot: ${EMO[bot]} ${NAME[bot]}\n${res}`);
+  else if ((c === 'rock' && bot === 'scissors') || (c === 'paper' && bot === 'rock') || (c === 'scissors' && bot === 'paper')) res = '🎉 You win!';
+  else res = '🤖 Bot wins!';
+  await send(ctx, `You: ${EMO[c]} ${NAME[c]}  vs  Bot: ${EMO[bot]} ${NAME[bot]}\n${res}`);
 });
 
 const guessnum = wrap(async (ctx, q) => {
@@ -625,10 +625,10 @@ const guessnum = wrap(async (ctx, q) => {
   if (!st) {
     st = { n: 1 + rnd(100), tries: 0 };
     gameStore.set(key, st);
-    return send(ctx, '🔢 *Guess the Number!* 1 se 100 tak socha hai.\nAndaza lagayein: *!guessnum 50*');
+    return send(ctx, '🔢 *Guess the Number!* I picked a number from 1 to 100.\nGuess: *!guessnum 50*');
   }
   const g = parseInt(q, 10);
-  if (!g || g < 1 || g > 100) return send(ctx, '1 se 100 tak number likhein: *!guessnum 50*');
+  if (!g || g < 1 || g > 100) return send(ctx, 'Enter a number from 1 to 100: *!guessnum 50*');
   st.tries++;
   if (g === st.n) {
     gameStore.del(key);
@@ -637,10 +637,10 @@ const guessnum = wrap(async (ctx, q) => {
     const prev = scores.guessnum[id]?.best ?? 999;
     scores.guessnum[id] = { name: ctx.senderName || 'Player', best: Math.min(prev, st.tries) };
     writeData(SCORE_FILE, scores);
-    return send(ctx, `🎉 *Sahi!* Number *${st.n}* tha — ${st.tries} koshishon mein! 🥳`);
+    return send(ctx, `🎉 *Spot on!* The number was *${st.n}* — in ${st.tries} ${st.tries === 1 ? 'try' : 'tries'}! 🥳`);
   }
   gameStore.set(key, st);
-  return send(ctx, g < st.n ? `📈 Aur *bara* sochiye! (koshish ${st.tries})` : `📉 Aur *chhota* sochiye! (koshish ${st.tries})`);
+  return send(ctx, g < st.n ? `📈 Go *higher*! (try ${st.tries})` : `📉 Go *lower*! (try ${st.tries})`);
 });
 
 const wordchain = wrap(async (ctx, q) => {
@@ -652,25 +652,25 @@ const wordchain = wrap(async (ctx, q) => {
     return cand.length ? cand[rnd(cand.length)] : null;
   };
   if (!st) {
-    if (!w) return send(ctx, '🔗 Koi English lafz likhein shuru karne ke liye: *!wordchain apple*');
+    if (!w) return send(ctx, '🔗 Enter any English word to start: *!wordchain apple*');
     const bw = botReply([w], w[w.length - 1]);
-    if (!bw) return send(ctx, `😅 '${w}' ke baad koi lafz nahi mila — aap jeet gaye! 🎉`);
+    if (!bw) return send(ctx, `😅 No word found after '${w}' — you win! 🎉`);
     gameStore.set(key, { last: bw, used: [w, bw] });
-    return send(ctx, `🔗 Aap: *${w}* → Bot: *${bw}*\nAapki baari ('${bw[bw.length - 1]}' se shuru ho): *!wordchain <lafz>*`);
+    return send(ctx, `🔗 You: *${w}* → Bot: *${bw}*\nYour turn (starts with '${bw[bw.length - 1]}'): *!wordchain <word>*`);
   }
-  if (!w) return send(ctx, `🔗 '${st.last[st.last.length - 1]}' se shuru hone wala lafz likhein: *!wordchain <lafz>*`);
-  if (w[0] !== st.last[st.last.length - 1]) return send(ctx, `❌ Lafz *'${st.last[st.last.length - 1]}'* se shuru hona chahiye! Dobara: *!wordchain <lafz>*`);
-  if (st.used.includes(w)) return send(ctx, '❌ Yeh lafz pehle aa chuka hai! Koi naya lafz likhein.');
+  if (!w) return send(ctx, `🔗 Enter a word starting with '${st.last[st.last.length - 1]}': *!wordchain <word>*`);
+  if (w[0] !== st.last[st.last.length - 1]) return send(ctx, `❌ Word must start with *'${st.last[st.last.length - 1]}'*! Try again: *!wordchain <word>*`);
+  if (st.used.includes(w)) return send(ctx, '❌ That word was already used! Try a new word.');
   st.used.push(w);
   const bw = botReply(st.used, w[w.length - 1]);
   if (!bw) {
     gameStore.del(key);
-    return send(ctx, '🎉 *Kamaal!* Bot ke paas jawab nahi — aap jeet gaye! 🥳');
+    return send(ctx, '🎉 *Nice!* Bot is out of words — you win! 🥳');
   }
   st.used.push(bw);
   st.last = bw;
   gameStore.set(key, st);
-  return send(ctx, `🔗 Aap: *${w}* → Bot: *${bw}*\nAapki baari ('${bw[bw.length - 1]}' se): *!wordchain <lafz>*`);
+  return send(ctx, `🔗 You: *${w}* → Bot: *${bw}*\nYour turn ('${bw[bw.length - 1]}'): *!wordchain <word>*`);
 });
 
 const emojimovie = wrap(async (ctx, q) => {
@@ -680,16 +680,16 @@ const emojimovie = wrap(async (ctx, q) => {
     const item = EM[rnd(EM.length)];
     st = { item };
     gameStore.set(key, st);
-    return send(ctx, `🎬 *Emoji Movie!* In emojis se movie pehchanein:\n\n${item.e}\n\nGuess: *!emojimovie <movie ka naam>*`);
+    return send(ctx, `🎬 *Emoji Movie!* Guess the movie from these emojis:\n\n${item.e}\n\nGuess: *!emojimovie <movie title>*`);
   }
   const g = q.toLowerCase().replace(/[^a-z ]/g, '').trim();
-  if (!g) return send(ctx, `🎬 ${st.item.e}\n\nGuess karein: *!emojimovie <movie>*`);
+  if (!g) return send(ctx, `🎬 ${st.item.e}\n\nGuess: *!emojimovie <movie>*`);
   const target = st.item.m;
   if (g === target || (g.length > 3 && (target.includes(g) || g.includes(target)))) {
     gameStore.del(key);
-    return send(ctx, `🎉 *Sahi!* Movie thi: *${st.item.t}* 🥳`);
+    return send(ctx, `🎉 *Correct!* The movie was: *${st.item.t}* 🥳`);
   }
-  return send(ctx, '❌ Ghalat! Phir try karein. 🍿');
+  return send(ctx, '❌ Wrong! Try again. 🍿');
 });
 
 function scrambledWord(w) {
@@ -708,15 +708,15 @@ const scramble = wrap(async (ctx, q) => {
     const word = SW[rnd(SW.length)];
     st = { word };
     gameStore.set(key, st);
-    return send(ctx, `🔀 *Unscramble!* In bikhre huroof ko seedha karein:\n\n*${scrambledWord(word).toUpperCase().split('').join(' ')}*\n\nJawab: *!scramble <lafz>*`);
+    return send(ctx, `🔀 *Unscramble!* Rearrange these letters:\n\n*${scrambledWord(word).toUpperCase().split('').join(' ')}*\n\nAnswer: *!scramble <word>*`);
   }
   const g = q.toLowerCase().replace(/[^a-z]/g, '');
-  if (!g) return send(ctx, 'Lafz likhein: *!scramble tiger*');
+  if (!g) return send(ctx, 'Enter a word: *!scramble tiger*');
   if (g === st.word) {
     gameStore.del(key);
-    return send(ctx, `🎉 *Sahi!* Lafz tha: *${st.word.toUpperCase()}* 🥳`);
+    return send(ctx, `🎉 *Correct!* The word was: *${st.word.toUpperCase()}* 🥳`);
   }
-  return send(ctx, '❌ Ghalat! Phir try karein. 🔀');
+  return send(ctx, '❌ Wrong! Try again. 🔀');
 });
 
 const mathduel = wrap(async (ctx, q) => {
@@ -729,14 +729,14 @@ const mathduel = wrap(async (ctx, q) => {
     const ans = op === '+' ? a + b : op === '-' ? a - b : a * b;
     st = { ans, t: Date.now() };
     gameStore.set(key, st);
-    return send(ctx, `⚡ *Math Duel!* 60 second mein jawab dein:\n\n*${a} ${op} ${b} = ?*\n\nJawab: *!mathduel <answer>*`);
+    return send(ctx, `⚡ *Math Duel!* Answer within 60 seconds:\n\n*${a} ${op} ${b} = ?*\n\nAnswer: *!mathduel <answer>*`);
   }
   if (Date.now() - st.t > 60000) {
     gameStore.del(key);
-    return send(ctx, `⏰ *Time khatam!* Jawab tha *${st.ans}*.\nDobara: *!mathduel*`);
+    return send(ctx, `⏰ *Time's up!* The answer was *${st.ans}*.\nPlay again: *!mathduel*`);
   }
   const g = parseInt(q, 10);
-  if (isNaN(g)) return send(ctx, 'Number mein jawab dein: *!mathduel 42*');
+  if (isNaN(g)) return send(ctx, 'Enter a number: *!mathduel 42*');
   if (g === st.ans) {
     const secs = Math.round((Date.now() - st.t) / 1000);
     gameStore.del(key);
@@ -747,9 +747,9 @@ const mathduel = wrap(async (ctx, q) => {
     scores.mathduel[id].wins++;
     scores.mathduel[id].best = Math.min(scores.mathduel[id].best, secs);
     writeData(SCORE_FILE, scores);
-    return send(ctx, `🎉 *Sahi!* Sirf ${secs}s mein! ⚡ (Jeet: ${scores.mathduel[id].wins})`);
+    return send(ctx, `🎉 *Correct!* Solved in ${secs}s! ⚡ (Wins: ${scores.mathduel[id].wins})`);
   }
-  return send(ctx, '❌ Ghalat! Phir try karein. ⚡');
+  return send(ctx, '❌ Wrong! Try again. ⚡');
 });
 
 const gameboard = wrap(async (ctx) => {
@@ -765,20 +765,20 @@ const gameboard = wrap(async (ctx) => {
   for (const [id, s] of Object.entries(scores.mathduel)) add(id, s.name, (s.wins || 0) * 10);
   for (const [id, s] of Object.entries(scores.guessnum)) add(id, s.name, s.best < 999 ? Math.max(1, 20 - s.best) : 0);
   const top = Object.entries(agg).sort((a, b) => b[1].pts - a[1].pts).slice(0, 10);
-  if (!top.length) return send(ctx, '🏆 Abhi koi score nahi!\n*!quiz*, *!mathduel* ya *!guessnum* khelein aur score banayein.');
+  if (!top.length) return send(ctx, '🏆 No scores yet!\nPlay *!quiz*, *!mathduel*, or *!guessnum* to get on the board.');
   let out = '🏆 *Top Gamers:*\n';
   top.forEach(([id, s], i) => { out += `${i + 1}. ${s.name} — ${fmtNum(s.pts)} pts\n`; });
   await send(ctx, out);
 });
 
 const memecaption = wrap(async (ctx, q) => {
-  if (!q) return send(ctx, '😂 Misaal: *!memecaption jab bijli chali jaye aur mobile 1% ho*');
+  if (!q) return send(ctx, '😂 Example: *!memecaption when the WiFi drops at 1% battery*');
   try { await ctx.bot.sendPresence(ctx.from, 'composing'); } catch {}
   try {
     const meme = await getViralMeme();
     if (meme?.url) {
       try {
-        const mcap = '😂 *Meme of the moment!*\nAb is pe apki caption ka score...';
+        const mcap = '😂 *Meme of the moment!*\nNow rating your caption...';
         // GIFs need gifPlayback to animate on mobile (2026-10-15).
         const mpayload = /\.gif(\?|$)/i.test(meme.url || '')
           ? { video: { url: meme.url }, caption: mcap, gifPlayback: true }
@@ -788,7 +788,7 @@ const memecaption = wrap(async (ctx, q) => {
       } catch {}
     }
   } catch (e) { console.error('[batch1] memecaption meme:', e.message); }
-  const out = await askAIp(`Is meme caption ko 1 se 10 tak funny score do aur ek mazahiya comment bhi likho (Roman Urdu, mukhtasar): "${q.slice(0, 200)}"`, ctx);
+  const out = await askAIp(`Rate this meme caption from 1 to 10 for humor and add a short witty comment in English: "${q.slice(0, 200)}"`, ctx);
   await send(ctx, '😂 *Caption Score:*\n' + out);
 });
 

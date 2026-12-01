@@ -113,44 +113,44 @@ export async function generateQRCodeBuffer(text) {
 // Quotes, Jokes & Facts
 // Quotes, Jokes, Shairi & Facts
 const QUOTES = [
-  "✨ \"Zindagi mein aage barhna hai toh pehla qadam uthana zaroori hai.\" — Mark Twain",
-  "🌟 \"Kamyabi unhi ko milti hai jo koshish karna nahi chhortay.\"",
-  "🔥 \"Stay hungry, stay foolish — seekhtay raho aur aagay barhtay raho!\" — Steve Jobs",
-  "🌈 \"Jo waqt guzar gaya uski fikar chhoro, aaj ko behtareen banao.\"",
-  "💫 \"Apnay khwab tab tak poore nahi hotay jab tak aap unke liye mehnat na karein.\""
+  "✨ \"To move forward in life, you have to take the first step.\" — Mark Twain",
+  "🌟 \"Success belongs to those who never stop trying.\"",
+  "🔥 \"Stay hungry, stay foolish — keep learning and moving forward!\" — Steve Jobs",
+  "🌈 \"Stop worrying about yesterday; make today your best day.\"",
+  "💫 \"Your dreams won't come true until you work hard for them.\""
 ];
 
 const JOKES = [
-  "Ustad: Beta agar ek taraf aqal aur doosri taraf dolat gir rahi ho to tum kya uthao ge?\nStudent: Sir dolat!\nUstad: Galat! Main hota to aqal uthata.\nStudent: Sir jis ke paas jis cheez ki kami hoti hai wo wahi uthata hai na! 😂🤣",
-  "Doctor: Aap ka wazan bohot barh gaya hai, rozana subha 5 kilometer bhaga karein.\nMareez: Doctor sahab, subha bhagte bhagte 5 km door nikal jaun to wapis aane ka auto kiraya aap dein ge? 🤣🏃",
-  "Shohar: Tum ne khane mein kya banaya hai? Bilkul be-maza hai!\nBegum: Yeh subha ki bachi hui daal hai jo aap ne subha bohot shauq se khayi thi aur tareef ki thi!\nShohar: Achha... tabhi to keh raha tha ke pehle se behter bani hai! 😅🍲",
-  "Ghar walay: Beta zindagi mein kuch bara kar ke dikhao!\nLarka: Theek hai, kal se main 12 baje ke bajaye 2 baje tak so kar dikhaunga! 😴🛌",
-  "Police: Itni raat ko itni tez gaadi kyun chala rahe thay?\nDriver: Janab meri biwi ne phone kar ke kaha tha 'Jaldi ghar aao warna main ammi ke ghar chali jaungi'.\nPolice: To phir?\nDriver: Bas wahi tasalli karne ja raha tha ke kahin sach mein to nahi chali gayi! 🚗💨😂",
-  "Customer: Bhai sahab, is chai mein makhi tair rahi hai!\nWaiter: Toh kya 50 rupay ki chai mein ab woh scuba diving karegi? ☕🤣",
-  "Dost: Yaar kal raat mere sapne mein ek bohot khoobsurat larki aayi thi.\nDoosra Dost: Phir kya hua?\nDost: Phir meri ammi ne aawaz di: 'Uth ja ullu ke patthay, motor chala le paani khatam ho gaya hai!' 🚿🤣",
-  "Molvi Sahab: Jo log sach boltay hain wo jannat mein jayenge.\nBacha: Aur jo log '5 minute mein pohanch raha hoon' keh kar ghar se bhi nahi nikaltay, unka kya hoga? 😂🛵",
-  "Ek aadmi petrol pump par: Bhai 50 rupay ka petrol daal do.\nSalesman: Bhai bike pe daaloon ya sar pe chhidak kar aag lagani hai? 🔥😂",
-  "Teacher: 'Maine kal chhutti karni hai' is jumlay ko English mein tarjuma karo.\nPappu: 'Tomorrow I am absent, so don't wait for me!' 📝😆",
-  "Begum: Suniye ji, hamari shaadi ko 10 saal ho gaye, aap ne kabhi mujhe shopping nahi karwayi.\nShohar: Arrey begum, car lene ke baad koi showroom wapis jata hai kya? 😉🛍️",
-  "Interview lene wala: Aap ki sab se bari kamzori kya hai?\nCandidate: Main bohot zyada sach bolta hoon.\nInterviewer: Mere khayal mein yeh to koi kamzori nahi hai!\nCandidate: Mujhe ghanta farq nahi parta aap kya sochte hain! 😎🤣",
-  "Maa: Beta mobile se thora time nikalo aur parhai kar lo.\nBeta: Ammi mobile se time nikalta hoon to charger dhoondne mein ghanta lag jata hai! 📱⚡",
-  "Pappu: Papa, aap ne kabhi koi bara jurm kiya hai?\nFather: Haan beta, teri maa se love marriage ki thi, saza aaj tak bhugat raha hoon! 🤫🤐",
-  "Dost 1: Yaar mera mood bohot kharab hai.\nDost 2: Chal chai peetay hain.\nDost 1: Kahan?\nDost 2: Tere paison se! Dosti apni jagah, chai apni jagah! ☕😂"
+  "Teacher: If wisdom is on one side and wealth is on the other, which would you pick?\nStudent: Wealth, sir!\nTeacher: Wrong! I'd pick wisdom.\nStudent: Well sir, everyone picks what they lack! 😂🤣",
+  "Doctor: You've gained weight. Run 5 kilometers every morning.\nPatient: Doc, if I run 5 km away every morning, will you pay for my cab back? 🤣🏃",
+  "Husband: What did you cook? It has no flavor at all!\nWife: It's the leftover lentils from this morning that you praised so much!\nHusband: Oh... that's why I said it tastes even better now! 😅🍲",
+  "Parents: Son, do something big in life!\nSon: Alright, starting tomorrow I'll sleep until 2 PM instead of noon! 😴🛌",
+  "Police: Why were you speeding so fast at night?\nDriver: Officer, my wife called saying 'Come home quick or I'm going to my mom's.'\nPolice: So?\nDriver: I was rushing to make sure she didn't change her mind! 🚗💨😂",
+  "Customer: Waiter, there's a fly swimming in my tea!\nWaiter: Well sir, for 50 cents did you expect it to scuba dive? ☕🤣",
+  "Friend: Bro, a supermodel appeared in my dream last night.\nOther Friend: Then what happened?\nFriend: Then my mom yelled, 'Wake up, turn on the water pump, the tank is empty!' 🚿🤣",
+  "Preacher: Those who tell the truth go to heaven.\nKid: What about people who say 'I'm 5 minutes away' before even leaving the house? 😂🛵",
+  "Guy at gas station: Put in 50 cents worth of fuel.\nAttendant: Should I put it in the tank or sprinkle it on your tires? 🔥😂",
+  "Teacher: Translate 'I will be absent tomorrow' into a natural sentence.\nStudent: 'Tomorrow I'm taking a sick day, don't wait up for me!' 📝😆",
+  "Wife: Listen, we've been married 10 years and you never take me shopping.\nHusband: Honey, does anyone go back to the showroom after buying the car? 😉🛍️",
+  "Interviewer: What is your biggest weakness?\nCandidate: I'm too honest.\nInterviewer: I don't think honesty is a weakness.\nCandidate: I don't really care what you think! 😎🤣",
+  "Mom: Put down your phone and study for a bit.\nSon: Every time I put down my phone, it takes an hour just to find the charger! 📱⚡",
+  "Son: Dad, have you ever committed a big crime?\nDad: Yes son, I married for love — still serving the life sentence! 🤫🤐",
+  "Friend 1: Man, I'm in a terrible mood.\nFriend 2: Let's grab tea.\nFriend 1: Where?\nFriend 2: On your tab! Friendship aside, free tea is free tea! ☕😂"
 ];
 
 const SHAIRI = [
-  "🌹 'Hum to samjhe thay ke tum se mil kar fana ho jayenge,\nPar tum ne toh chai pila kar dosti hi pakki kar li!' ☕😄",
-  "🌙 'Tere aane ki khushi mein hum ne cake mangwaya tha,\nTu na aaya to saara hum akele hi kha gaye!' 🎂😋",
-  "✨ 'Mohabbat bhi unhi se hoti hai jo online reh kar bhi,\nReply 2 ghantay baad dete hain!' 📱💔😂",
-  "🌸 'Kuch to baat hai teri fitrat mein ae dost,\nWarna hum dushmano ko bhi bina chai ke nahi bhejte!' ☕❤️",
-  "💫 'Waqt badalta hai, log badaltay hain,\nPar ek mera dost hai jo udhaar mangna kabhi nahi bhoolta!' 💸🤣"
+  "🌹 'I thought meeting you would sweep me off my feet,\nInstead you served great tea and sealed our friendship sweet!' ☕😄",
+  "🌙 'In joy of your arrival, I ordered a giant cake,\nYou never showed, so I ate the whole thing for goodness' sake!' 🎂😋",
+  "✨ 'We always fall for the ones who stay online all day,\nYet take two hours just to send a single reply our way!' 📱💔😂",
+  "🌸 'There's something special in your nature, my dear friend,\nEven our rivals get a cup of tea before the end!' ☕❤️",
+  "💫 'Times change and people change along the way,\nExcept that one friend who always asks to borrow pay!' 💸🤣"
 ];
 
 const FACTS = [
-  "Did you know honey kabhi kharab nahi hota? 3000 saal puraana honey bhi bilkul theek rehta hai! 🍯",
-  "Did you know octopus ke 3 dil, 9 dimagh aur neela (blue) khoon hota hai? 🐙",
-  "Did you know bananas technically berries hain, jabke strawberries berries nahi hain! 🍌",
-  "Did you know duniya ka sab se chhota mulk Vatican City hai jiska area sirf 0.49 sq km hai! 🏛️"
+  "Did you know honey never spoils? 3,000-year-old honey is still completely edible! 🍯",
+  "Did you know an octopus has 3 hearts, 9 brains, and blue blood? 🐙",
+  "Did you know bananas are technically berries, while strawberries are not? 🍌",
+  "Did you know the smallest country in the world is Vatican City, at just 0.49 sq km? 🏛️"
 ];
 
 export function getRandomQuote() {
@@ -183,122 +183,122 @@ export function parseDuration(durationStr) {
 export const RIDDLES = [
   {
     id: 1,
-    question: "Woh kya hai jo aapka apna hai, magar doosray log usay aap se zyada istemaal karte hain?",
+    question: "What belongs to you, but other people use it much more than you do?",
     english: "What belongs to you, but other people use it much more than you do?",
-    hint: "Rozana log aapko isi se pukartay hain!",
-    answer: "Aapka Naam (Your Name) 📛",
+    hint: "People call you by it every day!",
+    answer: "Your Name 📛",
     keywords: ["naam", "name"]
   },
   {
     id: 2,
-    question: "Woh kaunsi cheez hai jo sookhi ho to 2 kilo, geeli ho to 1 kilo, aur jal jaye to 3 kilo ban jaati hai?",
+    question: "What weighs 2 kg when dry, 1 kg when wet, and 3 kg when burned?",
     english: "What is 2kg when dry, 1kg when wet, and 3kg when burnt?",
-    hint: "Science aur chemistry se talluq hai!",
-    answer: "Sulfur / Gandhak (سلفر / گندھک) 🧪",
+    hint: "It's related to science and chemistry!",
+    answer: "Sulfur 🧪",
     keywords: ["sulfur", "gandhak", "sulphur"]
   },
   {
     id: 3,
-    question: "Woh kaunsi cheez hai jo toot kar bhi kaam aati hai?",
+    question: "What is only useful after it has been broken?",
     english: "What is only useful after it is broken?",
-    hint: "Nashtay (Breakfast) mein aksar khaaya jaata hai!",
-    answer: "Anda (Egg) 🥚",
+    hint: "Often eaten for breakfast!",
+    answer: "An Egg 🥚",
     keywords: ["anda", "egg"]
   },
   {
     id: 4,
-    question: "Woh kaunsi cheez hai jiska gala (neck) to hota hai magar sar (head) nahi hota?",
+    question: "What has a neck but no head?",
     english: "What has a neck but no head?",
-    hint: "Aap rozana pehantay hain ya bottle mein bhi hoti hai!",
-    answer: "Qameez / Kameez (Shirt) ya Botal (Bottle) 👔🍾",
+    hint: "You wear one daily, or pour drinks from it!",
+    answer: "A Shirt or a Bottle 👔🍾",
     keywords: ["qameez", "kameez", "shirt", "bottle", "botal"]
   },
   {
     id: 5,
-    question: "Kaan lapaitay, naak dabaye, do ankhon par charh kar bethay. Batao kya?",
+    question: "It wraps around your ears, rests on your nose, and sits over both eyes. What is it?",
     english: "Wraps around ears, rests on the nose, sits across both eyes. What is it?",
-    hint: "Nazar theek karne ya dhoop se bachne ke liye pehantay hain!",
-    answer: "Ainak (Glasses / Spectacles) 👓",
+    hint: "Worn to see clearly or block sunlight!",
+    answer: "Glasses / Spectacles 👓",
     keywords: ["ainak", "glasses", "chashma", "spectacles"]
   },
   {
     id: 6,
-    question: "Aik thaal motiyon se bhara, sab ke sar par oondha dhara. Chaaron taraf woh thaal phiray, moti us se aik na giray?",
+    question: "A bowl full of pearls hangs upside down above us all. It spins around, yet not a single pearl falls. What is it?",
     english: "A bowl full of pearls, upside down above all heads. It spins around, but not a single pearl drops?",
-    hint: "Raat ko aasman ki taraf dekhein!",
-    answer: "Aasman aur Sitaaray (Sky & Stars) 🌌⭐",
+    hint: "Look up at night!",
+    answer: "The Sky & Stars 🌌⭐",
     keywords: ["aasman", "sitara", "sitaare", "sky", "stars"]
   },
   {
     id: 7,
-    question: "Woh kaunsi cheez hai jo jitni zyada saaf karo, utni hi kaali ho jaati hai?",
+    question: "What gets blacker the cleaner it becomes?",
     english: "The cleaner it gets, the blacker it becomes?",
-    hint: "School aur classroom mein deewar par laga hota hai!",
-    answer: "Blackboard (بلیک بورڈ) 📋",
+    hint: "Found on a classroom wall!",
+    answer: "A Blackboard 📋",
     keywords: ["blackboard", "board"]
   },
   {
     id: 8,
-    question: "Kaala hai par kawwa nahi, meetha hai par halwa nahi. Batao kya?",
+    question: "Dark like a crow yet not a bird, sweet like dessert yet not halwa. What is it?",
     english: "Black but not a crow, sweet but not halwa. What is it?",
-    hint: "Shaadiyon aur meethi dawat mein garam garam khate hain!",
-    answer: "Gulab Jamun (گلاب جامن) 🟤😋",
+    hint: "A classic sweet served warm at celebrations!",
+    answer: "Gulab Jamun 🟤😋",
     keywords: ["gulab jamun", "jamun"]
   },
   {
     id: 9,
-    question: "Batao woh kya hai jo paani peetay hi mar jaata hai?",
+    question: "What dies the moment it drinks water?",
     english: "What dies the moment it drinks water?",
-    hint: "Garmi aur roshni deti hai ya gala sookhne par hoti hai!",
-    answer: "Pyaas (Thirst) ya Aag (Fire) 🔥💧",
+    hint: "It gives heat and light, or happens when your throat is dry!",
+    answer: "Thirst or Fire 🔥💧",
     keywords: ["pyaas", "aag", "thirst", "fire"]
   },
   {
     id: 10,
-    question: "Woh kaunsi cheez hai jo jitni zyada barhti hai, utni hi kam nazar aati hai?",
+    question: "The more of it there is, the less you can see. What is it?",
     english: "The more of it there is, the less you can see?",
-    hint: "Suraj dhalne ke baad har taraf phail jaata hai!",
-    answer: "Andhera (Darkness) 🌑",
-    keywords: ["andhera", "darkness", "andhera"]
+    hint: "It spreads everywhere after sunset!",
+    answer: "Darkness 🌑",
+    keywords: ["andhera", "darkness"]
   },
   {
     id: 11,
-    question: "Woh kaunsi cheez hai jisko jitna kaato / khodo woh utni hi bari aur lambi hoti jaati hai?",
+    question: "What gets bigger the more you take away from it?",
     english: "What gets bigger the more you take away from it?",
-    hint: "Zameen mein khoda jaata hai!",
-    answer: "Gaddha (Hole / کھڈا) 🕳️",
+    hint: "You dig it in the ground!",
+    answer: "A Hole 🕳️",
     keywords: ["gaddha", "khadda", "hole"]
   },
   {
     id: 12,
-    question: "Woh kya hai jo hamesha upar jaati hai magar kabhi neechay nahi aati?",
+    question: "What always goes up and never comes down?",
     english: "What always goes up but never comes down?",
-    hint: "Har saal birthday par 1 barh jaati hai!",
-    answer: "Aapki Umar (Your Age) 🎂📈",
+    hint: "It increases by 1 on every birthday!",
+    answer: "Your Age 🎂📈",
     keywords: ["umar", "age", "saal"]
   },
   {
     id: 13,
-    question: "Woh kaunsa room hai jismein koi khirki (window) ya darwaza (door) nahi hota?",
+    question: "What kind of room has no doors and no windows?",
     english: "What kind of room has no doors and no windows?",
-    hint: "Khaane ki cheez hai aur pizza par bhi dalta hai!",
-    answer: "Mushroom (مشروم) 🍄",
+    hint: "It's edible and often goes on pizza!",
+    answer: "A Mushroom 🍄",
     keywords: ["mushroom"]
   },
   {
     id: 14,
-    question: "Woh kaunsi cheez hai jo chalti rehti hai par kabhi thakti nahi, aur agar ruk jaye to log fikar-mand ho jatay hain?",
+    question: "What runs day and night without getting tired, and makes people worry if it stops?",
     english: "What runs day and night without getting tired?",
-    hint: "Kalaai (wrist) ya deewar par bandhi hoti hai!",
-    answer: "Ghadi / Waqt (Clock / Watch) ⏰",
+    hint: "Worn on your wrist or hung on a wall!",
+    answer: "A Clock / Watch ⏰",
     keywords: ["ghadi", "watch", "clock", "waqt"]
   },
   {
     id: 15,
-    question: "Woh kaunsi cheez hai jo saari duniya ghoomti hai magar hamesha ek hi konay (corner) mein rehti hai?",
+    question: "What travels around the world while staying in a single corner?",
     english: "What travels around the world while staying in a single corner?",
-    hint: "Khat / Lifafay (envelope) par chipkaya jaata hai!",
-    answer: "Daak Ticket (Postage Stamp) 💌",
+    hint: "Stuck onto an envelope!",
+    answer: "A Postage Stamp 💌",
     keywords: ["ticket", "stamp", "daak"]
   }
 ];

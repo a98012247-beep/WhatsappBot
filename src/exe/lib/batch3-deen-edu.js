@@ -52,82 +52,82 @@ function clearPending(chat) { pending.delete(chat); }
 // ---------------- Built-in data ----------------
 
 const SEERAH_QUIZ = [
-  { q: 'Nabi Kareem ﷺ ki wiladat kahan hui?', o: ['Madina', 'Makkah', 'Taif', 'Yathrib'], a: 1 },
-  { q: 'Wiladat ka mashhoor saal (Eeswi)?', o: ['569', '571', '575', '580'], a: 1 },
-  { q: 'Aap ﷺ ke walid ka naam?', o: ['Abdul Muttalib', 'Abdullah', 'Abu Talib', 'Hamza'], a: 1 },
-  { q: 'Aap ﷺ ki walida ka naam?', o: ['Khadija', 'Amina', 'Fatima', 'Haleema'], a: 1 },
-  { q: 'Pehli wahi kahan nazil hui?', o: ['Ghaar-e-Hira', 'Ghaar-e-Thawr', 'Masjid-e-Nabwi', 'Mina'], a: 0 },
-  { q: 'Pehli wahi ka pehla lafz?', o: ['Qul', 'Iqra', 'Alhamd', 'Bismillah'], a: 1 },
-  { q: 'Sab se pehle iman lane wale aazad mard?', o: ['Ali (RA)', 'Abu Bakr (RA)', 'Umar (RA)', 'Usman (RA)'], a: 1 },
-  { q: 'Sab se pehle iman lane wali khatoon?', o: ['Aisha (RA)', 'Khadija (RA)', 'Fatima (RA)', 'Hafsa (RA)'], a: 1 },
-  { q: 'Hijrat-e-Madina kis Hijri saal mein?', o: ['1 Hijri', '2 Hijri', '3 Hijri', '5 Hijri'], a: 0 },
-  { q: 'Madina ka purana naam?', o: ['Tayma', 'Yathrib', 'Khaybar', 'Taif'], a: 1 },
-  { q: 'Jang-e-Badr kab lari gayi?', o: ['1 Hijri', '2 Hijri', '3 Hijri', '4 Hijri'], a: 1 },
-  { q: 'Badr mein Musalmanon ki tadaad?', o: ['1000', '313', '3000', '10000'], a: 1 },
-  { q: 'Jang-e-Uhud kab hui?', o: ['2 Hijri', '3 Hijri', '4 Hijri', '5 Hijri'], a: 1 },
-  { q: 'Jang-e-Khandaq (Ahzab) kab hui?', o: ['3 Hijri', '4 Hijri', '5 Hijri', '6 Hijri'], a: 2 },
-  { q: 'Sulah-e-Hudaybiyyah kab hui?', o: ['5 Hijri', '6 Hijri', '7 Hijri', '8 Hijri'], a: 1 },
-  { q: 'Fatah-e-Makkah kab hui?', o: ['6 Hijri', '7 Hijri', '8 Hijri', '9 Hijri'], a: 2 },
-  { q: 'Hajjat-ul-Wida kab ada kiya?', o: ['8 Hijri', '9 Hijri', '10 Hijri', '11 Hijri'], a: 2 },
-  { q: 'Nabi ﷺ ka wisal kis Hijri saal mein?', o: ['9 Hijri', '10 Hijri', '11 Hijri', '12 Hijri'], a: 2 },
-  { q: 'Wisal ke waqt umr mubarak?', o: ['60 saal', '63 saal', '65 saal', '70 saal'], a: 1 },
-  { q: 'Pehle Khalifa-e-Rashid kaun?', o: ['Umar (RA)', 'Abu Bakr (RA)', 'Usman (RA)', 'Ali (RA)'], a: 1 },
-  { q: 'Quran ki tarteeb mein pehli surah?', o: ['Baqarah', 'Fatiha', 'Ikhlas', 'Yaseen'], a: 1 },
-  { q: 'Sab se lambi surah?', o: ['Aal-e-Imran', 'Baqarah', 'Nisa', 'Maida'], a: 1 },
-  { q: 'Uhud mein shaheed hone wale chacha?', o: ['Abbas (RA)', 'Hamza (RA)', 'Abu Talib', "Ja'far (RA)"], a: 1 },
-  { q: "Meraj ka safar kahan se shuru hua?", o: ['Masjid-e-Haram', 'Masjid-e-Aqsa', 'Masjid-e-Nabwi', 'Mina'], a: 0 },
-  { q: 'Habsha ki hijrat mein Musalmanon ke sardar?', o: ["Usman (RA)", "Ja'far Tayyar (RA)", 'Ali (RA)', 'Bilal (RA)'], a: 1 },
-  { q: 'Azan ka khwab kis sahabi ne dekha?', o: ['Bilal (RA)', 'Abdullah bin Zaid (RA)', 'Umar (RA)', 'Abu Bakr (RA)'], a: 1 },
-  { q: 'Islam ke pehle moazzin?', o: ['Ammar (RA)', 'Bilal Habshi (RA)', 'Salman (RA)', 'Abu Huraira (RA)'], a: 1 },
-  { q: 'Nabi ﷺ ki sab se chhoti sahabzadi?', o: ['Zainab (RA)', 'Ruqayya (RA)', 'Fatima (RA)', 'Umm Kulthum (RA)'], a: 2 },
-  { q: '"Khatam-un-Nabiyyin" ka matlab?', o: ['Nabiyon ke sardar', 'Aakhri Nabi', 'Pehle Nabi', 'Nabiyon ke ustad'], a: 1 },
-  { q: 'Quran ki sab se chhoti surah?', o: ['Ikhlas', 'Kawthar', 'Asr', 'Falaq'], a: 1 },
+  { q: 'Where was Prophet Muhammad ﷺ born?', o: ['Madinah', 'Makkah', 'Taif', 'Yathrib'], a: 1 },
+  { q: 'In which CE year was the Prophet ﷺ born?', o: ['569', '571', '575', '580'], a: 1 },
+  { q: "What was the name of the Prophet's ﷺ father?", o: ['Abdul Muttalib', 'Abdullah', 'Abu Talib', 'Hamza'], a: 1 },
+  { q: "What was the name of the Prophet's ﷺ mother?", o: ['Khadija', 'Amina', 'Fatima', 'Haleema'], a: 1 },
+  { q: 'Where was the first revelation received?', o: ['Cave of Hira', 'Cave of Thawr', 'Masjid al-Nabawi', 'Mina'], a: 0 },
+  { q: 'What was the first word of the first revelation?', o: ['Qul', 'Iqra', 'Alhamd', 'Bismillah'], a: 1 },
+  { q: 'Who was the first free adult man to accept Islam?', o: ['Ali (RA)', 'Abu Bakr (RA)', 'Umar (RA)', 'Uthman (RA)'], a: 1 },
+  { q: 'Who was the first woman to accept Islam?', o: ['Aisha (RA)', 'Khadija (RA)', 'Fatima (RA)', 'Hafsa (RA)'], a: 1 },
+  { q: 'In which Hijri year did the migration to Madinah take place?', o: ['1 AH', '2 AH', '3 AH', '5 AH'], a: 0 },
+  { q: 'What was the old name of Madinah?', o: ['Tayma', 'Yathrib', 'Khaybar', 'Taif'], a: 1 },
+  { q: 'When was the Battle of Badr fought?', o: ['1 AH', '2 AH', '3 AH', '4 AH'], a: 1 },
+  { q: 'How many Muslims fought in the Battle of Badr?', o: ['1000', '313', '3000', '10000'], a: 1 },
+  { q: 'When did the Battle of Uhud take place?', o: ['2 AH', '3 AH', '4 AH', '5 AH'], a: 1 },
+  { q: 'When did the Battle of the Trench (Khandaq) take place?', o: ['3 AH', '4 AH', '5 AH', '6 AH'], a: 2 },
+  { q: 'When was the Treaty of Hudaybiyyah signed?', o: ['5 AH', '6 AH', '7 AH', '8 AH'], a: 1 },
+  { q: 'When did the Conquest of Makkah take place?', o: ['6 AH', '7 AH', '8 AH', '9 AH'], a: 2 },
+  { q: 'When did the Prophet ﷺ perform the Farewell Pilgrimage?', o: ['8 AH', '9 AH', '10 AH', '11 AH'], a: 2 },
+  { q: 'In which Hijri year did the Prophet ﷺ pass away?', o: ['9 AH', '10 AH', '11 AH', '12 AH'], a: 2 },
+  { q: 'What was the blessed age of the Prophet ﷺ when he passed away?', o: ['60 years', '63 years', '65 years', '70 years'], a: 1 },
+  { q: 'Who was the first Rightly Guided Caliph?', o: ['Umar (RA)', 'Abu Bakr (RA)', 'Uthman (RA)', 'Ali (RA)'], a: 1 },
+  { q: 'Which is the first surah in the order of the Quran?', o: ['Al-Baqarah', 'Al-Fatiha', 'Al-Ikhlas', 'Ya-Sin'], a: 1 },
+  { q: 'Which is the longest surah in the Quran?', o: ['Ali Imran', 'Al-Baqarah', 'An-Nisa', 'Al-Maida'], a: 1 },
+  { q: "Which uncle of the Prophet ﷺ was martyred at Uhud?", o: ['Abbas (RA)', 'Hamza (RA)', 'Abu Talib', "Ja'far (RA)"], a: 1 },
+  { q: "Where did the Night Journey (Isra wal-Mi'raj) begin?", o: ['Masjid al-Haram', 'Masjid al-Aqsa', 'Masjid al-Nabawi', 'Mina'], a: 0 },
+  { q: 'Who led the Muslims during the migration to Abyssinia?', o: ["Uthman (RA)", "Ja'far al-Tayyar (RA)", 'Ali (RA)', 'Bilal (RA)'], a: 1 },
+  { q: 'Which companion saw the dream of the Adhan?', o: ['Bilal (RA)', 'Abdullah ibn Zayd (RA)', 'Umar (RA)', 'Abu Bakr (RA)'], a: 1 },
+  { q: 'Who was the first Muadhin (caller to prayer) in Islam?', o: ['Ammar (RA)', 'Bilal al-Habashi (RA)', 'Salman (RA)', 'Abu Huraira (RA)'], a: 1 },
+  { q: 'Who was the youngest daughter of the Prophet ﷺ?', o: ['Zainab (RA)', 'Ruqayyah (RA)', 'Fatima (RA)', 'Umm Kulthum (RA)'], a: 2 },
+  { q: 'What does "Khatam-un-Nabiyyin" mean?', o: ['Leader of Prophets', 'The Final Prophet', 'First Prophet', 'Teacher of Prophets'], a: 1 },
+  { q: 'Which is the shortest surah in the Quran?', o: ['Al-Ikhlas', 'Al-Kawthar', 'Al-Asr', 'Al-Falaq'], a: 1 },
 ];
 
 const SCIENCE_QUIZ = [
-  { q: 'Pani ka chemical formula kya hai?', o: ['CO2', 'H2O', 'NaCl', 'O2'], a: 1 },
-  { q: 'Hawa mein sab se zyada konsi gas pai jati hai?', o: ['Oxygen', 'Nitrogen', 'Carbon Dioxide', 'Hydrogen'], a: 1 },
-  { q: 'Suraj ke sab se qareeb konsa sayara (planet) hai?', o: ['Venus', 'Mercury', 'Mars', 'Earth'], a: 1 },
-  { q: 'Insani jism ka sab se bara organ konsa hai?', o: ['Liver', 'Heart', 'Skin (Jild)', 'Brain'], a: 2 },
-  { q: 'Light ki raftaar (speed of light) kitni hai?', o: ['300,000 km/s', '150,000 km/s', '50,000 km/s', '1,000 km/s'], a: 0 },
-  { q: 'Insani jism mein kitni haddiyan (bones) hoti hain?', o: ['180', '206', '250', '300'], a: 1 },
-  { q: 'Suraj mein energy kis process se banti hai?', o: ['Nuclear Fission', 'Nuclear Fusion', 'Combustion', 'Photosynthesis'], a: 1 },
-  { q: 'Plant cell mein photosynthesis kahan hoti hai?', o: ['Mitochondria', 'Chloroplast', 'Nucleus', 'Ribosome'], a: 1 },
-  { q: 'Zameen ka natural satellite konsa hai?', o: ['Moon (Chand)', 'Mars', 'Titan', 'Europa'], a: 0 },
-  { q: 'Gravity kis science-daan ne daryaft ki?', o: ['Albert Einstein', 'Isaac Newton', 'Galileo', 'Nikola Tesla'], a: 1 },
+  { q: 'What is the chemical formula of water?', o: ['CO2', 'H2O', 'NaCl', 'O2'], a: 1 },
+  { q: 'Which gas makes up the largest part of Earth’s atmosphere?', o: ['Oxygen', 'Nitrogen', 'Carbon Dioxide', 'Hydrogen'], a: 1 },
+  { q: 'Which planet is closest to the Sun?', o: ['Venus', 'Mercury', 'Mars', 'Earth'], a: 1 },
+  { q: 'What is the largest organ of the human body?', o: ['Liver', 'Heart', 'Skin', 'Brain'], a: 2 },
+  { q: 'What is the approximate speed of light in a vacuum?', o: ['300,000 km/s', '150,000 km/s', '50,000 km/s', '1,000 km/s'], a: 0 },
+  { q: 'How many bones are in an adult human body?', o: ['180', '206', '250', '300'], a: 1 },
+  { q: 'What process powers the Sun?', o: ['Nuclear Fission', 'Nuclear Fusion', 'Combustion', 'Photosynthesis'], a: 1 },
+  { q: 'Where does photosynthesis occur in a plant cell?', o: ['Mitochondria', 'Chloroplast', 'Nucleus', 'Ribosome'], a: 1 },
+  { q: "What is Earth's natural satellite?", o: ['The Moon', 'Mars', 'Titan', 'Europa'], a: 0 },
+  { q: 'Which scientist formulated the law of universal gravitation?', o: ['Albert Einstein', 'Isaac Newton', 'Galileo', 'Nikola Tesla'], a: 1 },
 ];
 
 const HIFZ_AYAHS = [
-  { ar: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', ur: 'Allah ke naam se jo bara Meherban nihayat Rehem wala hai', ref: 'Al-Fatiha 1:1' },
-  { ar: 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ', ur: 'Sab tareef Allah ke liye jo tamam jahanon ka Rab hai', ref: 'Al-Fatiha 1:2' },
-  { ar: 'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ', ur: 'Hum teri hi ibadat karte hain aur tujh hi se madad mangte hain', ref: 'Al-Fatiha 1:5' },
-  { ar: 'قُلْ هُوَ اللَّهُ أَحَدٌ', ur: 'Keh dijiye: Woh Allah hai, Aik hai', ref: 'Al-Ikhlas 112:1' },
-  { ar: 'اللَّهُ الصَّمَدُ', ur: 'Allah be-niyaz hai', ref: 'Al-Ikhlas 112:2' },
-  { ar: 'لَمْ يَلِدْ وَلَمْ يُولَدْ', ur: 'Na us ne kisi ko jana aur na woh jana gaya', ref: 'Al-Ikhlas 112:3' },
-  { ar: 'وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ', ur: 'Aur us ka koi humsar nahi', ref: 'Al-Ikhlas 112:4' },
-  { ar: 'إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ', ur: 'Beshak hum ne aap ko Kawthar ata kiya', ref: 'Al-Kawthar 108:1' },
-  { ar: 'فَصَلِّ لِرَبِّكَ وَانْحَرْ', ur: 'Pas apne Rab ke liye namaz parhiye aur qurbani kijiye', ref: 'Al-Kawthar 108:2' },
-  { ar: 'إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ', ur: 'Beshak aap ka dushman hi be-nam-o-nishan rahega', ref: 'Al-Kawthar 108:3' },
-  { ar: 'وَالْعَصْرِ', ur: 'Qasam hai zamane ki', ref: 'Al-Asr 103:1' },
-  { ar: 'إِنَّ الْإِنسَانَ لَفِي خُسْرٍ', ur: 'Beshak insan khasare mein hai', ref: 'Al-Asr 103:2' },
-  { ar: 'إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ', ur: 'Siwa un ke jo iman laye aur naik amal kiye', ref: 'Al-Asr 103:3' },
-  { ar: 'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ', ur: 'Keh dijiye: Main subah ke Rab ki panah mangta hun', ref: 'Al-Falaq 113:1' },
-  { ar: 'قُلْ أَعُوذُ بِرَبِّ النَّاسِ', ur: 'Keh dijiye: Main logon ke Rab ki panah mangta hun', ref: 'An-Nas 114:1' },
-  { ar: 'مَلِكِ النَّاسِ', ur: '(Woh jo) logon ka Badshah hai', ref: 'An-Nas 114:2' },
-  { ar: 'إِنَّ اللَّهَ مَعَ الصَّابِرِينَ', ur: 'Beshak Allah sabr karne walon ke sath hai', ref: 'Al-Baqarah 2:153' },
-  { ar: 'فَاذْكُرُونِي أَذْكُرْكُمْ', ur: 'Tum mujhe yaad karo, main tumhein yaad karunga', ref: 'Al-Baqarah 2:152' },
-  { ar: 'وَهُوَ مَعَكُمْ أَيْنَ مَا كُنتُمْ', ur: 'Aur woh tumhare sath hai jahan bhi tum ho', ref: 'Al-Hadid 57:4' },
-  { ar: 'إِنَّ اللَّهَ يُحِبُّ الْمُحْسِنِينَ', ur: 'Beshak Allah ehsan karne walon se mohabbat karta hai', ref: 'Al-Baqarah 2:195' },
-  { ar: 'وَقُل رَّبِّ زِدْنِي عِلْمًا', ur: 'Aur kaho: Aye mere Rab, mere ilm mein izafa farma', ref: 'Ta-Ha 20:114' },
-  { ar: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً', ur: 'Aye hamare Rab, hamein duniya mein bhalai ata farma', ref: 'Al-Baqarah 2:201' },
-  { ar: 'وَأَقِيمُوا الصَّلَاةَ', ur: 'Aur namaz qaim karo', ref: 'Al-Baqarah 2:43' },
-  { ar: 'إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ', ur: 'Beshak namaz behayai aur buri baton se rokti hai', ref: 'Al-Ankabut 29:45' },
-  { ar: 'وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا', ur: 'Jo Allah se darta hai, Allah us ke liye (mushkil se) nikalne ka rasta bana deta hai', ref: 'At-Talaq 65:2' },
-  { ar: 'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا', ur: 'Pas beshak tangi ke sath asani hai', ref: 'Ash-Sharh 94:5' },
-  { ar: 'إِنَّ مَعَ الْعُسْرِ يُسْرًا', ur: 'Beshak tangi ke sath asani hai', ref: 'Ash-Sharh 94:6' },
-  { ar: 'وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ', ur: 'Aur anqareeb tumhara Rab tumhein (itna) dega ke tum raazi ho jaoge', ref: 'Ad-Duha 93:5' },
-  { ar: 'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ', ur: 'Yaad rakho! Allah ke zikr se hi dilon ko itminan milta hai', ref: 'Ar-Rad 13:28' },
-  { ar: 'أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَابِ الْفِيلِ', ur: 'Kya tum ne nahi dekha ke tumhare Rab ne hathi walon ke sath kya kiya', ref: 'Al-Fil 105:1' },
+  { ar: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', ur: 'In the name of Allah, the Entirely Merciful, the Especially Merciful.', ref: 'Al-Fatiha 1:1' },
+  { ar: 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ', ur: 'All praise is due to Allah, Lord of the worlds.', ref: 'Al-Fatiha 1:2' },
+  { ar: 'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ', ur: 'It is You we worship and You we ask for help.', ref: 'Al-Fatiha 1:5' },
+  { ar: 'قُلْ هُوَ اللَّهُ أَحَدٌ', ur: 'Say: He is Allah, the One.', ref: 'Al-Ikhlas 112:1' },
+  { ar: 'اللَّهُ الصَّمَدُ', ur: 'Allah, the Eternal Refuge.', ref: 'Al-Ikhlas 112:2' },
+  { ar: 'لَمْ يَلِدْ وَلَمْ يُولَدْ', ur: 'He neither begets nor is born.', ref: 'Al-Ikhlas 112:3' },
+  { ar: 'وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ', ur: 'And there is none comparable to Him.', ref: 'Al-Ikhlas 112:4' },
+  { ar: 'إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ', ur: 'Indeed, We have granted you al-Kawthar.', ref: 'Al-Kawthar 108:1' },
+  { ar: 'فَصَلِّ لِرَبِّكَ وَانْحَرْ', ur: 'So pray to your Lord and sacrifice.', ref: 'Al-Kawthar 108:2' },
+  { ar: 'إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ', ur: 'Indeed, your enemy is the one cut off.', ref: 'Al-Kawthar 108:3' },
+  { ar: 'وَالْعَصْرِ', ur: 'By time,', ref: 'Al-Asr 103:1' },
+  { ar: 'إِنَّ الْإِنسَانَ لَفِي خُسْرٍ', ur: 'Indeed, mankind is in loss,', ref: 'Al-Asr 103:2' },
+  { ar: 'إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ', ur: 'Except for those who have believed and done righteous deeds.', ref: 'Al-Asr 103:3' },
+  { ar: 'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ', ur: 'Say: I seek refuge in the Lord of daybreak.', ref: 'Al-Falaq 113:1' },
+  { ar: 'قُلْ أَعُوذُ بِرَبِّ النَّاسِ', ur: 'Say: I seek refuge in the Lord of mankind.', ref: 'An-Nas 114:1' },
+  { ar: 'مَلِكِ النَّاسِ', ur: 'The Sovereign of mankind.', ref: 'An-Nas 114:2' },
+  { ar: 'إِنَّ اللَّهَ مَعَ الصَّابِرِينَ', ur: 'Indeed, Allah is with the patient.', ref: 'Al-Baqarah 2:153' },
+  { ar: 'فَاذْكُرُونِي أَذْكُرْكُمْ', ur: 'So remember Me; I will remember you.', ref: 'Al-Baqarah 2:152' },
+  { ar: 'وَهُوَ مَعَكُمْ أَيْنَ مَا كُنتُمْ', ur: 'And He is with you wherever you are.', ref: 'Al-Hadid 57:4' },
+  { ar: 'إِنَّ اللَّهَ يُحِبُّ الْمُحْسِنِينَ', ur: 'Indeed, Allah loves the doers of good.', ref: 'Al-Baqarah 2:195' },
+  { ar: 'وَقُل رَّبِّ زِدْنِي عِلْمًا', ur: 'And say: My Lord, increase me in knowledge.', ref: 'Ta-Ha 20:114' },
+  { ar: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً', ur: 'Our Lord, grant us good in this world.', ref: 'Al-Baqarah 2:201' },
+  { ar: 'وَأَقِيمُوا الصَّلَاةَ', ur: 'And establish prayer.', ref: 'Al-Baqarah 2:43' },
+  { ar: 'إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ', ur: 'Indeed, prayer prohibits immorality and wrongdoing.', ref: 'Al-Ankabut 29:45' },
+  { ar: 'وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا', ur: 'Whoever fears Allah, He will make a way out for them.', ref: 'At-Talaq 65:2' },
+  { ar: 'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا', ur: 'For indeed, with hardship comes ease.', ref: 'Ash-Sharh 94:5' },
+  { ar: 'إِنَّ مَعَ الْعُسْرِ يُسْرًا', ur: 'Indeed, with hardship comes ease.', ref: 'Ash-Sharh 94:6' },
+  { ar: 'وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ', ur: 'And your Lord will surely give you until you are pleased.', ref: 'Ad-Duha 93:5' },
+  { ar: 'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ', ur: 'Verily, in the remembrance of Allah do hearts find rest.', ref: 'Ar-Rad 13:28' },
+  { ar: 'أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَابِ الْفِيلِ', ur: 'Have you not seen how your Lord dealt with the companions of the elephant?', ref: 'Al-Fil 105:1' },
 ];
 
 const WORDDAY = [
@@ -235,162 +235,162 @@ const WORDDAY = [
 ];
 
 const SPELL_WORDS = [
-  { w: 'beautiful', h: 'khoobsurat (spelling mushkil!)' },
-  { w: 'necessary', h: 'zaroori (c ya s?)' },
-  { w: 'occurrence', h: 'waqia hona (double letters!)' },
-  { w: 'accommodate', h: 'jagah dena (double c, double m)' },
-  { w: 'rhythm', h: 'dhun/leh (koi vowel nahi!)' },
-  { w: 'entrepreneur', h: 'karobari shakhs (French lafz)' },
-  { w: 'colleague', h: 'saathi (kaam par)' },
-  { w: 'definitely', h: 'yaqeenan (a ya i?)' },
-  { w: 'separate', h: 'alag (a ya e?)' },
-  { w: 'receive', h: 'wasool karna (i pehle ya e?)' },
-  { w: 'believe', h: 'yaqeen karna' },
-  { w: 'weird', h: 'ajeeb (e pehle!)' },
-  { w: 'conscience', h: 'zameer' },
-  { w: 'embarrass', h: 'sharminda karna (double r, double s)' },
-  { w: 'maintenance', h: 'dekh-bhaal' },
-  { w: 'questionnaire', h: 'sawalat-nama' },
-  { w: 'vacuum', h: 'khala (double u!)' },
-  { w: 'privilege', h: 'istehqaq' },
-  { w: 'calendar', h: 'jantri (a ya e?)' },
-  { w: 'successful', h: 'kamyab (double s!)' },
-  { w: 'tomorrow', h: 'kal (double r)' },
-  { w: 'occasion', h: 'mauqa (double c, single s)' },
-  { w: 'recommend', h: 'sifarish karna (double m!)' },
-  { w: 'beginning', h: 'shuruaat (double n)' },
-  { w: 'occurred', h: 'waqia hua (double r)' },
-  { w: 'writing', h: 'likhna (e khatm!)' },
-  { w: 'grammar', h: 'qawaid (double m)' },
-  { w: 'knowledge', h: 'ilm (silent k!)' },
-  { w: 'honest', h: 'imaan-daar (silent h!)' },
-  { w: 'hour', h: 'ghanta (silent h!)' },
-  { w: 'psychology', h: 'nafsiyaat (silent p!)' },
-  { w: 'knife', h: 'chhuri (silent k!)' },
-  { w: 'island', h: 'jazeera (silent s!)' },
-  { w: 'debt', h: 'qarz (silent b!)' },
-  { w: 'subtle', h: 'bareek (silent b!)' },
-  { w: 'foreign', h: 'ghair-mulki (g pehle!)' },
-  { w: 'weight', h: 'wazan (e pehle!)' },
-  { w: 'height', h: 'oonchai (e pehle!)' },
-  { w: 'leisure', h: 'fursat' },
-  { w: 'seize', h: 'qabza karna' },
-  { w: 'their', h: 'un ka (e pehle!)' },
-  { w: 'there', h: 'wahan' },
-  { w: "they're", h: 'woh hain (apostrophe!)' },
-  { w: 'your', h: 'tumhara' },
-  { w: "you're", h: 'tum ho (apostrophe!)' },
-  { w: 'its', h: 'is ka (koi apostrophe nahi!)' },
-  { w: "it's", h: 'yeh hai (apostrophe!)' },
-  { w: 'than', h: 'se (mawazna)' },
-  { w: 'then', h: 'phir (waqt)' },
-  { w: 'lose', h: 'khona (single o!)' },
+  { w: 'beautiful', h: 'lovely or pleasing (tricky vowels!)' },
+  { w: 'necessary', h: 'essential / required (one c, double s)' },
+  { w: 'occurrence', h: 'an event or incident (double c, double r)' },
+  { w: 'accommodate', h: 'to provide space for (double c, double m)' },
+  { w: 'rhythm', h: 'musical beat / flow (no standard vowels!)' },
+  { w: 'entrepreneur', h: 'business founder (French origin)' },
+  { w: 'colleague', h: 'coworker / teammate' },
+  { w: 'definitely', h: 'certainly / without doubt (i, not a!)' },
+  { w: 'separate', h: 'split apart (par, not per!)' },
+  { w: 'receive', h: 'to get something (e before i after c)' },
+  { w: 'believe', h: 'to accept as true (i before e)' },
+  { w: 'weird', h: 'strange / unusual (e before i!)' },
+  { w: 'conscience', h: 'inner sense of right and wrong' },
+  { w: 'embarrass', h: 'make someone feel awkward (double r, double s)' },
+  { w: 'maintenance', h: 'upkeep / regular repair' },
+  { w: 'questionnaire', h: 'a written list of survey questions' },
+  { w: 'vacuum', h: 'empty space / suction cleaner (double u!)' },
+  { w: 'privilege', h: 'special right or advantage' },
+  { w: 'calendar', h: 'chart of days and months (ends in -ar)' },
+  { w: 'successful', h: 'achieving a goal (double c, double s)' },
+  { w: 'tomorrow', h: 'the day after today (one m, double r)' },
+  { w: 'occasion', h: 'special event (double c, single s)' },
+  { w: 'recommend', h: 'suggest as good (one c, double m)' },
+  { w: 'beginning', h: 'the start of something (double n)' },
+  { w: 'occurred', h: 'happened in the past (double c, double r)' },
+  { w: 'writing', h: 'putting words on paper (drop the e!)' },
+  { w: 'grammar', h: 'rules of a language (double m, ends in -ar)' },
+  { w: 'knowledge', h: 'understanding / learning (silent k!)' },
+  { w: 'honest', h: 'truthful and sincere (silent h!)' },
+  { w: 'hour', h: '60 minutes (silent h!)' },
+  { w: 'psychology', h: 'study of the mind (silent p!)' },
+  { w: 'knife', h: 'cutting blade (silent k!)' },
+  { w: 'island', h: 'land surrounded by water (silent s!)' },
+  { w: 'debt', h: 'money owed (silent b!)' },
+  { w: 'subtle', h: 'delicate / understated (silent b!)' },
+  { w: 'foreign', h: 'from another country (silent g!)' },
+  { w: 'weight', h: 'how heavy something is (e before i!)' },
+  { w: 'height', h: 'how tall something is (e before i!)' },
+  { w: 'leisure', h: 'free time / relaxation' },
+  { w: 'seize', h: 'grab or take hold of suddenly' },
+  { w: 'their', h: 'belonging to them (e before i!)' },
+  { w: 'there', h: 'in that place' },
+  { w: "they're", h: 'contraction of they are (apostrophe!)' },
+  { w: 'your', h: 'belonging to you' },
+  { w: "you're", h: 'contraction of you are (apostrophe!)' },
+  { w: 'its', h: 'belonging to it (no apostrophe!)' },
+  { w: "it's", h: 'contraction of it is (apostrophe!)' },
+  { w: 'than', h: 'used for comparisons' },
+  { w: 'then', h: 'refers to time / next' },
+  { w: 'lose', h: 'opposite of win (single o!)' },
 ];
 
 const SCIENCE_FACTS = [
-  'Insani dimagh mein takreeban 86 billion neurons hote hain.',
-  'Roshni ki raftar 299,792 km/sec hai — duniya ki tez tareen cheez.',
-  'Paani ka chemical formula H2O hai: 2 hydrogen + 1 oxygen.',
-  'Insani jism ka 60% hissa paani hai.',
-  'Dil ek din mein takreeban 100,000 baar dharkta hai.',
-  'Haddiyan steel se 5 guna zyada mazboot hoti hain (wazan ke lehaz se).',
-  'Chand zameen se har saal 3.8 cm door hota ja raha hai.',
-  'Suraj zameen se 109 guna bara hai (diameter mein).',
-  'Ek bijli ki garaj (lightning) suraj ki satah se 5 guna zyada garam hoti hai.',
-  'Shahad (honey) kabhi kharab nahi hota — 3000 saal purana shahad bhi khane layak mila hai.',
-  'Octopus ke 3 dil aur 9 dimagh hote hain.',
-  'Jellyfish ka dimagh nahi hota.',
-  'Cheentiyan (ants) apne wazan se 50 guna zyada utha sakti hain.',
-  'Madhumakkhi (bee) ek second mein 200 baar par pharpharati hai.',
-  'Insan ki naak 1 trillion khushbuon mein farq kar sakti hai.',
-  'Zuban ka print har insan ka alag hota hai — jaise fingerprints.',
-  'DNA agar khola jaye to 2 meter lamba hota hai — har cell mein!',
-  'Zameen ki umr takreeban 4.5 billion saal hai.',
-  'Mount Everest har saal 4 mm ooncha ho raha hai.',
-  'Samandar ki sab se gehri jagah Mariana Trench hai — 11 km gehri.',
-  'Neem ke darakht ko "village pharmacy" kehte hain — 200+ bimariyon mein faida.',
-  'Vitamin C ki kami se scurvy bimari hoti hai.',
-  'Hawa mein 78% nitrogen aur 21% oxygen hai.',
-  'Ozone layer suraj ki khatarnak UV rays rokti hai.',
-  'Paani 100°C par ubalta hai (samandari satah par).',
-  'Baraf paani par tairti hai kyun ke us ki density kam hoti hai.',
-  'Insani aankh 10 million rangon mein farq kar sakti hai.',
-  'Kaan ki sab se chhoti haddi stapes hai — sirf 3 mm.',
-  'Bachche 300 haddiyon ke sath paida hote hain, bare 206 reh jati hain.',
-  'Nakhun (nails) haddiyon ki tarah keratin se bante hain.',
-  'Baal har mahine takreeban 1.25 cm barhte hain.',
-  'Sone ke doran dimagh din se zyada active hota hai (kuch hisson mein).',
-  'Insan apni zindagi ka 1/3 hissa sote hue guzarta hai.',
-  'Coffee mein caffeine dimagh ko jagaye rakhta hai — adenosine block kar ke.',
-  'Chaye (tea) duniya ka paani ke baad sab se zyada piya jane wala mashroob hai.',
-  'Chawal (rice) duniya ki aadhi abadi ki bunyadi ghiza hai.',
-  'Aalu (potato) zameen ke neeche ugta hai — stem tuber hai.',
-  'Tamatar phal (fruit) hai, sabzi nahi — botanical lehaz se.',
-  'Kela (banana) berry hai — scientific lehaz se!',
-  'Strawberry ka beej bahar hota hai — wahid phal.',
-  'Seb (apple) paani par tairta hai — 25% hawa hoti hai us mein.',
-  'Gajar (carrot) pehle جامنی rang ki hoti thin — narangi Dutch ne banai.',
-  'Pyaz katne se aansu is liye aate hain ke sulfur compounds nikalte hain.',
-  'Lehsan (garlic) natural antibiotic hai.',
-  'Adrak (ginger) ulti/matli mein faida deta hai.',
-  'Haldi (turmeric) mein curcumin hai — sozish kam karta hai.',
-  'Doodh mein calcium haddiyon ke liye zaroori hai.',
-  'Anda (egg) mein protein ka behtareen zariya hai.',
-  'Machhli (fish) mein omega-3 dimagh ke liye mufeed hai.',
-  'Khajoor (dates) mein iron aur fiber bharpoor hai.',
-  'Anar (pomegranate) mein antioxidants seb se 3 guna zyada.',
-  'Zaitoon ka tel (olive oil) dil ke liye sab se acha tel hai.',
-  'Cheeni zyada khane se diabetes ka khatra barhta hai.',
-  'Namak zyada khane se blood pressure barhta hai.',
-  'Roz 30 minute walk dil ki bimari ka khatra 35% kam karti hai.',
-  'Hasna (laughter) natural painkiller hai — endorphins nikalte hain.',
-  'Tanao (stress) se baal safed hote hain — research se sabit.',
-  'Mobile ki neeli roshni (blue light) neend kharab karti hai.',
-  '8 ghante ki neend bade dimagh ke liye zaroori hai.',
-  'Paani kam peene se sar dard hota hai.',
-  'Dhoop se vitamin D milta hai — subah ki dhoop behtareen.',
-  'Zameen suraj ke gird 107,000 km/hour ki raftar se ghoomti hai.',
-  'Ek din mein zameen apne mehwar par ek chakkar lagati hai.',
-  'Chand ki roshni suraj ki munaqqas (reflected) roshni hai.',
-  'Sitare (stars) apni roshni khud paida karte hain — fusion se.',
-  'Suraj ek sitara hai — darmiyani size ka.',
-  'Kehkashan (Milky Way) mein 100 billion sitare hain.',
-  'Black hole ki gravity itni tez ke roshni bhi nahi nikal sakti.',
-  'Mars ko "Red Planet" kehte hain — iron oxide ki wajah se.',
-  'Venus sab se garam sayyara hai — 465°C.',
-  'Saturn ke gird khubsurat rings hain — baraf aur pathar ke.',
-  'Jupiter sab se bara sayyara hai — 1300 zameenen sama jayen.',
-  'Budh (Mercury) suraj ke sab se qareeb sayyara hai.',
-  'Neptune sab se tez hawaon wala sayyara hai — 2100 km/h.',
-  'Zameen wahid sayyara hai jahan zindagi sabit hai.',
-  'Oxygen ke baghair insan sirf 3 minute zinda reh sakta hai.',
-  'Paani ke baghair 3 din, khane ke baghair 3 hafte — survival rule.',
-  'Insani khoon 4 groups mein: A, B, AB, O.',
-  'O-negative universal donor hai.',
-  'AB-positive universal receiver hai.',
-  'Platelets khoon jamne (clotting) mein madad karte hain.',
-  'White blood cells bimari se larte hain.',
-  'Hemoglobin khoon ko surkh rang deta hai — iron ki wajah se.',
-  'Gurde (kidneys) roz 180 liter khoon filter karte hain.',
-  'Jigar (liver) jism ka sab se bara internal organ hai.',
-  'Phephre (lungs) mein 300 million hawa ki theliyan hain.',
-  'Ek chheenk (sneeze) 160 km/h ki raftar se nikalti hai.',
-  'Khansi (cough) جراثیم ko bahar nikalne ka qudrati tareeqa hai.',
-  'Bukhar (fever) jism ka جراثیم se larne ka hathiyar hai.',
-  'Antibiotics virus par asar nahi karte — sirf bacteria par.',
-  'Vaccine bemari se pehle hifazat deta hai.',
-  'Penicillin pehli antibiotic thi — 1928 mein Alexander Fleming ne daryaft ki.',
-  'X-ray 1895 mein Röntgen ne daryaft kiye.',
-  'Gravity ko Newton ne seb girne se samjha — 1687.',
-  'Einstein ka E=mc² duniya ka mashhoor tareen formula hai.',
-  'Bijli (electricity) electrons ke bahao ka naam hai.',
-  'Magnet ke hamesha 2 poles hote hain — north aur south.',
-  'Awaaz ki raftar hawa mein 343 m/sec hai.',
-  'Khala (vacuum) mein awaaz safar nahi kar sakti.',
-  'Rang (colors) roshni ki mukhtalif wavelengths hain.',
-  'Qaus-e-qaza (rainbow) suraj ki roshni aur baarish ke qatron se banta hai.',
-  'Baraf ka tukra (snowflake) hamesha 6 konon wala hota hai.',
-  'Registan mein din garam, raat thandi — ret garmi jaldi chhorti hai.',
+  'The human brain contains roughly 86 billion neurons.',
+  'Light travels at 299,792 km/s — the fastest thing in the universe.',
+  'Water’s chemical formula is H2O: two hydrogen atoms and one oxygen atom.',
+  'About 60% of the adult human body is made of water.',
+  'The human heart beats around 100,000 times every day.',
+  'Bone is about five times stronger than steel, pound for pound.',
+  'The Moon is drifting about 3.8 cm farther away from Earth every year.',
+  'The Sun is 109 times wider than Earth in diameter.',
+  'A bolt of lightning is about five times hotter than the surface of the Sun.',
+  'Natural honey never spoils — 3,000-year-old edible honey has been found in tombs.',
+  'An octopus has 3 hearts and 9 brains.',
+  'Jellyfish have no brain at all.',
+  'Ants can lift up to 50 times their own body weight.',
+  'Honeybees flap their wings about 200 times per second.',
+  'The human nose can distinguish over 1 trillion different scents.',
+  'Every person has a unique tongue print, just like fingerprints.',
+  'If uncoiled, the DNA in a single human cell stretches about 2 meters.',
+  'Earth is approximately 4.5 billion years old.',
+  'Mount Everest grows about 4 mm taller each year due to tectonic uplift.',
+  'The deepest point in the ocean is the Mariana Trench, around 11 km deep.',
+  'Neem is called the "village pharmacy" for its wide traditional medicinal uses.',
+  'Vitamin C deficiency causes scurvy.',
+  'Earth’s air is about 78% nitrogen and 21% oxygen.',
+  'The ozone layer blocks harmful ultraviolet (UV) rays from the Sun.',
+  'Pure water boils at 100°C at standard sea-level pressure.',
+  'Ice floats on water because it is less dense than liquid water.',
+  'The human eye can distinguish roughly 10 million colors.',
+  'The smallest bone in the body is the stapes in the ear, only about 3 mm long.',
+  'Babies are born with about 300 bones, which fuse into 206 in adulthood.',
+  'Fingernails are made of keratin, a tough structural protein.',
+  'Human hair grows about 1.25 cm per month on average.',
+  'Parts of the brain are more active during REM sleep than when awake.',
+  'Humans spend roughly one-third of their lives sleeping.',
+  'Caffeine keeps you alert by blocking adenosine receptors in the brain.',
+  'Tea is the second most consumed drink in the world after water.',
+  'Rice is a staple food for more than half of the world’s population.',
+  'Potatoes grow underground and are classified as stem tubers.',
+  'Botanically, a tomato is a fruit, not a vegetable.',
+  'Scientifically, a banana is classified as a berry.',
+  'Strawberries are the only fruit with seeds on the outside.',
+  'Apples float in water because roughly 25% of their volume is air.',
+  'Carrots were originally purple before orange varieties were bred in the Netherlands.',
+  'Chopping onions releases sulfur compounds that irritate the eyes and cause tears.',
+  'Garlic has natural antibacterial properties.',
+  'Ginger helps relieve nausea and motion sickness.',
+  'Turmeric contains curcumin, which has strong anti-inflammatory properties.',
+  'Milk is a major dietary source of calcium for strong bones.',
+  'Eggs are one of the most complete sources of dietary protein.',
+  'Oily fish are rich in omega-3 fatty acids, which support brain health.',
+  'Dates are rich in natural fiber, potassium, and iron.',
+  'Pomegranates contain roughly three times more antioxidants than green tea.',
+  'Extra-virgin olive oil is widely recognized as a heart-healthy fat.',
+  'Excessive added sugar intake raises the risk of type 2 diabetes.',
+  'Too much dietary sodium can raise blood pressure.',
+  'Walking 30 minutes a day significantly lowers the risk of heart disease.',
+  'Laughter triggers endorphins, acting as a natural painkiller.',
+  'Chronic stress has been scientifically linked to premature graying of hair.',
+  'Blue light from screens at night can suppress melatonin and disrupt sleep.',
+  'Adults generally need 7–9 hours of sleep for optimal brain function.',
+  'Dehydration is a very common trigger for headaches.',
+  'Morning sunlight helps the body synthesize Vitamin D.',
+  'Earth orbits the Sun at roughly 107,000 km/h.',
+  'Earth completes one rotation on its axis roughly every 24 hours.',
+  'Moonlight is actually sunlight reflected off the Moon’s surface.',
+  'Stars generate their own light through nuclear fusion.',
+  'The Sun is a medium-sized star (yellow dwarf).',
+  'The Milky Way galaxy contains over 100 billion stars.',
+  'A black hole’s gravity is so strong that not even light can escape.',
+  'Mars is called the "Red Planet" because of iron oxide dust on its surface.',
+  'Venus is the hottest planet in our solar system at around 465°C.',
+  'Saturn’s famous rings are made mostly of ice and rock particles.',
+  'Jupiter is the largest planet in our solar system — over 1,300 Earths could fit inside it.',
+  'Mercury is the closest planet to the Sun.',
+  'Neptune has the fastest winds in the solar system, reaching 2,100 km/h.',
+  'Earth is the only known planet confirmed to support life.',
+  'Without oxygen, a human can typically survive only about 3 minutes.',
+  'Survival rule of threes: 3 minutes without air, 3 days without water, 3 weeks without food.',
+  'Human blood is classified into 4 main groups: A, B, AB, and O.',
+  'O-negative is the universal red-cell blood donor.',
+  'AB-positive is the universal red-cell blood recipient.',
+  'Platelets help blood clot to stop bleeding.',
+  'White blood cells defend the body against infections.',
+  'Hemoglobin uses iron to carry oxygen and gives blood its red color.',
+  'Healthy kidneys filter roughly 180 liters of blood fluid each day.',
+  'The liver is the largest internal organ in the human body.',
+  'Human lungs contain around 300 million tiny air sacs called alveoli.',
+  'A sneeze can expel droplets at speeds up to 160 km/h.',
+  'Coughing is a natural reflex to clear germs and irritants from the airways.',
+  'Fever is part of the body’s immune response to fight infections.',
+  'Antibiotics treat bacterial infections, not viruses.',
+  'Vaccines train the immune system before a disease strikes.',
+  'Penicillin, the first antibiotic, was discovered by Alexander Fleming in 1928.',
+  'X-rays were discovered by Wilhelm Röntgen in 1895.',
+  'Isaac Newton published his law of universal gravitation in 1687.',
+  'Albert Einstein’s E=mc² shows the equivalence of mass and energy.',
+  'Electricity is the flow of electric charge, usually carried by electrons.',
+  'Every magnet has two poles: north and south.',
+  'The speed of sound in dry air at 20°C is about 343 m/s.',
+  'Sound cannot travel through a vacuum because it needs a medium.',
+  'Different colors correspond to different wavelengths of visible light.',
+  'Rainbows form when sunlight refracts and reflects inside water droplets.',
+  'Snowflakes naturally form six-sided hexagonal crystal structures.',
+  'Deserts are hot by day and cold at night because dry sand loses heat quickly.',
 ];
 
 // ---------------- Hijri (Kuwaiti algorithm) ----------------
@@ -448,7 +448,7 @@ function qiblaBearing(lat1, lon1) {
   let deg = Math.atan2(x, y) * 180 / Math.PI;
   return (deg + 360) % 360;
 }
-const WINDS = ['Shamal (N)', 'Shamal-Shamal-Mashriq (NNE)', 'Shamal-Mashriq (NE)', 'Mashriq-Shamal-Mashriq (ENE)', 'Mashriq (E)', 'Mashriq-Junub-Mashriq (ESE)', 'Junub-Mashriq (SE)', 'Junub-Junub-Mashriq (SSE)', 'Junub (S)', 'Junub-Junub-Maghrib (SSW)', 'Junub-Maghrib (SW)', 'Maghrib-Junub-Maghrib (WSW)', 'Maghrib (W)', 'Maghrib-Shamal-Maghrib (WNW)', 'Shamal-Maghrib (NW)', 'Shamal-Shamal-Maghrib (NNW)'];
+const WINDS = ['N (North)', 'NNE', 'NE (Northeast)', 'ENE', 'E (East)', 'ESE', 'SE (Southeast)', 'SSE', 'S (South)', 'SSW', 'SW (Southwest)', 'WSW', 'W (West)', 'WNW', 'NW (Northwest)', 'NNW'];
 
 async function randomHadithText() {
   const books = [
@@ -460,81 +460,81 @@ async function randomHadithText() {
     try {
       const [bk, mx] = books[Math.floor(Math.random() * books.length)];
       const h = await getHadith(bk, 1 + Math.floor(Math.random() * mx));
-      const body = h.urdu || h.english || h.arabic || '';
+      const body = h.english || h.urdu || h.arabic || '';
       if (body) return { title: h.book, number: h.number, body };
     } catch (e) { lastErr = e; }
   }
   // built-in fallback (famous, authentic)
   return {
     title: 'Sahih al-Bukhari', number: 1,
-    body: 'Beshak aamaal ka daromadar niyyaton par hai, aur har shakhs ke liye wohi hai jis ki us ne niyyat ki. (Innamal aamaalu bin-niyyaat)',
+    body: 'Actions are judged by intentions, and every person will get what they intended.',
   };
 }
 
 const HADITH_BOOKS_FALLBACK = null;
 
-const HAJJ_GUIDE = `🕋 *HAJJ — Step by Step Guide*
+const HAJJ_GUIDE = `🕋 *HAJJ — Step-by-Step Guide*
 
-*1. Ihram (8 Zil-Hajj)*
-Meeqat se ghusl, 2 safed chadrein (mard), niyyat + Talbiyah: "Labbaik Allahumma Labbaik..."
+*1. Ihram (8 Dhu al-Hijjah)*
+Ghusl before Meeqat, two white sheets (for men), make intention + Talbiyah: "Labbaik Allahumma Labbaik..."
 
-*2. Tawaf-e-Qudum*
-Khana-e-Kaaba ke 7 chakkar (counter-clockwise), har chakkar mein dua. Phir Maqam-e-Ibrahim ke peeche 2 nafl.
+*2. Tawaf al-Qudum*
+7 counter-clockwise circuits around the Kaaba with dua, followed by 2 rak'ah nafl behind Maqam Ibrahim.
 
-*3. Sa'i (Safa-Marwa)*
-Safa se Marwa tak 7 chakkar, tez qadam mardon ke liye sabz nishan par.
+*3. Sa'i (Safa & Marwah)*
+7 laps between Safa and Marwah (men jog briskly between the green markers).
 
-*4. Mina (8 Zil-Hajj raat)*
-Mina mein qiyam, 5 namazein parhna.
+*4. Mina (Night of 8 Dhu al-Hijjah)*
+Stay in Mina and pray the 5 daily prayers.
 
-*5. Arafat (9 Zil-Hajj) — Hajj ka rukn-e-azam*
-Zohar-Asr jama, Wuquf-e-Arafat: dua, istighfar, roza mustahab (ghair-haji ke liye).
+*5. Arafat (9 Dhu al-Hijjah) — Pillar of Hajj*
+Combine Dhuhr & Asr, stand at Arafat making dua and istighfar. Fasting is recommended for non-pilgrims.
 
-*6. Muzdalifah (9 ki raat)*
-Maghrib-Isha jama, khule aasman tale qiyam, 49/70 kankariyan chunna.
+*6. Muzdalifah (Night of 9th)*
+Combine Maghrib & Isha, stay under the open sky, collect 49 or 70 pebbles.
 
-*7. Rami (10-12 Zil-Hajj)*
-10 ko sirf Jamra-e-Aqaba (7 kankariyan), phir Qurbani, phir Halq/Qasr (ihram khul gaya).
+*7. Rami (10–12 Dhu al-Hijjah)*
+On the 10th, stone Jamrat al-Aqabah (7 pebbles), offer sacrifice (Qurbani), then shave/trim hair (exit Ihram).
 
-*8. Tawaf-e-Ziyarat + Wida*
-10-12 ke darmiyan Tawaf-e-Ziyarat + Sa'i, rawangi se pehle Tawaf-e-Wida.
+*8. Tawaf al-Ifadah & Farewell Tawaf*
+Perform Tawaf al-Ifadah + Sa'i (10–12th), and Tawaf al-Wida before departing Makkah.
 
-🤲 Allah sab ko Hajj-e-Mabroor naseeb farmaye. Ameen.`;
+🤲 May Allah accept everyone's Hajj. Ameen.`;
 
-const UMRAH_GUIDE = `🕋 *UMRAH — Mukhtasar Guide*
+const UMRAH_GUIDE = `🕋 *UMRAH — Quick Guide*
 
-*1. Ihram* — Meeqat se niyyat + Talbiyah
-*2. Tawaf* — Kaaba ke 7 chakkar + 2 nafl
-*3. Sa'i* — Safa-Marwa 7 chakkar
-*4. Halq/Qasr* — Sar mundwana ya baal katwana
+*1. Ihram* — Enter Ihram at Meeqat with intention + Talbiyah
+*2. Tawaf* — 7 circuits around the Kaaba + 2 rak'ah nafl
+*3. Sa'i* — 7 laps between Safa and Marwah
+*4. Halq / Qasr* — Shave head or trim hair
 
-✅ Umrah mukammal! Koshish karein ke har step mein dua aur zikr jari rakhein.`;
+✅ Umrah complete! Keep reciting dua and dhikr at every step.`;
 
-const WUDU_STEPS = `💧 *WUDU ka Tareeqa*
+const WUDU_STEPS = `💧 *How to Perform Wudu (Ablution)*
 
-1. Niyyat karein (dil mein irada)
-2. Bismillah parh kar dono hath gatton tak 3 baar dhoyen
-3. 3 baar kulli karein
-4. 3 baar naak mein paani charha kar saaf karein
-5. Poora chehra 3 baar dhoyen (peshani se thori tak)
-6. Dono hath kuhniyon samet 3 baar dhoyen (pehle dayan)
-7. Sar ka masah karein (geele hathon se)
-8. Kanon ka masah karein
-9. Dono paon takhnon samet 3 baar dhoyen (pehle dayan)
+1. Make intention (niyyah) in your heart
+2. Say Bismillah and wash both hands up to the wrists 3 times
+3. Rinse your mouth thoroughly 3 times
+4. Sniff water into your nostrils and blow it out 3 times
+5. Wash your entire face 3 times (forehead to chin)
+6. Wash both arms up to the elbows 3 times (right first)
+7. Wipe your head once with wet hands (Masah)
+8. Wipe the inside and back of your ears once
+9. Wash both feet up to the ankles 3 times (right first)
 
-🤲 Wudu ke baad ki dua parhna mustahab hai.`;
+🤲 Reciting the dua after Wudu is recommended.`;
 
-const GHUSL_STEPS = `🚿 *GHUSL ka Tareeqa*
+const GHUSL_STEPS = `🚿 *How to Perform Ghusl (Ritual Bath)*
 
-1. Niyyat karein (paaki ka irada)
-2. Bismillah parhein, dono hath dhoyen
-3. Sharamgah dhoyen, wudu karein (paon chhor kar)
-4. Sar par 3 baar paani bahayein, balon ki jaron tak pohanchayein
-5. Dayen kandhe par 3 baar, phir bayen par 3 baar paani bahayein
-6. Poore badan par paani bahayein — koi jagah khushk na rahe
-7. Aakhir mein paon dho kar ghusl mukammal karein
+1. Make intention (niyyah) for purification
+2. Say Bismillah and wash both hands
+3. Wash the private parts, then perform Wudu (delay washing feet if desired)
+4. Pour water over your head 3 times, reaching the roots of the hair
+5. Pour water over your right shoulder 3 times, then your left shoulder 3 times
+6. Pour water over your entire body so no spot remains dry
+7. Wash your feet last to complete Ghusl
 
-✅ Ghusl ke faraiz: kulli, naak mein paani, poore badan par paani.`;
+✅ Obligatory acts (Fard): rinse mouth, rinse nose, and wash the entire body.`;
 
 function mathProblem(level) {
   const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -562,14 +562,14 @@ export const HANDLERS = {
   qibla: async (ctx, query) => {
     try {
       const city = (query || '').trim();
-      if (!city) { await send(ctx, `🧭 *Qibla Direction*\n\nIstimal: *${ctx.prefix}qibla <sheher>*\nMisal: *${ctx.prefix}qibla Lahore*`); return; }
+      if (!city) { await send(ctx, `🧭 *Qibla Direction*\n\nUsage: *${ctx.prefix}qibla <city>*\nExample: *${ctx.prefix}qibla Lahore*`); return; }
       const g = await fetchJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`);
       const loc = g?.results?.[0];
-      if (!loc) { await send(ctx, `😕 "${city}" nahi mila. Koi bara sheher likhein, misal: *${ctx.prefix}qibla Karachi*`); return; }
+      if (!loc) { await send(ctx, `😕 "${city}" not found. Try a major city, e.g., *${ctx.prefix}qibla Karachi*`); return; }
       const deg = qiblaBearing(loc.latitude, loc.longitude);
       const wind = WINDS[Math.round(deg / 22.5) % 16];
-      await send(ctx, `🧭 *Qibla Direction — ${loc.name}${loc.country ? ', ' + loc.country : ''}*\n\n📐 *${deg.toFixed(1)}°* — ${wind}\n\n🕋 Kaaba ki taraf munh kar ke namaz parhein. Mobile ka compass calibarate kar lein behtar natije ke liye.`);
-    } catch (e) { await send(ctx, '😟 Qibla maloom nahi ho saka, internet ya sheher ka naam check kar ke dobara try karein.'); }
+      await send(ctx, `🧭 *Qibla Direction — ${loc.name}${loc.country ? ', ' + loc.country : ''}*\n\n📐 *${deg.toFixed(1)}°* — ${wind}\n\n🕋 Face the Kaaba for prayer. Calibrate your phone's compass for best accuracy.`);
+    } catch (e) { await send(ctx, '😟 Could not fetch Qibla direction. Check your connection or city name and try again.'); }
   },
   qibladir: 'qibla',
 
@@ -578,15 +578,15 @@ export const HANDLERS = {
     try {
       const parts = (query || '').trim().split(/\s+/).filter(Boolean);
       if (parts.length < 4) {
-        await send(ctx, `💰 *Zakat Calculator*\n\nIstimal: *${ctx.prefix}zakat <cash> <sona_tola> <chandi_tola> <qarz>*\nSab raqam PKR mein.\nMisal: *${ctx.prefix}zakat 500000 2 5 100000*`);
+        await send(ctx, `💰 *Zakat Calculator*\n\nUsage: *${ctx.prefix}zakat <cash> <gold_tola> <silver_tola> <debts>*\nAll amounts in PKR.\nExample: *${ctx.prefix}zakat 500000 2 5 100000*`);
         return;
       }
       const [cash, goldT, silvT, debts] = parts.map(Number);
       if (parts.some(p => isNaN(Number(p)) || Number(p) < 0)) {
-        await send(ctx, '⚠️ Charon values mein sirf positive numbers likhein.\nMisal: *' + ctx.prefix + 'zakat 500000 2 5 100000*');
+        await send(ctx, '⚠️ Enter positive numbers for all four values.\nExample: *' + ctx.prefix + 'zakat 500000 2 5 100000*');
         return;
       }
-      let goldTola = 285000, silvTola = 3400, src = 'andazan';
+      let goldTola = 285000, silvTola = 3400, src = 'estimated';
       try {
         const csvAu = await fetchText('https://stooq.com/q/l/?s=xauusd&f=sd2t2ohlcv&h&e=csv');
         const csvAg = await fetchText('https://stooq.com/q/l/?s=xagusd&f=sd2t2ohlcv&h&e=csv');
@@ -600,31 +600,31 @@ export const HANDLERS = {
           src = 'live rate';
         }
       } catch (e) { /* fallback rates */ }
-      const nisab = (silvTola / 11.6638) * 612.36; // 612.36g chandi
+      const nisab = (silvTola / 11.6638) * 612.36; // 612.36g silver
       const total = cash + goldT * goldTola + silvT * silvTola - debts;
-      let out = `💰 *Zakat Hisab* (${src})\n\n`;
-      out += `🥇 Sona: ${fmtNum(goldT)} tola × ${fmtNum(Math.round(goldTola))} = *${fmtNum(Math.round(goldT * goldTola))}*\n`;
-      out += `🥈 Chandi: ${fmtNum(silvT)} tola × ${fmtNum(Math.round(silvTola))} = *${fmtNum(Math.round(silvT * silvTola))}*\n`;
-      out += `💵 Cash: *${fmtNum(cash)}*\n➖ Qarz: *${fmtNum(debts)}*\n`;
-      out += `━━━━━━━━━━━━\n📊 Total maal: *${fmtNum(Math.round(Math.max(total, 0)))} PKR*\n📏 Nisab (612g chandi): *${fmtNum(Math.round(nisab))} PKR*\n\n`;
+      let out = `💰 *Zakat Calculation* (${src})\n\n`;
+      out += `🥇 Gold: ${fmtNum(goldT)} tola × ${fmtNum(Math.round(goldTola))} = *${fmtNum(Math.round(goldT * goldTola))}*\n`;
+      out += `🥈 Silver: ${fmtNum(silvT)} tola × ${fmtNum(Math.round(silvTola))} = *${fmtNum(Math.round(silvT * silvTola))}*\n`;
+      out += `💵 Cash: *${fmtNum(cash)}*\n➖ Debts: *${fmtNum(debts)}*\n`;
+      out += `━━━━━━━━━━━━\n📊 Net wealth: *${fmtNum(Math.round(Math.max(total, 0)))} PKR*\n📏 Nisab (612g silver): *${fmtNum(Math.round(nisab))} PKR*\n\n`;
       if (total >= nisab && total > 0) {
-        out += `✅ Zakat wajib hai!\n🕌 *Zakat (2.5%): ${fmtNum(Math.round(total * 0.025))} PKR*`;
+        out += `✅ Zakat is due!\n🕌 *Zakat (2.5%): ${fmtNum(Math.round(total * 0.025))} PKR*`;
       } else {
-        out += `ℹ️ Nisab se kam hai — zakat wajib nahi.\n(Allāh mazeed barkat de. Ameen)`;
+        out += `ℹ️ Below Nisab — Zakat is not due.\n(May Allah bless your wealth. Ameen)`;
       }
       await send(ctx, out);
-    } catch (e) { await send(ctx, '😟 Zakat calculate nahi ho saki, dobara try karein.'); }
+    } catch (e) { await send(ctx, '😟 Could not calculate Zakat. Please try again.'); }
   },
   zakatcalc: 'zakat',
 
   // 3. Hajj / Umrah
   hajj: async (ctx, query) => {
     try { await send(ctx, (/^umrah/i.test((query || '').trim())) ? UMRAH_GUIDE : HAJJ_GUIDE); }
-    catch (e) { await send(ctx, '😟 Guide load nahi ho saki.'); }
+    catch (e) { await send(ctx, '😟 Could not load the guide.'); }
   },
   umrah: async (ctx, query) => {
     try { await send(ctx, UMRAH_GUIDE); }
-    catch (e) { await send(ctx, '😟 Guide load nahi ho saki.'); }
+    catch (e) { await send(ctx, '😟 Could not load the guide.'); }
   },
 
   // 4. Seerah quiz
@@ -641,17 +641,17 @@ export const HANDLERS = {
         const correct = letters[item.a];
         me.played += 1;
         let msg;
-        if (q === correct) { me.score += 1; msg = `✅ *Sahih jawab!* MashaAllah 🌙`; }
-        else msg = `❌ Ghalat. Sahih jawab: *${correct.toUpperCase()} — ${item.o[item.a]}*`;
+        if (q === correct) { me.score += 1; msg = `✅ *Correct!* MashaAllah 🌙`; }
+        else msg = `❌ Incorrect. Correct answer: *${correct.toUpperCase()} — ${item.o[item.a]}*`;
         d.seerah[ctx.sender] = me; saveDeen(d); clearPending(ctx.from);
-        await send(ctx, `${msg}\n\n📊 Aap ka score: *${me.score}/${me.played}*\n\nAgla sawal: *${ctx.prefix}seerah*`);
+        await send(ctx, `${msg}\n\n📊 Your score: *${me.score}/${me.played}*\n\nNext question: *${ctx.prefix}seerah*`);
         return;
       }
       const idx = Math.floor(Math.random() * SEERAH_QUIZ.length);
       const item = SEERAH_QUIZ[idx];
       setPending(ctx.from, { kind: 'seerah', idx });
-      await send(ctx, `🌙 *Seerah Quiz*\n\n❓ ${item.q}\n\nA) ${item.o[0]}\nB) ${item.o[1]}\nC) ${item.o[2]}\nD) ${item.o[3]}\n\nJawab: *${ctx.prefix}seerah a* (ya b/c/d)\n📊 Score: ${me.score}/${me.played}`);
-    } catch (e) { await send(ctx, '😟 Quiz load nahi ho saka, dobara try karein.'); }
+      await send(ctx, `🌙 *Seerah Quiz*\n\n❓ ${item.q}\n\nA) ${item.o[0]}\nB) ${item.o[1]}\nC) ${item.o[2]}\nD) ${item.o[3]}\n\nAnswer: *${ctx.prefix}seerah a* (or b/c/d)\n📊 Score: ${me.score}/${me.played}`);
+    } catch (e) { await send(ctx, '😟 Could not load the quiz. Please try again.'); }
   },
   seerah: 'seerahquiz',
 
@@ -664,17 +664,17 @@ export const HANDLERS = {
       const me = d.hifz[ctx.sender] || { idx: 0 };
       if (q === 'done') {
         me.idx += 1; d.hifz[ctx.sender] = me; saveDeen(d);
-        await send(ctx, `✅ *MashaAllah!* Ayat #${me.idx} yaad ho gayi.\n\n📖 Total yaad: *${me.idx}/${HIFZ_AYAHS.length}*\nAgli ayat: *${ctx.prefix}hifz*`);
+        await send(ctx, `✅ *MashaAllah!* Ayah #${me.idx} memorized.\n\n📖 Total memorized: *${me.idx}/${HIFZ_AYAHS.length}*\nNext ayah: *${ctx.prefix}hifz*`);
         return;
       }
       if (q === 'status') {
-        await send(ctx, `📖 *Hifz Tracker*\n\nYaad ki hui ayaat: *${me.idx}/${HIFZ_AYAHS.length}*\n${me.idx >= HIFZ_AYAHS.length ? '🎉 Mukammal! MashaAllah!' : `Agli: *${ctx.prefix}hifz*`}`);
+        await send(ctx, `📖 *Hifz Tracker*\n\nAyahs memorized: *${me.idx}/${HIFZ_AYAHS.length}*\n${me.idx >= HIFZ_AYAHS.length ? '🎉 Completed! MashaAllah!' : `Next: *${ctx.prefix}hifz*`}`);
         return;
       }
-      if (q) { await send(ctx, `📖 *Hifz*\n\n*${ctx.prefix}hifz* — agli ayat\n*${ctx.prefix}hifz done* — yaad ho gayi\n*${ctx.prefix}hifz status* — progress`); return; }
+      if (q) { await send(ctx, `📖 *Hifz Tracker*\n\n*${ctx.prefix}hifz* — next ayah\n*${ctx.prefix}hifz done* — mark memorized\n*${ctx.prefix}hifz status* — view progress`); return; }
       const ay = HIFZ_AYAHS[me.idx % HIFZ_AYAHS.length];
-      await send(ctx, `📖 *Hifz — Ayat #${(me.idx % HIFZ_AYAHS.length) + 1}*\n\n${ay.ar}\n\n🇵🇰 ${ay.ur}\n📚 _${ay.ref}_\n\nYaad ho jaye to likhein: *${ctx.prefix}hifz done*`);
-    } catch (e) { await send(ctx, '😟 Hifz load nahi ho saka.'); }
+      await send(ctx, `📖 *Hifz — Ayah #${(me.idx % HIFZ_AYAHS.length) + 1}*\n\n${ay.ar}\n\n💬 ${ay.ur}\n📚 _${ay.ref}_\n\nWhen memorized, reply: *${ctx.prefix}hifz done*`);
+    } catch (e) { await send(ctx, '😟 Could not load Hifz tracker.'); }
   },
   memorize: 'hifz',
 
@@ -686,18 +686,18 @@ export const HANDLERS = {
       d.hadithSubs = d.hadithSubs || {};
       if (q === 'on' || q === 'subscribe') {
         d.hadithSubs[ctx.from] = true; saveDeen(d);
-        await send(ctx, '✅ *Daily Hadith ON!* Roz subah 8 baje hadith milegi. Band karne ke liye: *' + ctx.prefix + 'hadithday off*');
+        await send(ctx, '✅ *Daily Hadith ON!* You will receive a Hadith every morning at 8:00 AM. To turn off: *' + ctx.prefix + 'hadithday off*');
         return;
       }
       if (q === 'off' || q === 'unsubscribe') {
         delete d.hadithSubs[ctx.from]; saveDeen(d);
-        await send(ctx, '🔕 Daily Hadith band kar di. Jab chahen *' + ctx.prefix + 'hadithday on* likhein.');
+        await send(ctx, '🔕 Daily Hadith turned off. Re-enable anytime with *' + ctx.prefix + 'hadithday on*.');
         return;
       }
-      if (q) { await send(ctx, `📜 *Hadith of the Day*\n\n*${ctx.prefix}hadithday* — abhi ek hadith\n*${ctx.prefix}hadithday on* — roz subah 8 baje\n*${ctx.prefix}hadithday off* — band karein`); return; }
+      if (q) { await send(ctx, `📜 *Hadith of the Day*\n\n*${ctx.prefix}hadithday* — get a hadith now\n*${ctx.prefix}hadithday on* — daily at 8:00 AM\n*${ctx.prefix}hadithday off* — unsubscribe`); return; }
       const h = await randomHadithText();
-      await send(ctx, `📜 *Hadith of the Day*\n📚 ${h.title} — #${h.number}\n\n${h.body.length > 900 ? h.body.slice(0, 900) + '…' : h.body}\n\nRozana ke liye: *${ctx.prefix}hadithday on*`);
-    } catch (e) { await send(ctx, '😟 Hadith load nahi ho saki, thori der baad try karein.'); }
+      await send(ctx, `📜 *Hadith of the Day*\n📚 ${h.title} — #${h.number}\n\n${h.body.length > 900 ? h.body.slice(0, 900) + '…' : h.body}\n\nSubscribe daily: *${ctx.prefix}hadithday on*`);
+    } catch (e) { await send(ctx, '😟 Could not load Hadith. Please try again shortly.'); }
   },
   dailyhadith: 'hadithday',
 
@@ -705,16 +705,16 @@ export const HANDLERS = {
   hijrical: async (ctx, query) => {
     try {
       const q = (query || '').trim();
-      if (!q) { await send(ctx, `📅 *Hijri Calendar*\n\n*${ctx.prefix}hijrical <YYYY-MM-DD>* — Eeswi se Hijri\n*${ctx.prefix}hijrical h <1447-1-1>* — Hijri se Eeswi\nMisal: *${ctx.prefix}hijrical 2026-10-12*`); return; }
+      if (!q) { await send(ctx, `📅 *Hijri Calendar*\n\n*${ctx.prefix}hijrical <YYYY-MM-DD>* — Gregorian to Hijri\n*${ctx.prefix}hijrical h <1447-1-1>* — Hijri to Gregorian\nExample: *${ctx.prefix}hijrical 2026-10-12*`); return; }
       if (/^h\s/i.test(q)) {
         const m = q.slice(1).trim().match(/^(\d{1,4})-(\d{1,2})-(\d{1,2})$/);
         if (!m) { await send(ctx, `⚠️ Format: *${ctx.prefix}hijrical h 1447-1-1*`); return; }
         const [hy, hm, hd] = [Number(m[1]), Number(m[2]), Number(m[3])];
-        if (hm < 1 || hm > 12 || hd < 1 || hd > 30) { await send(ctx, '⚠️ Hijri mahina 1-12 aur din 1-30 ke darmiyan likhein.'); return; }
+        if (hm < 1 || hm > 12 || hd < 1 || hd > 30) { await send(ctx, '⚠️ Enter a Hijri month between 1–12 and day between 1–30.'); return; }
         const jdn = islamicToJDN(hy, hm, hd);
         const g = jdnToGregorian(jdn);
         const wd = weekdayOfJDN(jdn);
-        await send(ctx, `📅 *Hijri → Eeswi*\n\n🕌 ${hd} ${HIJRI_MONTHS[hm - 1]} ${hy} Hijri\n📆 ${g.y}-${pad2(g.m)}-${pad2(g.d)} Eeswi\n🗓️ Din: ${wd} (${WEEKDAYS_UR[wd]})`);
+        await send(ctx, `📅 *Hijri → Gregorian*\n\n🕌 ${hd} ${HIJRI_MONTHS[hm - 1]} ${hy} AH\n📆 ${g.y}-${pad2(g.m)}-${pad2(g.d)}\n🗓️ Day: ${wd}`);
         return;
       }
       const m = q.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
@@ -723,8 +723,8 @@ export const HANDLERS = {
       const jdn = gregorianToJDN(gy, gm, gd);
       const h = jdnToIslamic(jdn);
       const wd = weekdayOfJDN(jdn);
-      await send(ctx, `📅 *Eeswi → Hijri*\n\n📆 ${gy}-${pad2(gm)}-${pad2(gd)} Eeswi\n🕌 ${h.d} ${HIJRI_MONTHS[h.m - 1]} ${h.y} Hijri\n🗓️ Din: ${wd} (${WEEKDAYS_UR[wd]})`);
-    } catch (e) { await send(ctx, '😟 Tareekh convert nahi ho saki.'); }
+      await send(ctx, `📅 *Gregorian → Hijri*\n\n📆 ${gy}-${pad2(gm)}-${pad2(gd)}\n🕌 ${h.d} ${HIJRI_MONTHS[h.m - 1]} ${h.y} AH\n🗓️ Day: ${wd}`);
+    } catch (e) { await send(ctx, '😟 Could not convert date.'); }
   },
   dateconvert: 'hijrical',
 
@@ -734,32 +734,32 @@ export const HANDLERS = {
       const city = (query || '').trim();
       const h = hijriToday();
       let targetY = h.y;
-      if (h.m < 9) { /* is saal ka Ramadan aana baqi */ }
+      if (h.m < 9) { /* Ramadan later this Hijri year */ }
       else if (h.m === 9) {
         const jdn = islamicToJDN(targetY, 9, 1);
         const g = jdnToGregorian(jdn);
-        await send(ctx, `🌙 *Ramadan Mubarak!* Aap Ramadan ke mahine mein hain.\n\n🕌 Aaj: ${h.d} Ramadan ${h.y} Hijri (${g.y}-${pad2(g.m)}-${pad2(g.d)})`);
+        await send(ctx, `🌙 *Ramadan Mubarak!* We are in the blessed month of Ramadan.\n\n🕌 Today: ${h.d} Ramadan ${h.y} AH (${g.y}-${pad2(g.m)}-${pad2(g.d)})`);
         if (city) {
           try {
             const p = await getPrayerTimes(city);
-            await send(ctx, `⏰ *${p.city} — Sehri/Iftar*\n🌅 Sehri (Fajr): *${p.timings.Fajr}*\n🌇 Iftar (Maghrib): *${p.timings.Maghrib}*`);
-          } catch (e) { await send(ctx, `😕 "${city}" ke auqaat nahi mil sakay.`); }
+            await send(ctx, `⏰ *${p.city} — Suhoor & Iftar*\n🌅 Suhoor ends (Fajr): *${p.timings.Fajr}*\n🌇 Iftar (Maghrib): *${p.timings.Maghrib}*`);
+          } catch (e) { await send(ctx, `😕 Could not find prayer times for "${city}".`); }
         }
         return;
-      } else { targetY = h.y + 1; /* agle Hijri saal ka Ramadan */ }
+      } else { targetY = h.y + 1; /* Ramadan next Hijri year */ }
       const jdnR = islamicToJDN(targetY, 9, 1);
       const gR = jdnToGregorian(jdnR);
       const n = pkNow();
       const days = Math.round((Date.UTC(gR.y, gR.m - 1, gR.d) - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000);
-      let out = `🌙 *Ramadan Countdown*\n\n📅 1 Ramadan ${targetY} Hijri: *${gR.y}-${pad2(gR.m)}-${pad2(gR.d)}*\n⏳ Baqi: *${days} din*\n\n🤲 Allah hamein Ramadan ki barkatein naseeb farmaye.`;
+      let out = `🌙 *Ramadan Countdown*\n\n📅 1 Ramadan ${targetY} AH: *${gR.y}-${pad2(gR.m)}-${pad2(gR.d)}*\n⏳ Remaining: *${days} days*\n\n🤲 May Allah allow us to reach Ramadan and benefit from its blessings.`;
       if (city) {
         try {
           const p = await getPrayerTimes(city);
-          out += `\n\n⏰ *${p.city} — Aaj ke auqaat*\n🌅 Sehri end (Fajr): *${p.timings.Fajr}*\n🌇 Iftar (Maghrib): *${p.timings.Maghrib}*`;
-        } catch (e) { out += `\n\n😕 "${city}" ke auqaat nahi mil sakay.`; }
+          out += `\n\n⏰ *${p.city} — Today's Times*\n🌅 Suhoor ends (Fajr): *${p.timings.Fajr}*\n🌇 Iftar (Maghrib): *${p.timings.Maghrib}*`;
+        } catch (e) { out += `\n\n😕 Could not find prayer times for "${city}".`; }
       }
       await send(ctx, out);
-    } catch (e) { await send(ctx, '😟 Ramadan countdown nahi ho saka.'); }
+    } catch (e) { await send(ctx, '😟 Could not load Ramadan countdown.'); }
   },
   ramzan: 'ramadan',
 
@@ -773,39 +773,39 @@ export const HANDLERS = {
       const low = q.toLowerCase();
       if (!q) {
         const names = Object.keys(me.counters);
-        await send(ctx, `📿 *Zikr Counter*\n\n*${ctx.prefix}dhikr <naam>* — naya/shuru karein (misal: SubhanAllah)\n*${ctx.prefix}dhikr +100* — 100 add karein\n*${ctx.prefix}dhikr total* — sab ka total\n*${ctx.prefix}dhikr reset <naam>* — zero karein\n\n${names.length ? '📿 Aap ke zikr: ' + names.map(n => `${n} (${fmtNum(me.counters[n])})`).join(', ') : 'Abhi koi zikr shuru nahi kiya.'}`);
+        await send(ctx, `📿 *Dhikr Counter*\n\n*${ctx.prefix}dhikr <name>* — start or select (e.g., SubhanAllah)\n*${ctx.prefix}dhikr +100* — add 100\n*${ctx.prefix}dhikr total* — view all totals\n*${ctx.prefix}dhikr reset <name>* — reset to zero\n\n${names.length ? '📿 Your counters: ' + names.map(n => `${n} (${fmtNum(me.counters[n])})`).join(', ') : 'No dhikr counters started yet.'}`);
         return;
       }
       if (low === 'total') {
         const names = Object.keys(me.counters);
-        if (!names.length) { await send(ctx, '📿 Abhi koi zikr record nahi. *' + ctx.prefix + 'dhikr SubhanAllah* se shuru karein.'); return; }
+        if (!names.length) { await send(ctx, '📿 No dhikr recorded yet. Start with *' + ctx.prefix + 'dhikr SubhanAllah*.'); return; }
         const tot = names.reduce((s, n) => s + me.counters[n], 0);
-        await send(ctx, `📿 *Zikr Total*\n\n${names.map(n => `• ${n}: *${fmtNum(me.counters[n])}*`).join('\n')}\n━━━━━━━━━━━━\n📊 Grand total: *${fmtNum(tot)}*`);
+        await send(ctx, `📿 *Dhikr Totals*\n\n${names.map(n => `• ${n}: *${fmtNum(me.counters[n])}*`).join('\n')}\n━━━━━━━━━━━━\n📊 Grand total: *${fmtNum(tot)}*`);
         return;
       }
       if (low.startsWith('reset')) {
         const name = q.slice(5).trim() || me.current;
-        if (!name || !(name in me.counters)) { await send(ctx, '⚠️ Kis zikr ko reset karna hai? Misal: *' + ctx.prefix + 'dhikr reset SubhanAllah*'); return; }
+        if (!name || !(name in me.counters)) { await send(ctx, '⚠️ Which dhikr should I reset? Example: *' + ctx.prefix + 'dhikr reset SubhanAllah*'); return; }
         me.counters[name] = 0; d.dhikr[ctx.sender] = me; saveDeen(d);
-        await send(ctx, `🔄 *${name}* ka counter zero kar diya.`);
+        await send(ctx, `🔄 Reset *${name}* counter to zero.`);
         return;
       }
       const addM = q.match(/^\+?(\d+)$/);
       if (addM) {
         const n = Number(addM[1]);
         const name = me.current;
-        if (!name) { await send(ctx, `⚠️ Pehle zikr select karein: *${ctx.prefix}dhikr SubhanAllah*`); return; }
+        if (!name) { await send(ctx, `⚠️ Select a dhikr first: *${ctx.prefix}dhikr SubhanAllah*`); return; }
         me.counters[name] = (me.counters[name] || 0) + n;
         d.dhikr[ctx.sender] = me; saveDeen(d);
-        await send(ctx, `📿 *${name}*: +${fmtNum(n)} → *${fmtNum(me.counters[name])}* total\n\nMazeed: *${ctx.prefix}dhikr +100*`);
+        await send(ctx, `📿 *${name}*: +${fmtNum(n)} → *${fmtNum(me.counters[name])}* total\n\nAdd more: *${ctx.prefix}dhikr +100*`);
         return;
       }
       const name = q;
       me.counters[name] = me.counters[name] || 0;
       me.current = name;
       d.dhikr[ctx.sender] = me; saveDeen(d);
-      await send(ctx, `📿 *${name}* select ho gaya! Count: *${fmtNum(me.counters[name])}*\n\nAdd karein: *${ctx.prefix}dhikr +100* ya *${ctx.prefix}dhikr 100*`);
-    } catch (e) { await send(ctx, '😟 Zikr counter mein masla hua.'); }
+      await send(ctx, `📿 Selected *${name}*! Count: *${fmtNum(me.counters[name])}*\n\nAdd counts: *${ctx.prefix}dhikr +100* or *${ctx.prefix}dhikr 100*`);
+    } catch (e) { await send(ctx, '😟 Dhikr counter encountered an error.'); }
   },
   zikr: 'dhikr',
 
@@ -813,12 +813,12 @@ export const HANDLERS = {
   wudu: async (ctx, query) => {
     try {
       const q = (query || '').trim().toLowerCase();
-      await send(ctx, q === 'ghusl' ? GHUSL_STEPS : WUDU_STEPS + `\n\nGhusl ka tareeqa: *${ctx.prefix}ghusl*`);
-    } catch (e) { await send(ctx, '😟 Guide load nahi ho saki.'); }
+      await send(ctx, q === 'ghusl' ? GHUSL_STEPS : WUDU_STEPS + `\n\nGhusl guide: *${ctx.prefix}ghusl*`);
+    } catch (e) { await send(ctx, '😟 Could not load the guide.'); }
   },
   ghusl: async (ctx, query) => {
     try { await send(ctx, GHUSL_STEPS); }
-    catch (e) { await send(ctx, '😟 Guide load nahi ho saki.'); }
+    catch (e) { await send(ctx, '😟 Could not load the guide.'); }
   },
 
   // 11. Dictionary
@@ -831,13 +831,7 @@ export const HANDLERS = {
       if (!e0) { await send(ctx, `😕 "${word}" not found.`); return; }
       const phon = e0.phonetic || e0.phonetics?.find(p => p.text)?.text || '';
       const defs = (e0.meanings?.[0]?.definitions || []).slice(0, 2);
-      let urdu = '';
-      try {
-        const tr = await fetchJson(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|ur`);
-        urdu = tr?.responseData?.translatedText || '';
-      } catch (e) { /* optional */ }
       let out = `📖 *${e0.word}*${phon ? `  (${phon})` : ''}\n`;
-      if (urdu) out += `🇵🇰 Urdu: *${urdu}*\n`;
       out += `\n${defs.map((x, i) => `${i + 1}. ${x.definition}${x.example ? `\n   _"${x.example}"_` : ''}`).join('\n') || 'No definition found.'}`;
       await send(ctx, out);
     } catch (e) { await send(ctx, '😟 Could not load dictionary, check the word and try again.'); }
@@ -849,8 +843,8 @@ export const HANDLERS = {
   wordday: async (ctx, query) => {
     try {
       const w = WORDDAY[dayOfYearPK() % WORDDAY.length];
-      await send(ctx, `📝 *Word of the Day*\n\n🔤 *${w.w}*\n💬 Matlab: ${w.en}\n🇵🇰 Urdu: *${w.ur}*\n✏️ Misal: _"${w.ex}"_\n\nKal naya lafz! 🌟`);
-    } catch (e) { await send(ctx, '😟 Aaj ka lafz load nahi ho saka.'); }
+      await send(ctx, `📝 *Word of the Day*\n\n🔤 *${w.w}*\n💬 Meaning: ${w.en}\n✏️ Example: _"${w.ex}"_\n\nNew word tomorrow! 🌟`);
+    } catch (e) { await send(ctx, '😟 Could not load today\'s word.'); }
   },
   dailyword: 'wordday',
 
@@ -866,16 +860,16 @@ export const HANDLERS = {
         const right = pend.word.toLowerCase();
         me.played += 1;
         let msg;
-        if (q === right) { me.score += 1; msg = '✅ *Bilkul sahih!* 🎉'; }
-        else msg = `❌ Ghalat. Sahih spelling: *${pend.word}*`;
+        if (q === right) { me.score += 1; msg = '✅ *Spot on!* 🎉'; }
+        else msg = `❌ Incorrect. Correct spelling: *${pend.word}*`;
         d.spell[ctx.sender] = me; saveEdu(d); clearPending(ctx.from);
-        await send(ctx, `${msg}\n\n📊 Score: *${me.score}/${me.played}*\n\nAgla lafz: *${ctx.prefix}spellquiz*`);
+        await send(ctx, `${msg}\n\n📊 Score: *${me.score}/${me.played}*\n\nNext word: *${ctx.prefix}spellquiz*`);
         return;
       }
       const item = SPELL_WORDS[Math.floor(Math.random() * SPELL_WORDS.length)];
       setPending(ctx.from, { kind: 'spell', word: item.w });
-      await send(ctx, `🔤 *Spelling Quiz*\n\n💡 Hint: ${item.h}\n\nSpelling likhein: *${ctx.prefix}spellquiz <spelling>*\n📊 Score: ${me.score}/${me.played}`);
-    } catch (e) { await send(ctx, '😟 Quiz load nahi ho saka.'); }
+      await send(ctx, `🔤 *Spelling Quiz*\n\n💡 Hint: ${item.h}\n\nType your spelling: *${ctx.prefix}spellquiz <spelling>*\n📊 Score: ${me.score}/${me.played}`);
+    } catch (e) { await send(ctx, '😟 Could not load spelling quiz.'); }
   },
   spelling: 'spellquiz',
 
@@ -892,20 +886,20 @@ export const HANDLERS = {
         let msg;
         if (!isNaN(ans) && Math.abs(ans - pend.a) < 0.001) {
           me.streak += 1; me.best = Math.max(me.best, me.streak);
-          msg = `✅ *Sahih!* 🔥 Streak: *${me.streak}*`;
+          msg = `✅ *Correct!* 🔥 Streak: *${me.streak}*`;
         } else {
           me.streak = 0;
-          msg = `❌ Ghalat. Sahih jawab: *${pend.a}* — streak reset, phir se koshish karein!`;
+          msg = `❌ Incorrect. Correct answer: *${pend.a}* — streak reset, try again!`;
         }
         d.math[ctx.sender] = me; saveEdu(d); clearPending(ctx.from);
-        await send(ctx, `${msg}\n🏆 Best streak: ${me.best}\n\nAgla sawal: *${ctx.prefix}mathquiz medium*`);
+        await send(ctx, `${msg}\n🏆 Best streak: ${me.best}\n\nNext question: *${ctx.prefix}mathquiz medium*`);
         return;
       }
       const level = ['easy', 'medium', 'hard'].includes(q) ? q : 'medium';
       const p = mathProblem(level);
       setPending(ctx.from, { kind: 'math', a: p.a });
-      await send(ctx, `🧮 *Maths Quiz* (${level})\n\n❓ ${p.q} = ?\n\nJawab: *${ctx.prefix}mathquiz <jawab>*\n🔥 Streak: ${me.streak} | 🏆 Best: ${me.best}`);
-    } catch (e) { await send(ctx, '😟 Maths quiz load nahi ho saka.'); }
+      await send(ctx, `🧮 *Maths Quiz* (${level})\n\n❓ ${p.q} = ?\n\nAnswer: *${ctx.prefix}mathquiz <answer>*\n🔥 Streak: ${me.streak} | 🏆 Best: ${me.best}`);
+    } catch (e) { await send(ctx, '😟 Could not load Maths quiz.'); }
   },
   ganit: 'mathquiz',
 
@@ -917,8 +911,8 @@ export const HANDLERS = {
       let idx;
       if (q && Number.isInteger(n) && n >= 1 && n <= SCIENCE_FACTS.length) idx = n - 1;
       else idx = Math.floor(Math.random() * SCIENCE_FACTS.length);
-      await send(ctx, `🔬 *Science Fact #${idx + 1}*\n\n${SCIENCE_FACTS[idx]}\n\nKisi number ka fact: *${ctx.prefix}science 42*`);
-    } catch (e) { await send(ctx, '😟 Fact load nahi ho saka.'); }
+      await send(ctx, `🔬 *Science Fact #${idx + 1}*\n\n${SCIENCE_FACTS[idx]}\n\nGet a specific fact: *${ctx.prefix}science 42*`);
+    } catch (e) { await send(ctx, '😟 Could not load science fact.'); }
   },
   science: 'sciencefact',
 
@@ -935,17 +929,17 @@ export const HANDLERS = {
         const correct = letters[item.a];
         me.played += 1;
         let msg;
-        if (q === correct) { me.score += 1; msg = `✅ *Sahih jawab!* Zabardast 🔬`; }
-        else msg = `❌ Ghalat. Sahih jawab: *${correct.toUpperCase()} — ${item.o[item.a]}*`;
+        if (q === correct) { me.score += 1; msg = `✅ *Correct!* Awesome 🔬`; }
+        else msg = `❌ Incorrect. Correct answer: *${correct.toUpperCase()} — ${item.o[item.a]}*`;
         d.sciquiz[ctx.sender] = me; saveEdu(d); clearPending(ctx.from);
-        await send(ctx, `${msg}\n\n📊 Aap ka score: *${me.score}/${me.played}*\n\nAgla sawal: *${ctx.prefix}sciencequiz*`);
+        await send(ctx, `${msg}\n\n📊 Your score: *${me.score}/${me.played}*\n\nNext question: *${ctx.prefix}sciencequiz*`);
         return;
       }
       const idx = Math.floor(Math.random() * SCIENCE_QUIZ.length);
       const item = SCIENCE_QUIZ[idx];
       setPending(ctx.from, { kind: 'science', idx });
-      await send(ctx, `🔬 *Science Quiz*\n\n❓ ${item.q}\n\nA) ${item.o[0]}\nB) ${item.o[1]}\nC) ${item.o[2]}\nD) ${item.o[3]}\n\nJawab: *${ctx.prefix}sciencequiz a* (ya b/c/d)\n📊 Score: ${me.score}/${me.played}`);
-    } catch (e) { await send(ctx, '😟 Science quiz load nahi ho saka.'); }
+      await send(ctx, `🔬 *Science Quiz*\n\n❓ ${item.q}\n\nA) ${item.o[0]}\nB) ${item.o[1]}\nC) ${item.o[2]}\nD) ${item.o[3]}\n\nAnswer: *${ctx.prefix}sciencequiz a* (or b/c/d)\n📊 Score: ${me.score}/${me.played}`);
+    } catch (e) { await send(ctx, '😟 Could not load Science quiz.'); }
   },
   sciquiz: 'sciencequiz',
 
@@ -954,10 +948,10 @@ export const HANDLERS = {
     try {
       const data = await fetchJson('https://history.muffinlabs.com/date');
       const events = (data?.data?.Events || []).slice(0, 3);
-      if (!events.length) { await send(ctx, '😕 Aaj ke din ki maloomat nahi mil sakin.'); return; }
+      if (!events.length) { await send(ctx, '😕 No historical events found for today.'); return; }
       const out = events.map(e => `📌 *${e.year}* — ${String(e.text).slice(0, 220)}`).join('\n\n');
-      await send(ctx, `🗓️ *Aaj ke Din — ${data.date || ''}*\n\n${out}`);
-    } catch (e) { await send(ctx, '😟 History load nahi ho saki, thori der baad try karein.'); }
+      await send(ctx, `🗓️ *On This Day — ${data.date || ''}*\n\n${out}`);
+    } catch (e) { await send(ctx, '😟 Could not load history. Please try again later.'); }
   },
   history: 'onthisday',
 
@@ -969,13 +963,13 @@ export const HANDLERS = {
       d.exams = d.exams || {};
       const mine = d.exams[ctx.sender] || [];
       if (!q) {
-        if (!mine.length) { await send(ctx, `📚 *Exam Countdown*\n\nIstimal: *${ctx.prefix}exam <YYYY-MM-DD> <naam>*\nMisal: *${ctx.prefix}exam 2026-12-15 Board Exams*`); return; }
+        if (!mine.length) { await send(ctx, `📚 *Exam Countdown*\n\nUsage: *${ctx.prefix}exam <YYYY-MM-DD> <name>*\nExample: *${ctx.prefix}exam 2026-12-15 Board Exams*`); return; }
         const n = pkNow();
         const lines = mine.map(x => {
           const days = Math.round((new Date(x.date + 'T00:00:00') - n) / 86400000);
-          return `• *${x.name}* — ${x.date} (${days >= 0 ? days + ' din baqi' : 'ho chuka'})`;
+          return `• *${x.name}* — ${x.date} (${days >= 0 ? days + ' days left' : 'completed'})`;
         });
-        await send(ctx, `📚 *Aap ke Exams*\n\n${lines.join('\n')}`);
+        await send(ctx, `📚 *Your Exams*\n\n${lines.join('\n')}`);
         return;
       }
       const m = q.match(/^(\d{4}-\d{1,2}-\d{1,2})\s+(.+)$/);
@@ -983,15 +977,15 @@ export const HANDLERS = {
       const [date, name] = [m[1], m[2].slice(0, 60)];
       const n = pkNow();
       const days = Math.round((new Date(date + 'T00:00:00') - n) / 86400000);
-      if (days < 0) { await send(ctx, '⚠️ Ye tareekh guzar chuki hai. Aane wali tareekh likhein.'); return; }
+      if (days < 0) { await send(ctx, '⚠️ That date has already passed. Enter an upcoming date.'); return; }
       mine.push({ date, name });
       d.exams[ctx.sender] = mine; saveEdu(d);
       let plan = '';
       try {
-        plan = await askAI(`2 hafte ka mukhtasar study plan banao (Roman Urdu, 6-8 lines, bullet points) is exam ke liye: "${name}", ${days} din baqi hain.`, ctx.senderName);
-      } catch (e) { plan = 'Roz 3 ghante parhein, purane papers hal karein, aakhri 3 din revision.'; }
-      await send(ctx, `📚 *Exam Save ho gaya!*\n\n📝 ${name}\n📅 ${date}\n⏳ *${days} din baqi*\n\n📋 *2-Hafte ka Plan:*\n${String(plan).slice(0, 800)}`);
-    } catch (e) { await send(ctx, '😟 Exam save nahi ho saka.'); }
+        plan = await askAI(`Create a concise 2-week study plan in English (6-8 short bullet points) for the exam "${name}" with ${days} days left.`, ctx.senderName);
+      } catch (e) { plan = 'Study 3 hours daily, practice past papers, and dedicate the last 3 days to revision.'; }
+      await send(ctx, `📚 *Exam Saved!*\n\n📝 ${name}\n📅 ${date}\n⏳ *${days} days left*\n\n📋 *2-Week Study Plan:*\n${String(plan).slice(0, 800)}`);
+    } catch (e) { await send(ctx, '😟 Could not save exam.'); }
   },
   exam: 'examcount',
 
@@ -1006,40 +1000,40 @@ export const HANDLERS = {
       if (low.startsWith('add ')) {
         const parts = q.slice(4).split('|');
         if (parts.length < 2 || !parts[0].trim() || !parts[1].trim()) {
-          await send(ctx, `⚠️ Format: *${ctx.prefix}flash add <sawal> | <jawab>*\nMisal: *${ctx.prefix}flash add Pakistan ka dar-ul-hukumat? | Islamabad*`);
+          await send(ctx, `⚠️ Format: *${ctx.prefix}flash add <question> | <answer>*\nExample: *${ctx.prefix}flash add Capital of Pakistan? | Islamabad*`);
           return;
         }
         mine.push({ q: parts[0].trim().slice(0, 300), a: parts[1].trim().slice(0, 300) });
         d.flash[ctx.sender] = mine; saveEdu(d);
-        await send(ctx, `✅ Flashcard #${mine.length} save ho gaya! Total: *${mine.length}*`);
+        await send(ctx, `✅ Flashcard #${mine.length} saved! Total: *${mine.length}*`);
         return;
       }
       if (low === 'list') {
-        if (!mine.length) { await send(ctx, `🃏 Abhi koi flashcard nahi. Banayein: *${ctx.prefix}flash add <sawal> | <jawab>*`); return; }
-        await send(ctx, `🃏 *Aap ke Flashcards* (${mine.length})\n\n${mine.map((c, i) => `${i + 1}. ${c.q}`).join('\n')}\n\nJawab dekhne: *${ctx.prefix}flash ans* | Delete: *${ctx.prefix}flash del 2*`);
+        if (!mine.length) { await send(ctx, `🃏 No flashcards yet. Add one: *${ctx.prefix}flash add <question> | <answer>*`); return; }
+        await send(ctx, `🃏 *Your Flashcards* (${mine.length})\n\n${mine.map((c, i) => `${i + 1}. ${c.q}`).join('\n')}\n\nReveal answer: *${ctx.prefix}flash ans* | Delete: *${ctx.prefix}flash del 2*`);
         return;
       }
       if (low.startsWith('del ')) {
         const n = Number(q.slice(4).trim());
-        if (!Number.isInteger(n) || n < 1 || n > mine.length) { await send(ctx, `⚠️ Number 1 se ${mine.length} tak likhein.`); return; }
+        if (!Number.isInteger(n) || n < 1 || n > mine.length) { await send(ctx, `⚠️ Enter a number between 1 and ${mine.length}.`); return; }
         mine.splice(n - 1, 1);
         d.flash[ctx.sender] = mine; saveEdu(d);
-        await send(ctx, `🗑️ Flashcard #${n} delete ho gaya. Baqi: *${mine.length}*`);
+        await send(ctx, `🗑️ Flashcard #${n} deleted. Remaining: *${mine.length}*`);
         return;
       }
       if (low === 'ans') {
         const pend = getPending(ctx.from);
         if (pend && pend.kind === 'flash' && pend.owner === ctx.sender) {
           clearPending(ctx.from);
-          await send(ctx, `💡 *Jawab:* ${pend.a}`);
-        } else await send(ctx, `🃏 Pehle card nikalein: *${ctx.prefix}flash*`);
+          await send(ctx, `💡 *Answer:* ${pend.a}`);
+        } else await send(ctx, `🃏 Draw a card first: *${ctx.prefix}flash*`);
         return;
       }
-      if (!mine.length) { await send(ctx, `🃏 Abhi koi flashcard nahi. Banayein: *${ctx.prefix}flash add <sawal> | <jawab>*`); return; }
+      if (!mine.length) { await send(ctx, `🃏 No flashcards yet. Add one: *${ctx.prefix}flash add <question> | <answer>*`); return; }
       const idx = Math.floor(Math.random() * mine.length);
       setPending(ctx.from, { kind: 'flash', a: mine[idx].a, owner: ctx.sender });
-      await send(ctx, `🃏 *Flashcard #${idx + 1}*\n\n❓ ${mine[idx].q}\n\nJawab ke liye: *${ctx.prefix}flash ans*`);
-    } catch (e) { await send(ctx, '😟 Flashcards mein masla hua.'); }
+      await send(ctx, `🃏 *Flashcard #${idx + 1}*\n\n❓ ${mine[idx].q}\n\nReveal answer: *${ctx.prefix}flash ans*`);
+    } catch (e) { await send(ctx, '😟 Flashcards encountered an error.'); }
   },
   flash: 'flashcards',
 
@@ -1054,8 +1048,8 @@ export const HANDLERS = {
       const low = q.toLowerCase();
       if (low === 'week') {
         const keys = Object.keys(DAYS).filter(k => mine[k]?.length);
-        if (!keys.length) { await send(ctx, `🗓️ Timetable khaali hai.\n\nSet karein: *${ctx.prefix}ttable mon Math, Physics, Urdu*`); return; }
-        await send(ctx, `🗓️ *Hafte ka Timetable*\n\n${keys.map(k => `*${DAYS[k]}:* ${mine[k].join(', ')}`).join('\n')}`);
+        if (!keys.length) { await send(ctx, `🗓️ Timetable is empty.\n\nSet one: *${ctx.prefix}ttable mon Math, Physics, English*`); return; }
+        await send(ctx, `🗓️ *Weekly Timetable*\n\n${keys.map(k => `*${DAYS[k]}:* ${mine[k].join(', ')}`).join('\n')}`);
         return;
       }
       const m = q.match(/^([a-z]{3})\s+(.+)$/i);
@@ -1063,18 +1057,18 @@ export const HANDLERS = {
         const day = m[1].toLowerCase();
         mine[day] = m[2].split(',').map(s => s.trim()).filter(Boolean).slice(0, 10);
         d.ttable[ctx.sender] = mine; saveEdu(d);
-        await send(ctx, `✅ *${DAYS[day]}* ka timetable save!\n📚 ${mine[day].join(', ')}`);
+        await send(ctx, `✅ Saved *${DAYS[day]}* timetable!\n📚 ${mine[day].join(', ')}`);
         return;
       }
       if (!q) {
         const today = pkNow().toLocaleString('en-US', { timeZone: 'Asia/Karachi', weekday: 'short' }).toLowerCase();
         const subs = (mine[today] || []);
-        if (!subs.length) { await send(ctx, `🗓️ Aaj (${DAYS[today]}) ka koi schedule nahi.\n\nSet karein: *${ctx.prefix}ttable ${today} Math, Physics*\nPoora hafta: *${ctx.prefix}ttable week*`); return; }
-        await send(ctx, `🗓️ *Aaj — ${DAYS[today]}*\n\n${subs.map((s, i) => `${i + 1}. ${s}`).join('\n')}`);
+        if (!subs.length) { await send(ctx, `🗓️ No schedule set for today (${DAYS[today]}).\n\nSet it: *${ctx.prefix}ttable ${today} Math, Physics*\nFull week: *${ctx.prefix}ttable week*`); return; }
+        await send(ctx, `🗓️ *Today — ${DAYS[today]}*\n\n${subs.map((s, i) => `${i + 1}. ${s}`).join('\n')}`);
         return;
       }
-      await send(ctx, `🗓️ *Timetable*\n\nSet: *${ctx.prefix}ttable <din> <mazameen>*\nDin: mon, tue, wed, thu, fri, sat, sun\nMisal: *${ctx.prefix}ttable mon Math, Physics, Urdu*\n\nAaj ka: *${ctx.prefix}ttable* | Poora: *${ctx.prefix}ttable week*`);
-    } catch (e) { await send(ctx, '😟 Timetable mein masla hua.'); }
+      await send(ctx, `🗓️ *Timetable*\n\nSet: *${ctx.prefix}ttable <day> <subjects>*\nDays: mon, tue, wed, thu, fri, sat, sun\nExample: *${ctx.prefix}ttable mon Math, Physics, English*\n\nToday: *${ctx.prefix}ttable* | Week: *${ctx.prefix}ttable week*`);
+    } catch (e) { await send(ctx, '😟 Timetable encountered an error.'); }
   },
   ttable: 'timetable',
 };
@@ -1089,41 +1083,41 @@ export const MENU_SECTION = `🕌 *14. Islamic Plus*
 • *hifz* ➔ Quran hifz tracker
 • *hadithday* ➔ Daily hadith (on/off)
 • *hijrical <date>* ➔ Gregorian ↔ Hijri
-• *ramadan <city>* ➔ Ramadan countdown + Sehri/Iftar
-• *dhikr <naam>* ➔ Zikr counter
-• *wudu* ➔ Wudu/Ghusl tareeqa
+• *ramadan <city>* ➔ Ramadan countdown + Suhoor/Iftar
+• *dhikr <name>* ➔ Dhikr counter
+• *wudu* ➔ Wudu & Ghusl guide
 
 📚 *15. Education*
-• *dict <word>* ➔ Dictionary + Urdu meaning
+• *dict <word>* ➔ English dictionary
 • *wordday* ➔ Daily English word
 • *spellquiz* ➔ Spelling game
 • *mathquiz <easy|hard>* ➔ Maths practice
 • *science* ➔ Daily science fact
-• *onthisday* ➔ Aaj ke din history
+• *onthisday* ➔ History on this day
 • *exam <date> <name>* ➔ Exam countdown + plan
 • *flash add <q> | <a>* ➔ Flashcards
 • *ttable* ➔ Class timetable`;
 
 export const WEB_COMMANDS = [
-  { cmd: 'qibla', title: 'Qibla Direction', desc: 'Kisi sheher se Qibla ka rukh degrees mein', usage: 'qibla <city>', section: 'Islamic Plus' },
-  { cmd: 'zakat', title: 'Zakat Calculator', desc: 'Cash, sona, chandi, qarz se zakat ka hisab', usage: 'zakat <cash> <gold_tola> <silver_tola> <debts>', section: 'Islamic Plus' },
-  { cmd: 'hajj', title: 'Hajj / Umrah Guide', desc: 'Hajj step-by-step aur mukhtasar Umrah guide', usage: 'hajj  /  umrah', section: 'Islamic Plus' },
-  { cmd: 'seerahquiz', title: 'Seerah Quiz', desc: 'Seerat-e-Nabvi ﷺ par MCQ quiz aur score', usage: 'seerah  /  seerah a', section: 'Islamic Plus' },
-  { cmd: 'hifz', title: 'Quran Hifz Tracker', desc: 'Roz ek ayat yaad karein, progress save ho', usage: 'hifz  /  hifz done  /  hifz status', section: 'Islamic Plus' },
-  { cmd: 'hadithday', title: 'Daily Hadith', desc: 'Roz subah 8 baje hadith (subscribe)', usage: 'hadithday  /  hadithday on|off', section: 'Islamic Plus' },
-  { cmd: 'hijrical', title: 'Hijri Calendar', desc: 'Eeswi ↔ Hijri tareekh converter', usage: 'hijrical <YYYY-MM-DD>  /  hijrical h <1447-1-1>', section: 'Islamic Plus' },
-  { cmd: 'ramadan', title: 'Ramadan Countdown', desc: 'Ramadan countdown + Sehri/Iftar auqaat', usage: 'ramadan <city>', section: 'Islamic Plus' },
-  { cmd: 'dhikr', title: 'Zikr Counter', desc: 'Apne azkaar ginain aur save rakhein', usage: 'dhikr <naam>  /  dhikr +100  /  dhikr total', section: 'Islamic Plus' },
-  { cmd: 'wudu', title: 'Wudu / Ghusl Tareeqa', desc: 'Wudu aur ghusl ka sahih tareeqa', usage: 'wudu  /  ghusl', section: 'Islamic Plus' },
-  { cmd: 'dictionary', title: 'Dictionary', desc: 'English lafz ka matlab + Urdu tarjuma', usage: 'dict <word>', section: 'Education' },
-  { cmd: 'wordday', title: 'Word of the Day', desc: 'Roz ek naya English lafz Urdu matlab ke sath', usage: 'wordday', section: 'Education' },
-  { cmd: 'spellquiz', title: 'Spelling Quiz', desc: 'Mushkil spellings ka khel, score ke sath', usage: 'spellquiz  /  spellquiz <spelling>', section: 'Education' },
-  { cmd: 'mathquiz', title: 'Maths Quiz', desc: 'Hisaab ke sawal, streak system', usage: 'mathquiz <easy|medium|hard>  /  mathquiz <jawab>', section: 'Education' },
-  { cmd: 'sciencefact', title: 'Science Fact', desc: 'Roz ek dilchasp science fact', usage: 'science  /  science <n>', section: 'Education' },
-  { cmd: 'onthisday', title: 'On This Day', desc: 'Tareekh mein aaj ke din kya hua', usage: 'onthisday', section: 'Education' },
-  { cmd: 'examcount', title: 'Exam Countdown', desc: 'Exam countdown + AI study plan', usage: 'exam <YYYY-MM-DD> <naam>', section: 'Education' },
-  { cmd: 'flashcards', title: 'Flashcards', desc: 'Apne sawal-jawab cards banayein aur dohrayein', usage: 'flash add <q> | <a>  /  flash  /  flash ans', section: 'Education' },
-  { cmd: 'timetable', title: 'Class Timetable', desc: 'Hafte ka timetable save aur dekhein', usage: 'ttable <din> <mazameen>  /  ttable  /  ttable week', section: 'Education' },
+  { cmd: 'qibla', title: 'Qibla Direction', desc: 'Get Qibla bearing in degrees from any city', usage: 'qibla <city>', section: 'Islamic Plus' },
+  { cmd: 'zakat', title: 'Zakat Calculator', desc: 'Calculate Zakat from cash, gold, silver, and debts', usage: 'zakat <cash> <gold_tola> <silver_tola> <debts>', section: 'Islamic Plus' },
+  { cmd: 'hajj', title: 'Hajj / Umrah Guide', desc: 'Step-by-step Hajj and quick Umrah guide', usage: 'hajj  /  umrah', section: 'Islamic Plus' },
+  { cmd: 'seerahquiz', title: 'Seerah Quiz', desc: 'Multiple-choice quiz on the Seerah ﷺ with score tracking', usage: 'seerah  /  seerah a', section: 'Islamic Plus' },
+  { cmd: 'hifz', title: 'Quran Hifz Tracker', desc: 'Memorize an ayah daily and track progress', usage: 'hifz  /  hifz done  /  hifz status', section: 'Islamic Plus' },
+  { cmd: 'hadithday', title: 'Daily Hadith', desc: 'Subscribe to receive a daily Hadith at 8:00 AM', usage: 'hadithday  /  hadithday on|off', section: 'Islamic Plus' },
+  { cmd: 'hijrical', title: 'Hijri Calendar', desc: 'Gregorian ↔ Hijri date converter', usage: 'hijrical <YYYY-MM-DD>  /  hijrical h <1447-1-1>', section: 'Islamic Plus' },
+  { cmd: 'ramadan', title: 'Ramadan Countdown', desc: 'Ramadan countdown with Suhoor/Iftar times', usage: 'ramadan <city>', section: 'Islamic Plus' },
+  { cmd: 'dhikr', title: 'Dhikr Counter', desc: 'Count and save your daily dhikr', usage: 'dhikr <name>  /  dhikr +100  /  dhikr total', section: 'Islamic Plus' },
+  { cmd: 'wudu', title: 'Wudu / Ghusl Guide', desc: 'Step-by-step guide for Wudu and Ghusl', usage: 'wudu  /  ghusl', section: 'Islamic Plus' },
+  { cmd: 'dictionary', title: 'Dictionary', desc: 'Look up English word definitions and examples', usage: 'dict <word>', section: 'Education' },
+  { cmd: 'wordday', title: 'Word of the Day', desc: 'Learn a new English word every day', usage: 'wordday', section: 'Education' },
+  { cmd: 'spellquiz', title: 'Spelling Quiz', desc: 'Test your spelling on tricky words with score tracking', usage: 'spellquiz  /  spellquiz <spelling>', section: 'Education' },
+  { cmd: 'mathquiz', title: 'Maths Quiz', desc: 'Quick math practice with streak tracking', usage: 'mathquiz <easy|medium|hard>  /  mathquiz <answer>', section: 'Education' },
+  { cmd: 'sciencefact', title: 'Science Fact', desc: 'Discover an interesting science fact', usage: 'science  /  science <n>', section: 'Education' },
+  { cmd: 'onthisday', title: 'On This Day', desc: 'Historical events that happened on this date', usage: 'onthisday', section: 'Education' },
+  { cmd: 'examcount', title: 'Exam Countdown', desc: 'Exam countdown with AI-generated study plan', usage: 'exam <YYYY-MM-DD> <name>', section: 'Education' },
+  { cmd: 'flashcards', title: 'Flashcards', desc: 'Create and review personal Q&A flashcards', usage: 'flash add <q> | <a>  /  flash  /  flash ans', section: 'Education' },
+  { cmd: 'timetable', title: 'Class Timetable', desc: 'Save and view your weekly class schedule', usage: 'ttable <day> <subjects>  /  ttable  /  ttable week', section: 'Education' },
 ];
 
 registerBatch({ MENU_SECTION, WEB_COMMANDS, HANDLERS });
@@ -1143,7 +1137,7 @@ setInterval(async () => {
     const subs = Object.keys(d.hadithSubs || {});
     if (!subs.length) return;
     const h = await randomHadithText();
-    const text = `📜 *Subah Bakhair! Hadith of the Day*\n📚 ${h.title} — #${h.number}\n\n${h.body.length > 900 ? h.body.slice(0, 900) + '…' : h.body}`;
+    const text = `📜 *Good Morning! Hadith of the Day*\n📚 ${h.title} — #${h.number}\n\n${h.body.length > 900 ? h.body.slice(0, 900) + '…' : h.body}`;
     for (const chat of subs) {
       try {
         if (typeof botRef.sendMessage === 'function') await botRef.sendMessage(chat, { text });

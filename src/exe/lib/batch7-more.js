@@ -17,7 +17,7 @@ const T = (ms = 15000) => AbortSignal.timeout(ms);
 const say = (ctx, text) => ctx.bot.sendMessage(ctx.from, text);
 const safe = (fn) => async (ctx, q) => {
   try { await fn(ctx, q || ''); }
-  catch (e) { try { await say(ctx, '❌ Kuch garbar ho gayi: ' + (e.message || e)); } catch {} }
+  catch (e) { try { await say(ctx, '❌ Something went wrong: ' + (e.message || e)); } catch {} }
 };
 async function jget(url, headers = {}) {
   const { fetchJsonRetry } = await import('./api-helper.js');
@@ -27,13 +27,13 @@ async function fetchBin(url) {
   const r = await fetch(url, { signal: T(25000) });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const buf = Buffer.from(await r.arrayBuffer());
-  if (buf.length > 60 * 1024 * 1024) throw new Error('File bohat bara hai (60MB+).');
+  if (buf.length > 60 * 1024 * 1024) throw new Error('File is too large (60MB+).');
   return buf;
 }
 async function geocodeCity(city) {
   const d = await jget('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(city) + '&count=1');
   const g = d.results && d.results[0];
-  if (!g) throw new Error('City nahi mili.');
+  if (!g) throw new Error('City not found.');
   return { lat: g.latitude, lon: g.longitude, name: g.name + (g.country ? ', ' + g.country : '') };
 }
 let _sharp = null, _sharpTried = false;
@@ -42,23 +42,23 @@ async function getSharp() {
   return _sharp;
 }
 async function geminiVision(base64, mime, prompt) {
-  if (!getApiKeys().length) throw new Error('AI key mojood nahi.');
+  if (!getApiKeys().length) throw new Error('AI key not configured.');
   const { data } = await callGemini(':generateContent', {
     contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mime || 'image/jpeg', data: base64 } }] }]
   }, { timeoutMs: 30000 });
   const t = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-  if (!t.trim()) throw new Error('Text nahi mil saka.');
+  if (!t.trim()) throw new Error('Could not extract text.');
   return t.trim();
 }
 
 // ================= 1-8. AI & MEDIA =================
 
 const memegen = safe(async (ctx, q) => {
-  if (!q || !q.includes('|')) return say(ctx, '😂 *Meme Generator*\n\nPhoto ko reply karke likhein:\n*memegen <upper text> | <neeche text>*\n\nMisaal: memegen _jab bijli chali jaye_ | _aur UPS bhi jawab de jaye_');
+  if (!q || !q.includes('|')) return say(ctx, '😂 *Meme Generator*\n\nReply to a photo with:\n*memegen <top text> | <bottom text>*\n\nExample: memegen _when the power goes out_ | _and the UPS dies too_');
   const m = await getMediaBuffer(ctx.msg, 'image');
-  if (!m) return say(ctx, '⚠️ Pehle kisi photo ko *reply* karein, phir memegen likhein.');
+  if (!m) return say(ctx, '⚠️ Please *reply* to a photo first, then send memegen.');
   const sharp = await getSharp();
-  if (!sharp) return say(ctx, '⚠️ Photo feature abhi unavailable hai.');
+  if (!sharp) return say(ctx, '⚠️ Photo editing is currently unavailable.');
   const img = sharp(m.buffer);
   const meta = await img.metadata();
   const W = meta.width || 512, H = meta.height || 512;
@@ -68,14 +68,14 @@ const memegen = safe(async (ctx, q) => {
   const line = (txt, y) => txt ? `<text x="${W / 2}" y="${y}" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="${fs2}" fill="white" stroke="black" stroke-width="${Math.max(2, fs2 / 12)}" paint-order="stroke">${esc(txt.toUpperCase())}</text>` : '';
   const svg = `<svg width="${W}" height="${H}">${line(top, fs2 + 14)}${line(bottom, H - 16)}</svg>`;
   const out = await img.composite([{ input: Buffer.from(svg), top: 0, left: 0 }]).jpeg().toBuffer();
-  await ctx.bot.sock.sendMessage(ctx.from, { image: out, caption: '😂 *Meme tayyar!*' }, { quoted: ctx.msg });
+  await ctx.bot.sock.sendMessage(ctx.from, { image: out, caption: '😂 *Meme ready!*' }, { quoted: ctx.msg });
 });
 
 const cartoon = safe(async (ctx, q) => {
   await ctx.bot.sendPresence(ctx.from, 'composing');
   const prompt = 'fun colorful cartoon style illustration of: ' + (q || 'a happy person');
   const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) + '?width=768&height=768&nologo=true&seed=' + randomInt(999999);
-  await ctx.bot.sock.sendMessage(ctx.from, { image: { url }, caption: '🎨 *Cartoon version tayyar!*' }, { quoted: ctx.msg });
+  await ctx.bot.sock.sendMessage(ctx.from, { image: { url }, caption: '🎨 *Cartoon version ready!*' }, { quoted: ctx.msg });
 });
 
 const avatar = safe(async (ctx, q) => {
@@ -84,40 +84,40 @@ const avatar = safe(async (ctx, q) => {
   let rest = q;
   const first = (q.split(/\s+/)[0] || '').toLowerCase();
   if (styles[first]) { styleKey = first; rest = q.slice(first.length).trim(); }
-  if (!rest && !q) return say(ctx, '🧑‍🎨 *AI Avatar*\n\nLikhein: *avatar <professional|anime|sketch> <optional text>*\n\nMisaal: *avatar anime smiling boy*');
+  if (!rest && !q) return say(ctx, '🧑‍🎨 *AI Avatar*\n\nUsage: *avatar <professional|anime|sketch> <optional text>*\n\nExample: *avatar anime smiling boy*');
   await ctx.bot.sendPresence(ctx.from, 'composing');
   const prompt = styles[styleKey] + ' avatar portrait of ' + (rest || 'a smiling person') + ', centered, high quality';
   const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) + '?width=768&height=768&nologo=true&seed=' + randomInt(999999);
-  await ctx.bot.sock.sendMessage(ctx.from, { image: { url }, caption: `🧑‍🎨 *${styleKey} avatar tayyar!*` }, { quoted: ctx.msg });
+  await ctx.bot.sock.sendMessage(ctx.from, { image: { url }, caption: `🧑‍🎨 *${styleKey} avatar ready!*` }, { quoted: ctx.msg });
 });
 
 const ocr = safe(async (ctx, q) => {
   const m = await getMediaBuffer(ctx.msg, 'image');
-  if (!m) return say(ctx, '🔍 *OCR — Photo se Text*\n\nKisi photo ko *reply* karke *ocr* likhein.');
+  if (!m) return say(ctx, '🔍 *OCR — Text from Photo*\n\n*Reply* to a photo with *ocr*.');
   await ctx.bot.sendPresence(ctx.from, 'composing');
   try {
     const text = await geminiVision(m.buffer.toString('base64'), m.mimetype, 'Extract ALL text visible in this image. Reply with only the extracted text, nothing else.');
-    await say(ctx, '🔍 *Photo ka text:*\n\n' + text);
-  } catch (e) { await say(ctx, '⚠️ Text nahi parh saka: ' + e.message); }
+    await say(ctx, '🔍 *Extracted text:*\n\n' + text);
+  } catch (e) { await say(ctx, '⚠️ Could not read text: ' + e.message); }
 });
 
 const imgtr = safe(async (ctx, q) => {
   const target = (q.split(/\s+/)[0] || 'ur').toLowerCase();
   const m = await getMediaBuffer(ctx.msg, 'image');
-  if (!m) return say(ctx, '🌐 *Photo Text Translate*\n\nPhoto ko *reply* karke likhein:\n*imgtr <ur|en>*\n\nMisaal: *imgtr ur*');
+  if (!m) return say(ctx, '🌐 *Translate Photo Text*\n\n*Reply* to a photo with:\n*imgtr <ur|en>*\n\nExample: *imgtr en*');
   await ctx.bot.sendPresence(ctx.from, 'composing');
   try {
     const text = await geminiVision(m.buffer.toString('base64'), m.mimetype, 'Extract ALL text visible in this image. Reply with only the extracted text, nothing else.');
     const src = /[؀-ۿ]/.test(text) ? 'ur' : 'en';
     const d = await jget('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text.slice(0, 900)) + '&langpair=' + src + '|' + encodeURIComponent(target));
     const tr = d.responseData?.translatedText;
-    if (!tr || /INVALID/i.test(tr)) throw new Error('translate nahi ho saka');
-    await say(ctx, `🌐 *Translate (${target}):*\n\n${tr}\n\n_Original:_\n${text.slice(0, 500)}`);
+    if (!tr || /INVALID/i.test(tr)) throw new Error('translation failed');
+    await say(ctx, `🌐 *Translation (${target}):*\n\n${tr}\n\n_Original:_\n${text.slice(0, 500)}`);
   } catch (e) { await say(ctx, '⚠️ ' + e.message); }
 });
 
 const lyrics = safe(async (ctx, q) => {
-  if (!q || !q.trim()) return say(ctx, '🎤 *Lyrics Finder*\n\nLikhein: *lyrics <artist> - <title>* ya *lyrics <song name>*\n\nMisaal:\n• *lyrics Atif Aslam - Tajdar e Haram*\n• *lyrics Tum Hi Ho*');
+  if (!q || !q.trim()) return say(ctx, '🎤 *Lyrics Finder*\n\nUsage: *lyrics <artist> - <title>* or *lyrics <song name>*\n\nExamples:\n• *lyrics Atif Aslam - Tajdar e Haram*\n• *lyrics Tum Hi Ho*');
   await ctx.bot.sendPresence(ctx.from, 'composing');
   let artist = '', title = q.trim();
   if (q.includes('-')) {
@@ -142,16 +142,16 @@ const lyrics = safe(async (ctx, q) => {
       );
     } catch {}
   }
-  if (!lyricText) return say(ctx, '⚠️ Lyrics nahi mile. Spelling check karke dobara try karein.');
-  await say(ctx, `🎤 *${artist ? `${artist} — ` : ''}${title}*\n\n${lyricText.slice(0, 1800)}${lyricText.length > 1800 ? '\n\n_(mukhtasar)_' : ''}`);
+  if (!lyricText) return say(ctx, '⚠️ Lyrics not found. Check the spelling and try again.');
+  await say(ctx, `🎤 *${artist ? `${artist} — ` : ''}${title}*\n\n${lyricText.slice(0, 1800)}${lyricText.length > 1800 ? '\n\n_(truncated)_' : ''}`);
 });
 
 const emailcheck = safe(async (ctx, q) => {
   const email = (q || '').trim().split(/\s+/)[0];
-  if (!email) return say(ctx, '📧 *Email Verifier*\n\nLikhein: *emailcheck <email>*\nMisaal: *emailcheck test@gmail.com*');
+  if (!email) return say(ctx, '📧 *Email Verifier*\n\nUsage: *emailcheck <email>*\nExample: *emailcheck test@gmail.com*');
   const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
   if (!emailRegex.test(email)) {
-    return say(ctx, `❌ *Invalid Email Format*\n"${email}" aik durust email address nahi hai.`);
+    return say(ctx, `❌ *Invalid Email Format*\n"${email}" is not a valid email address.`);
   }
   const domain = email.split('@')[1].toLowerCase();
   const disposable = new Set(['tempmail.com', '10minutemail.com', 'guerrillamail.com', 'throwawaymail.com', 'yopmail.com', 'mailinator.com', 'sharklasers.com', 'getairmail.com', 'fldubai.com']);
@@ -167,10 +167,10 @@ const emailcheck = safe(async (ctx, q) => {
 });
 
 const ytshorts = safe(async (ctx, q) => {
-  if (!q) return say(ctx, '▶️ *YouTube Shorts Downloader*\n\nLikhein: *ytshorts <shorts link>*');
-  if (!/youtu\.?be/i.test(q)) return say(ctx, '⚠️ Sirf YouTube link bhejein.');
+  if (!q) return say(ctx, '▶️ *YouTube Shorts Downloader*\n\nUsage: *ytshorts <shorts link>*');
+  if (!/youtu\.?be/i.test(q)) return say(ctx, '⚠️ Please send a valid YouTube link.');
   await ctx.bot.sendPresence(ctx.from, 'composing');
-  await say(ctx, '⏳ Shorts download ho raha hai...');
+  await say(ctx, '⏳ Downloading Short...');
   try {
     const { downloadVideo } = await import('./downloader.js');
     const res = await downloadVideo(q.trim());
@@ -180,8 +180,8 @@ const ytshorts = safe(async (ctx, q) => {
       await ctx.bot.sock.sendMessage(ctx.from, { video: buf, caption: `▶️ *${res.title || 'YouTube Short'}*` }, { quoted: ctx.msg });
     } else if (vurl) {
       await say(ctx, `▶️ *${res.title || 'Short'}*\n\nDirect download: ${vurl}`);
-    } else throw new Error('video URL nahi mila');
-  } catch (e) { await say(ctx, '⚠️ Shorts download nahi ho saka: ' + e.message); }
+    } else throw new Error('video URL not found');
+  } catch (e) { await say(ctx, '⚠️ Failed to download Short: ' + e.message); }
 });
 
 // stickerpack: file-based queue in data/
@@ -196,7 +196,7 @@ const stickerpack = safe(async (ctx, q) => {
   const sub = (q || '').toLowerCase().trim();
   if (sub === 'done') {
     const files = packFiles(ctx);
-    if (!files.length) return say(ctx, '📦 Pack khaali hai. Pehle photos ko reply karke *stickerpack* likhein.');
+    if (!files.length) return say(ctx, '📦 Pack is empty. Reply to photos with *stickerpack* first.');
     const { imageToSticker } = await import('./media.js');
     let n = 0;
     for (const f of files.slice(0, 5)) {
@@ -207,40 +207,40 @@ const stickerpack = safe(async (ctx, q) => {
       } catch {}
     }
     for (const f of files) { try { fs.unlinkSync(f); } catch {} }
-    return say(ctx, `📦 *${n} stickers bhej diye!* Pack clear ho gaya.`);
+    return say(ctx, `📦 *Sent ${n} stickers!* Pack cleared.`);
   }
   if (sub === 'clear') {
     const files = packFiles(ctx);
     for (const f of files) { try { fs.unlinkSync(f); } catch {} }
-    return say(ctx, '🗑️ Pack clear kar diya.');
+    return say(ctx, '🗑️ Pack cleared.');
   }
   const m = await getMediaBuffer(ctx.msg, 'image');
-  if (!m) return say(ctx, '📦 *Sticker Pack*\n\nPhoto ko *reply* karke *stickerpack* likhein (max 5).\nJab ho jaye: *stickerpack done*\nClear: *stickerpack clear*');
+  if (!m) return say(ctx, '📦 *Sticker Pack*\n\n*Reply* to a photo with *stickerpack* (max 5).\nWhen done: *stickerpack done*\nClear: *stickerpack clear*');
   const files = packFiles(ctx);
-  if (files.length >= 5) return say(ctx, '⚠️ Pack full hai (5/5). *stickerpack done* likhein ya *stickerpack clear*.');
+  if (files.length >= 5) return say(ctx, '⚠️ Pack is full (5/5). Send *stickerpack done* or *stickerpack clear*.');
   fs.writeFileSync(path.join(DATA_DIR, `batch7-pack-${packKey(ctx)}-${Date.now()}.img`), m.buffer);
-  await say(ctx, `✅ Sticker pack mein add ho gaya (${files.length + 1}/5).`);
+  await say(ctx, `✅ Added to sticker pack (${files.length + 1}/5).`);
 });
 
 // ================= 9-10. DEEN PLUS =================
 
 const quransearch = safe(async (ctx, q) => {
-  if (!q) return say(ctx, '📖 *Quran Search*\n\nLikhein: *quransearch <lafz>*\n\nMisaal: *quransearch mercy*');
+  if (!q) return say(ctx, '📖 *Quran Search*\n\nUsage: *quransearch <word>*\n\nExample: *quransearch mercy*');
   await ctx.bot.sendPresence(ctx.from, 'composing');
   try {
     const d = await jget('https://api.alquran.cloud/v1/search/' + encodeURIComponent(q.slice(0, 60)) + '/all/en');
     const matches = d.data?.matches || [];
-    if (!matches.length) return say(ctx, '⚠️ Koi natija nahi mila.');
-    let out = `📖 *Quran mein "${q}" — top ${Math.min(3, matches.length)}:*\n`;
+    if (!matches.length) return say(ctx, '⚠️ No results found.');
+    let out = `📖 *Quran results for "${q}" — top ${Math.min(3, matches.length)}:*\n`;
     for (const m of matches.slice(0, 3)) {
       out += `\n*Surah ${m.surah.number}:${m.numberInSurah}* (${m.surah.englishName})\n${m.text.slice(0, 280)}\n`;
     }
     await say(ctx, out);
-  } catch (e) { await say(ctx, '⚠️ Search nahi ho saki: ' + e.message); }
+  } catch (e) { await say(ctx, '⚠️ Search failed: ' + e.message); }
 });
 
 const prayermonth = safe(async (ctx, q) => {
-  if (!q) return say(ctx, '🕌 *Monthly Namaz Times*\n\nLikhein: *prayermonth <city>*\n\nMisaal: *prayermonth Lahore*');
+  if (!q) return say(ctx, '🕌 *Monthly Prayer Times*\n\nUsage: *prayermonth <city>*\n\nExample: *prayermonth Lahore*');
   await ctx.bot.sendPresence(ctx.from, 'composing');
   try {
     const g = await geocodeCity(q);
@@ -248,14 +248,14 @@ const prayermonth = safe(async (ctx, q) => {
     const d = await jget(`https://api.aladhan.com/v1/calendar/${now.getFullYear()}/${now.getMonth() + 1}?latitude=${g.lat}&longitude=${g.lon}&method=1`);
     const days = d.data || [];
     const today = now.getDate();
-    let out = `🕌 *${g.name} — is mahine ke namaz auqaat:*\n\`Din  Fajr  Dhuhr  Asr   Magh  Isha\`\n`;
+    let out = `🕌 *${g.name} — Monthly Prayer Times:*\n\`Day  Fajr  Dhuhr  Asr   Magh  Isha\`\n`;
     for (const day of days) {
       const gd = parseInt(day.date?.gregorian?.day || '0');
       if (gd < today) continue;
       const t = day.timings || {};
       const f = (s) => String(s || '').slice(0, 5).padEnd(5);
       out += `\`${String(gd).padStart(2)}   ${f(t.Fajr)} ${f(t.Dhuhr)} ${f(t.Asr)} ${f(t.Maghrib)} ${f(t.Isha)}\`\n`;
-      if (out.length > 3000) { out += '_(mukhtasar)_'; break; }
+      if (out.length > 3000) { out += '_(truncated)_'; break; }
     }
     await say(ctx, out);
   } catch (e) { await say(ctx, '⚠️ ' + e.message); }
@@ -265,18 +265,18 @@ const prayermonth = safe(async (ctx, q) => {
 
 const vkickState = makeStateStore(5 * 60 * 1000);
 const votekick = safe(async (ctx, q) => {
-  if (!ctx.isGroup) return say(ctx, '⚠️ Ye command sirf group mein kaam karta hai.');
-  if (!await isGroupAdmin(ctx.bot.sock, ctx.from, ctx.sender)) return say(ctx, '⛔ Sirf group admin vote shuru kar sakta hai.');
+  if (!ctx.isGroup) return say(ctx, '⚠️ This command only works in groups.');
+  if (!await isGroupAdmin(ctx.bot.sock, ctx.from, ctx.sender)) return say(ctx, '⛔ Only a group admin can start a vote.');
   const mentioned = ctx.msg.message?.extendedTextMessage?.contextInfo?.mentionedJid || [];
   let target = mentioned[0] || null;
   if (!target) {
     const num = (q.match(/\d{7,15}/) || [])[0];
     if (num) target = num + '@s.whatsapp.net';
   }
-  if (!target) return say(ctx, '🗳️ *VoteKick*\n\nLikhein: *votekick @user*\n60 second mein 3 "votekick yes" votes par member remove hoga.');
-  if (await isGroupAdmin(ctx.bot.sock, ctx.from, target)) return say(ctx, '⚠️ Admin ko vote se nahi nikal sakte.');
+  if (!target) return say(ctx, '🗳️ *VoteKick*\n\nUsage: *votekick @user*\nRemoves member after 3 "votekick yes" votes within 60 seconds.');
+  if (await isGroupAdmin(ctx.bot.sock, ctx.from, target)) return say(ctx, '⚠️ Cannot vote to kick an admin.');
   const key = ctx.from;
-  if (vkickState.get(key)) return say(ctx, '⚠️ Ek vote pehle se chal raha hai.');
+  if (vkickState.get(key)) return say(ctx, '⚠️ A vote is already in progress.');
   const st = { target, votes: new Set(), timer: null };
   st.timer = setTimeout(async () => {
     vkickState.del(key);
@@ -284,19 +284,19 @@ const votekick = safe(async (ctx, q) => {
     if (n >= 3) {
       try {
         await ctx.bot.sock.groupParticipantsUpdate(ctx.from, [target], 'remove');
-        await say(ctx, `🗳️ *Vote pass!* @${target.split('@')[0]} group se remove kar diya gaya. (${n} votes)`);
-      } catch (e) { await say(ctx, '⚠️ Remove nahi ho saka — kya bot admin hai?'); }
+        await say(ctx, `🗳️ *Vote passed!* @${target.split('@')[0]} was removed from the group. (${n} votes)`);
+      } catch (e) { await say(ctx, '⚠️ Could not remove member — is the bot an admin?'); }
     } else {
-      await say(ctx, `🗳️ Vote khatam. Sirf ${n}/3 votes — member nahi nikala gaya.`);
+      await say(ctx, `🗳️ Vote ended. Only ${n}/3 votes — member was not removed.`);
     }
   }, 60000);
   if (st.timer.unref) st.timer.unref();
   vkickState.set(key, st);
-  await say(ctx, `🗳️ *VoteKick shuru!*\n\nTarget: @${target.split('@')[0]}\n60 second mein *3* members *votekick yes* likhein.`);
+  await say(ctx, `🗳️ *VoteKick started!*\n\nTarget: @${target.split('@')[0]}\n*3* members must reply *votekick yes* within 60 seconds.`);
 });
 
 const topactive = safe(async (ctx, q) => {
-  if (!ctx.isGroup) return say(ctx, '⚠️ Ye command sirf group mein kaam karta hai.');
+  if (!ctx.isGroup) return say(ctx, '⚠️ This command only works in groups.');
   let usage = {};
   try { usage = readData('batch4-usage.json', {}); } catch {}
   // defensive: support {userId:count} or {chats:{chatId:{userId:count}}} or {counts:{...}}
@@ -304,9 +304,9 @@ const topactive = safe(async (ctx, q) => {
   if (usage.chats && usage.chats[ctx.from]) counts = usage.chats[ctx.from];
   else if (usage.counts) counts = usage.counts;
   const entries = Object.entries(counts).filter(([k, v]) => typeof v === 'number');
-  if (!entries.length) return say(ctx, '📊 Abhi koi activity record nahi. Thori baat cheet ke baad dobara dekhein.');
+  if (!entries.length) return say(ctx, '📊 No activity recorded yet. Check back after some chat activity.');
   entries.sort((a, b) => b[1] - a[1]);
-  let out = '🏆 *Sab se active members:*\n';
+  let out = '🏆 *Most Active Members:*\n';
   entries.slice(0, 10).forEach(([jid, c], i) => {
     out += `${i + 1}. @${String(jid).split('@')[0]} — ${fmtNum(c)} msgs\n`;
   });
@@ -314,28 +314,28 @@ const topactive = safe(async (ctx, q) => {
 });
 
 const needAdmin = async (ctx) => {
-  if (!ctx.isGroup) { await say(ctx, '⚠️ Ye command sirf group mein kaam karta hai.'); return false; }
-  if (!await isGroupAdmin(ctx.bot.sock, ctx.from, ctx.sender)) { await say(ctx, '⛔ Sirf group admin ye kar sakta hai.'); return false; }
+  if (!ctx.isGroup) { await say(ctx, '⚠️ This command only works in groups.'); return false; }
+  if (!await isGroupAdmin(ctx.bot.sock, ctx.from, ctx.sender)) { await say(ctx, '⛔ Only a group admin can do this.'); return false; }
   return true;
 };
 
 const groupicon = safe(async (ctx, q) => {
   if (!await needAdmin(ctx)) return;
   const m = await getMediaBuffer(ctx.msg, 'image');
-  if (!m) return say(ctx, '🖼️ Photo ko *reply* karke *groupicon* likhein.');
+  if (!m) return say(ctx, '🖼️ *Reply* to a photo with *groupicon*.');
   try {
     await ctx.bot.sock.updateProfilePicture(ctx.from, m.buffer);
-    await say(ctx, '✅ Group icon change ho gaya!');
-  } catch (e) { await say(ctx, '⚠️ Icon change nahi ho saka — kya bot admin hai?'); }
+    await say(ctx, '✅ Group icon updated!');
+  } catch (e) { await say(ctx, '⚠️ Could not change icon — is the bot an admin?'); }
 });
 
 const groupdesc = safe(async (ctx, q) => {
-  if (!q) return say(ctx, '📝 Likhein: *groupdesc <nayi description>*');
+  if (!q) return say(ctx, '📝 Usage: *groupdesc <new description>*');
   if (!await needAdmin(ctx)) return;
   try {
     await ctx.bot.sock.groupUpdateDescription(ctx.from, q.slice(0, 500));
-    await say(ctx, '✅ Group description update ho gayi!');
-  } catch (e) { await say(ctx, '⚠️ Update nahi ho saki — kya bot admin hai?'); }
+    await say(ctx, '✅ Group description updated!');
+  } catch (e) { await say(ctx, '⚠️ Could not update description — is the bot an admin?'); }
 });
 
 const grouplink = safe(async (ctx, q) => {
@@ -343,59 +343,59 @@ const grouplink = safe(async (ctx, q) => {
   try {
     const code = await ctx.bot.sock.groupInviteCode(ctx.from);
     await say(ctx, `🔗 *Group invite link:*\nhttps://chat.whatsapp.com/${code}`);
-  } catch (e) { await say(ctx, '⚠️ Link nahi mil saka — kya bot admin hai?'); }
+  } catch (e) { await say(ctx, '⚠️ Could not get invite link — is the bot an admin?'); }
 });
 
 const revokelink = safe(async (ctx, q) => {
   if (!await needAdmin(ctx)) return;
   try {
     const code = await ctx.bot.sock.groupRevokeInvite(ctx.from);
-    await say(ctx, `🔄 *Purana link khatam! Naya link:*\nhttps://chat.whatsapp.com/${code}`);
-  } catch (e) { await say(ctx, '⚠️ Reset nahi ho saka — kya bot admin hai?'); }
+    await say(ctx, `🔄 *Old link revoked! New link:*\nhttps://chat.whatsapp.com/${code}`);
+  } catch (e) { await say(ctx, '⚠️ Could not reset link — is the bot an admin?'); }
 });
 
 // ================= 17-26. MORE TOOLS =================
 
 const whois = safe(async (ctx, q) => {
-  if (!q) return say(ctx, '🌐 Likhein: *whois <domain>*\n\nMisaal: *whois google.com*');
+  if (!q) return say(ctx, '🌐 Usage: *whois <domain>*\n\nExample: *whois google.com*');
   const dom = q.trim().toLowerCase().replace(/^https?:\/\//, '').split('/')[0];
   try {
     const r = await fetch('https://api.hackertarget.com/whois/?q=' + encodeURIComponent(dom), { signal: T() });
     const t = await r.text();
     await say(ctx, `🌐 *WHOIS: ${dom}*\n\n${t.slice(0, 1200)}`);
-  } catch (e) { await say(ctx, '⚠️ Lookup nahi ho saka: ' + e.message); }
+  } catch (e) { await say(ctx, '⚠️ Lookup failed: ' + e.message); }
 });
 
 const dnslookup = safe(async (ctx, q) => {
-  if (!q) return say(ctx, '🌐 Likhein: *dnslookup <domain>*\n\nMisaal: *dnslookup google.com*');
+  if (!q) return say(ctx, '🌐 Usage: *dnslookup <domain>*\n\nExample: *dnslookup google.com*');
   const dom = q.trim().toLowerCase().replace(/^https?:\/\//, '').split('/')[0];
   try {
     const r = await fetch('https://api.hackertarget.com/dnslookup/?q=' + encodeURIComponent(dom), { signal: T() });
     const t = await r.text();
     await say(ctx, `🌐 *DNS: ${dom}*\n\n${t.slice(0, 1200)}`);
-  } catch (e) { await say(ctx, '⚠️ Lookup nahi ho saka: ' + e.message); }
+  } catch (e) { await say(ctx, '⚠️ Lookup failed: ' + e.message); }
 });
 
 const iploc = safe(async (ctx, q) => {
-  if (!q) return say(ctx, '📍 Likhein: *iploc <ip address>*\n\nMisaal: *iploc 8.8.8.8*');
+  if (!q) return say(ctx, '📍 Usage: *iploc <ip address>*\n\nExample: *iploc 8.8.8.8*');
   const ip = q.trim().split(/\s+/)[0];
-  if (!/^[\d.:a-fA-F]+$/.test(ip)) return say(ctx, '⚠️ Valid IP likhein.');
+  if (!/^[\d.:a-fA-F]+$/.test(ip)) return say(ctx, '⚠️ Enter a valid IP address.');
   try {
     const d = await jget(`http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,country,regionName,city,isp,query`);
-    if (d.status !== 'success') throw new Error('IP nahi mili.');
+    if (d.status !== 'success') throw new Error('IP not found.');
     await say(ctx, `📍 *IP: ${d.query}*\n🌍 Country: ${d.country}\n🏙️ City: ${d.city}, ${d.regionName}\n🏢 ISP: ${d.isp}`);
   } catch (e) { await say(ctx, '⚠️ ' + e.message); }
 });
 
 const wifiqr = safe(async (ctx, q) => {
-  if (!q || !q.includes('|')) return say(ctx, '📶 *WiFi QR*\n\nLikhein: *wifiqr <ssid> | <password> | <WPA|WEP|nopass>*\n\nMisaal: *wifiqr HomeWiFi | mypass123 | WPA*');
+  if (!q || !q.includes('|')) return say(ctx, '📶 *WiFi QR*\n\nUsage: *wifiqr <ssid> | <password> | <WPA|WEP|nopass>*\n\nExample: *wifiqr HomeWiFi | mypass123 | WPA*');
   const [ssid = '', pass = '', type = 'WPA'] = q.split('|').map(s => s.trim());
-  if (!ssid) return say(ctx, '⚠️ WiFi ka naam (SSID) likhein.');
+  if (!ssid) return say(ctx, '⚠️ Enter the WiFi name (SSID).');
   const escW = s => s.replace(/([\\;,":])/g, '\\$1');
   const wifiStr = `WIFI:T:${type.toUpperCase()};S:${escW(ssid)};P:${escW(pass)};;`;
   const { default: QRCode } = await import('qrcode');
   const buf = await QRCode.toBuffer(wifiStr, { width: 512, margin: 2 });
-  await ctx.bot.sock.sendMessage(ctx.from, { image: buf, caption: `📶 *${ssid}*\nScan karke WiFi connect karein!` }, { quoted: ctx.msg });
+  await ctx.bot.sock.sendMessage(ctx.from, { image: buf, caption: `📶 *${ssid}*\nScan to connect to WiFi!` }, { quoted: ctx.msg });
 });
 
 const random = safe(async (ctx, q) => {
@@ -403,27 +403,27 @@ const random = safe(async (ctx, q) => {
   let min = 1, max = 100;
   if (parts.length >= 2 && parts.every(isFinite)) { min = Math.min(parts[0], parts[1]); max = Math.max(parts[0], parts[1]); }
   else if (parts.length === 1 && isFinite(parts[0])) { max = parts[0]; }
-  if (!q) return say(ctx, '🎲 Likhein: *random <min> <max>*\n\nMisaal: *random 1 100*');
+  if (!q) return say(ctx, '🎲 Usage: *random <min> <max>*\n\nExample: *random 1 100*');
   const n = randomInt(Math.ceil(min), Math.floor(max) + 1);
   await say(ctx, `🎲 *Random number (${min}–${max}):* ${fmtNum(n)}`);
 });
 
 const choose = safe(async (ctx, q) => {
-  if (!q || !q.includes('|')) return say(ctx, '🤔 Likhein: *choose <a> | <b> | <c>*\n\nMisaal: *choose chai | coffee | doodh*');
+  if (!q || !q.includes('|')) return say(ctx, '🤔 Usage: *choose <a> | <b> | <c>*\n\nExample: *choose tea | coffee | juice*');
   const opts = q.split('|').map(s => s.trim()).filter(Boolean);
   const pick = opts[randomInt(opts.length)];
-  await say(ctx, `🤔 *Mera faisla:* ${pick}`);
+  await say(ctx, `🤔 *My pick:* ${pick}`);
 });
 
 const countdown = safe(async (ctx, q) => {
   const m = q.match(/(\d{4}-\d{2}-\d{2})\s*(.*)/);
-  if (!m) return say(ctx, '⏳ Likhein: *countdown <YYYY-MM-DD> <event>*\n\nMisaal: *countdown 2027-03-23 Eid ul Fitr*');
+  if (!m) return say(ctx, '⏳ Usage: *countdown <YYYY-MM-DD> <event>*\n\nExample: *countdown 2027-03-23 Eid ul Fitr*');
   const target = new Date(m[1] + 'T00:00:00');
-  if (isNaN(target)) return say(ctx, '⚠️ Tareekh ka format: YYYY-MM-DD');
+  if (isNaN(target)) return say(ctx, '⚠️ Date format must be: YYYY-MM-DD');
   const diff = target - Date.now();
-  if (diff < 0) return say(ctx, '⏳ Ye tareekh guzar chuki hai!');
+  if (diff < 0) return say(ctx, '⏳ That date has already passed!');
   const d = Math.floor(diff / 86400000), h = Math.floor(diff / 3600000) % 24, mi = Math.floor(diff / 60000) % 60;
-  await say(ctx, `⏳ *${m[2] || 'Event'}* mein baaqi:\n\n📅 *${d} din*, ${h} ghante, ${mi} minute`);
+  await say(ctx, `⏳ *Time left until ${m[2] || 'Event'}:*\n\n📅 *${d} days*, ${h} hrs, ${mi} mins`);
 });
 
 const moon = safe(async (ctx, q) => {
@@ -433,7 +433,7 @@ const moon = safe(async (ctx, q) => {
   const phases = ['New Moon 🌑', 'Waxing Crescent 🌒', 'First Quarter 🌓', 'Waxing Gibbous 🌔', 'Full Moon 🌕', 'Waning Gibbous 🌖', 'Last Quarter 🌗', 'Waning Crescent 🌘'];
   const idx = Math.floor(age / synodic * 8 + 0.5) % 8;
   const pct = Math.round(age / synodic * 100);
-  await say(ctx, `🌙 *Aaj ka chand:* ${phases[idx]}\n\nCycle: ${pct}% mukammal`);
+  await say(ctx, `🌙 *Today's Moon:* ${phases[idx]}\n\nCycle: ${pct}% complete`);
 });
 
 const MORSE = { a: '.-', b: '-...', c: '-.-.', d: '-..', e: '.', f: '..-.', g: '--.', h: '....', i: '..', j: '.---', k: '-.-', l: '.-..', m: '--', n: '-.', o: '---', p: '.--.', q: '--.-', r: '.-.', s: '...', t: '-', u: '..-', v: '...-', w: '.--', x: '-..-', y: '-.--', z: '--..', 0: '-----', 1: '.----', 2: '..---', 3: '...--', 4: '....-', 5: '.....', 6: '-....', 7: '--...', 8: '---..', 9: '----.', ' ': '/', '.': '.-.-.-', ',': '--..--', '?': '..--..' };
@@ -468,7 +468,7 @@ const FANCY_MAPS = (() => {
 })();
 const fancy = safe(async (ctx, q) => {
   const m = q.match(/^([1-5])\s+(.+)/s);
-  if (!m) return say(ctx, '✨ *Stylish Text*\n\nLikhein: *fancy <1-5> <text>*\n\n1: 𝐁𝐨𝐥𝐝  2: 𝐼𝑡𝑎𝑙𝑖𝑐  3: 𝙼𝚘𝚗𝚘  4: Ⓢⓣⓨⓛⓔ  5: Ｆｕｌｌ');
+  if (!m) return say(ctx, '✨ *Stylish Text*\n\nUsage: *fancy <1-5> <text>*\n\n1: 𝐁𝐨𝐥𝐝  2: 𝐼𝑡𝑎𝑙𝑖𝑐  3: 𝙼𝚘𝚗𝚘  4: Ⓢⓣⓨⓛⓔ  5: Ｆｕｌｌ');
   const map = FANCY_MAPS[m[1]];
   const out = [...m[2]].map(c => map[c] ?? c).join('');
   await say(ctx, `✨ ${out}`);
@@ -477,7 +477,7 @@ const fancy = safe(async (ctx, q) => {
 // ================= 27-34. BUSINESS PLUS =================
 
 const quotation = safe(async (ctx, q) => {
-  if (!q || !q.includes('|')) return say(ctx, '🧾 *Quotation Maker*\n\nLikhein:\n*quotation <client> | <item> <qty> <price> ; <item2> <qty> <price>*\n\nMisaal: *quotation Ahmed | paint 2 5000 ; brush 5 200*');
+  if (!q || !q.includes('|')) return say(ctx, '🧾 *Quotation Maker*\n\nUsage:\n*quotation <client> | <item> <qty> <price> ; <item2> <qty> <price>*\n\nExample: *quotation Ahmed | paint 2 5000 ; brush 5 200*');
   const [client, ...itemParts] = q.split('|').map(s => s.trim());
   const items = itemParts.join('|').split(';').map(s => s.trim()).filter(Boolean);
   if (!client || !items.length) return say(ctx, '⚠️ Format: *quotation <client> | <item> <qty> <price> ; ...*');
@@ -489,18 +489,18 @@ const quotation = safe(async (ctx, q) => {
     total += amt;
     lines.push(`• ${m[1].trim()} × ${m[2]} @ ${fmtNum(m[3])} = *${fmtNum(amt)}*`);
   }
-  if (!lines.length) return say(ctx, '⚠️ Items samajh nahi aaye. Format check karein.');
+  if (!lines.length) return say(ctx, '⚠️ Could not parse items. Check the format.');
   const qno = 'QT-' + new Date().toISOString().slice(2, 10).replace(/-/g, '');
   await say(ctx, `🧾 *QUOTATION ${qno}*\nClient: ${client}\nDate: ${new Date().toLocaleDateString('en-PK')}\n\n${lines.join('\n')}\n\n*Total: Rs ${fmtNum(total)}*\n_Valid for 15 days._`);
 });
 
 const receipt = safe(async (ctx, q) => {
-  if (!q || !q.includes('|')) return say(ctx, '🧾 *Payment Receipt*\n\nLikhein:\n*receipt <name> | <amount> | <note>*\n\nMisaal: *receipt Ahmed | 5000 | advance*');
+  if (!q || !q.includes('|')) return say(ctx, '🧾 *Payment Receipt*\n\nUsage:\n*receipt <name> | <amount> | <note>*\n\nExample: *receipt Ahmed | 5000 | advance*');
   const [name, amtS, note = ''] = q.split('|').map(s => s.trim());
   const amt = parseFloat((amtS || '').replace(/,/g, ''));
   if (!name || !isFinite(amt)) return say(ctx, '⚠️ Format: *receipt <name> | <amount> | <note>*');
   const rno = 'R-' + Date.now().toString(36).toUpperCase();
-  await say(ctx, `🧾 *PAYMENT RECEIPT*\nReceipt No: ${rno}\nDate: ${new Date().toLocaleDateString('en-PK')}\n\nReceived from: *${name}*\nAmount: *Rs ${fmtNum(amt)}*\nNote: ${note || '-'}\n\n_Shukriya!_`);
+  await say(ctx, `🧾 *PAYMENT RECEIPT*\nReceipt No: ${rno}\nDate: ${new Date().toLocaleDateString('en-PK')}\n\nReceived from: *${name}*\nAmount: *Rs ${fmtNum(amt)}*\nNote: ${note || '-'}\n\n_Thank you!_`);
 });
 
 const stockmgr = safe(async (ctx, q) => {
@@ -520,14 +520,14 @@ const stockmgr = safe(async (ctx, q) => {
     const item = parts.slice(1, -1).join(' ');
     const cur = d.items[item] || 0;
     if (!item || !isFinite(qty)) return say(ctx, '⚠️ Format: *stock sell <item> <qty>*');
-    if (cur < qty) return say(ctx, `⚠️ Stock kam hai! *${item}*: sirf ${fmtNum(cur)} mojood.`);
+    if (cur < qty) return say(ctx, `⚠️ Low stock! *${item}*: only ${fmtNum(cur)} available.`);
     d.items[item] = cur - qty;
     writeData('batch7-stock.json', d);
-    return say(ctx, `✅ Sold ${fmtNum(qty)} ${item}. Baqi: ${fmtNum(d.items[item])}`);
+    return say(ctx, `✅ Sold ${fmtNum(qty)} ${item}. Remaining: ${fmtNum(d.items[item])}`);
   }
   if (sub === 'low') {
     const low = Object.entries(d.items).filter(([, v]) => v < 5);
-    if (!low.length) return say(ctx, '✅ Sab items ka stock theek hai.');
+    if (!low.length) return say(ctx, '✅ All items are well stocked.');
     return say(ctx, '⚠️ *Low stock (<5):*\n' + low.map(([k, v]) => `• ${k}: ${fmtNum(v)}`).join('\n'));
   }
   const entries = Object.entries(d.items);
@@ -541,22 +541,22 @@ const ledger = safe(async (ctx, q) => {
   if (m) {
     const [, op, name, amtS, note] = m;
     const amt = parseFloat(amtS.replace(/,/g, ''));
-    if (!name || !isFinite(amt)) return say(ctx, '⚠️ Format: *ledger add <naam> <amount>*');
+    if (!name || !isFinite(amt)) return say(ctx, '⚠️ Format: *ledger add <name> <amount>*');
     const p = d.people[name] = d.people[name] || { bal: 0, log: [] };
     p.bal += (op.toLowerCase() === 'add' ? amt : -amt);
     p.log.push({ t: Date.now(), op: op.toLowerCase(), amt, note: note || '' });
     writeData('batch7-ledger.json', d);
-    return say(ctx, `${op.toLowerCase() === 'add' ? '📕 Udhaar' : '📗 Wusooli'}: *${name}* — Rs ${fmtNum(amt)}\n\n*Balance: Rs ${fmtNum(p.bal)}* ${p.bal > 0 ? '(dena hai)' : p.bal < 0 ? '(advance)' : '(clear ✅)'}`);
+    return say(ctx, `${op.toLowerCase() === 'add' ? '📕 Credit' : '📗 Payment'}: *${name}* — Rs ${fmtNum(amt)}\n\n*Balance: Rs ${fmtNum(p.bal)}* ${p.bal > 0 ? '(due)' : p.bal < 0 ? '(advance)' : '(settled ✅)'}`);
   }
   if (q.trim().toLowerCase() === 'list') {
     const entries = Object.entries(d.people);
-    if (!entries.length) return say(ctx, '📕 Khata khaali hai.');
-    return say(ctx, '📕 *Khata Book:*\n' + entries.map(([k, v]) => `• ${k}: *Rs ${fmtNum(v.bal)}*`).join('\n'));
+    if (!entries.length) return say(ctx, '📕 Ledger is empty.');
+    return say(ctx, '📕 *Ledger Book:*\n' + entries.map(([k, v]) => `• ${k}: *Rs ${fmtNum(v.bal)}*`).join('\n'));
   }
   const name = q.trim();
-  if (!name) return say(ctx, '📕 *Udhaar Khata*\n\n*ledger add <naam> <amount> [note]* — udhaar\n*ledger got <naam> <amount>* — wusooli\n*ledger <naam>* — balance\n*ledger list*');
+  if (!name) return say(ctx, '📕 *Credit Ledger*\n\n*ledger add <name> <amount> [note]* — add credit\n*ledger got <name> <amount>* — record payment\n*ledger <name>* — check balance\n*ledger list*');
   const p = d.people[name];
-  if (!p) return say(ctx, `⚠️ *${name}* ka khata nahi mila.`);
+  if (!p) return say(ctx, `⚠️ No ledger found for *${name}*.`);
   await say(ctx, `📕 *${name}* — Balance: *Rs ${fmtNum(p.bal)}*\n\n` + p.log.slice(-5).reverse().map(e => `• ${e.op === 'add' ? '📕' : '📗'} Rs ${fmtNum(e.amt)} ${e.note}`).join('\n'));
 });
 
@@ -571,18 +571,18 @@ const folio = safe(async (ctx, q) => {
     if (!isFinite(qty) || !isFinite(buy)) return say(ctx, '⚠️ Format: *folio add <coin> <qty> <buy_usd>*');
     d.folio[id] = { coin, qty, buy };
     writeData('batch7-misc.json', d);
-    return say(ctx, `✅ *${coin.toUpperCase()}* add: ${qty} @ $${buy}`);
+    return say(ctx, `✅ Added *${coin.toUpperCase()}*: ${qty} @ $${buy}`);
   }
-  if (q.trim().toLowerCase() === 'clear') { d.folio = {}; writeData('batch7-misc.json', d); return say(ctx, '🗑️ Portfolio clear.'); }
+  if (q.trim().toLowerCase() === 'clear') { d.folio = {}; writeData('batch7-misc.json', d); return say(ctx, '🗑️ Portfolio cleared.'); }
   const ids = Object.keys(d.folio);
-  if (!ids.length) return say(ctx, '💰 *Crypto Portfolio*\n\n*folio add <coin> <qty> <buy_usd>*\n*folio value*\n*folio clear*\n\nMisaal: *folio add btc 0.01 60000*');
+  if (!ids.length) return say(ctx, '💰 *Crypto Portfolio*\n\n*folio add <coin> <qty> <buy_usd>*\n*folio value*\n*folio clear*\n\nExample: *folio add btc 0.01 60000*');
   try {
     const prices = await jget('https://api.coingecko.com/api/v3/simple/price?ids=' + ids.join(',') + '&vs_currencies=usd');
     let totalVal = 0, totalCost = 0, out = '💰 *Portfolio:*\n';
     for (const id of ids) {
       const f = d.folio[id];
       const px = prices[id]?.usd;
-      if (!px) { out += `\n• ${f.coin.toUpperCase()}: price nahi mili\n`; continue; }
+      if (!px) { out += `\n• ${f.coin.toUpperCase()}: price unavailable\n`; continue; }
       const val = f.qty * px, cost = f.qty * f.buy;
       totalVal += val; totalCost += cost;
       const pl = val - cost, pct = cost ? (pl / cost * 100) : 0;
@@ -591,27 +591,27 @@ const folio = safe(async (ctx, q) => {
     const tpl = totalVal - totalCost;
     out += `\n*Total: $${fmtNum(totalVal)}* (${tpl >= 0 ? '+' : ''}$${fmtNum(tpl)})`;
     await say(ctx, out);
-  } catch (e) { await say(ctx, '⚠️ Prices nahi mil saki: ' + e.message); }
+  } catch (e) { await say(ctx, '⚠️ Could not fetch prices: ' + e.message); }
 });
 
 const dietplan = safe(async (ctx, q) => {
-  if (!q) return say(ctx, '🥗 Likhein: *dietplan <weight loss|muscle|general>*');
+  if (!q) return say(ctx, '🥗 Usage: *dietplan <weight loss|muscle|general>*');
   await ctx.bot.sendPresence(ctx.from, 'composing');
-  const out = await askAI(`Pakistani khano par mushtamil 7-day diet plan banao Roman Urdu mein, mukhtasar (nashta/dopeher/shaam): goal = ${q}. Roz ke calories ka andaza bhi do.`, ctx.senderName);
+  const out = await askAI(`Create a concise 7-day meal and diet plan in English (breakfast/lunch/dinner) for the goal: ${q}. Include estimated daily calories.`, ctx.senderName);
   await say(ctx, '🥗 *Diet Plan:*\n\n' + out);
 });
 
 const essay = safe(async (ctx, q) => {
-  if (!q) return say(ctx, '📝 Likhein: *essay <topic>*\n\nMisaal: *essay my best friend*');
+  if (!q) return say(ctx, '📝 Usage: *essay <topic>*\n\nExample: *essay my best friend*');
   await ctx.bot.sendPresence(ctx.from, 'composing');
-  const out = await askAI(`Write a ~300 word English essay on "${q}" with introduction, 2-3 body paragraphs and conclusion. Then add a 2-line Roman Urdu summary at the end.`, ctx.senderName);
+  const out = await askAI(`Write a ~300 word English essay on "${q}" with an introduction, 2-3 body paragraphs, and a conclusion.`, ctx.senderName);
   await say(ctx, '📝 *Essay:*\n\n' + out);
 });
 
 const presentation = safe(async (ctx, q) => {
-  if (!q) return say(ctx, '📊 Likhein: *presentation <topic>*\n\nMisaal: *presentation climate change*');
+  if (!q) return say(ctx, '📊 Usage: *presentation <topic>*\n\nExample: *presentation climate change*');
   await ctx.bot.sendPresence(ctx.from, 'composing');
-  const out = await askAI(`Create an 8-slide presentation outline on "${q}". For each slide: title + 3-4 bullet points. English mein, concise.`, ctx.senderName);
+  const out = await askAI(`Create an 8-slide presentation outline on "${q}". For each slide: title + 3-4 concise bullet points in English.`, ctx.senderName);
   await say(ctx, '📊 *Presentation Outline:*\n\n' + out);
 });
 
@@ -639,69 +639,69 @@ const antakshari = safe(async (ctx, q) => {
   if (!q) {
     const line = ANTAK_LINES[randomInt(ANTAK_LINES.length)];
     antakState.set(key, { last: line, score: 0, round: 1 });
-    return say(ctx, `🎵 *Antakshari shuru!*\n\nMeri line:\n_"${line}"_\n\nAakhri lafz *"${lastAlpha(line)}"* se shuru hone wali line bhejein:\n*antakshari <aapki line>*`);
+    return say(ctx, `🎵 *Antakshari started!*\n\nMy line:\n_"${line}"_\n\nSend a song line starting with *"${lastAlpha(line)}"*:\n*antakshari <your line>*`);
   }
   const st = antakState.get(key);
-  if (!st) return say(ctx, '🎵 Pehle *antakshari* likh kar game shuru karein.');
+  if (!st) return say(ctx, '🎵 Start a game first by sending *antakshari*.');
   const need = lastAlpha(st.last);
   const got = (q.trim()[0] || '').toLowerCase();
-  if (got !== need) return say(ctx, `⚠️ Line *"${need}"* se shuru honi chahiye! Dobara try karein.`);
+  if (got !== need) return say(ctx, `⚠️ Your line must start with *"${need}"*! Try again.`);
   st.score++;
   const cands = ANTAK_LINES.filter(l => l[0].toLowerCase() === lastAlpha(q) && l !== st.last);
   const next = cands.length ? cands[randomInt(cands.length)] : ANTAK_LINES[randomInt(ANTAK_LINES.length)];
   st.last = next; st.round++;
   antakState.set(key, st);
-  await say(ctx, `✅ Wah! Score: *${st.score}*\n\nMeri agli line:\n_"${next}"_\n\nAb *"${lastAlpha(next)}"* se line bhejein!`);
+  await say(ctx, `✅ Nice! Score: *${st.score}*\n\nMy next line:\n_"${next}"_\n\nNow send a line starting with *"${lastAlpha(next)}"*!`);
 });
 
 const WYR = [
-  'Hamesha dhoop mein rehna ya hamesha barish mein?', 'Urdu mein baat karna ya English mein — sirf ek hamesha ke liye?',
-  'Biryani roz khana ya kabhi biryani na khana?', 'Subah 5 baje uthna ya raat 3 baje sona?',
-  'Amir hona ya mashhoor hona?', 'Paharon mein rehna ya samandar ke kinare?',
-  'Waqt mein peeche jana ya mustaqbil dekhna?', 'Super taqat: urhna ya dimagh parhna?',
-  'Chai ya coffee — sirf ek zindagi bhar?', 'Filmon mein hero banna ya real life mein hero?',
-  'Duniya ghoomna ya ek jagah sukoon se rehna?', 'Bachon jaisi hansi ya buzurgon jaisa sukoon?',
-  'Internet ke baghair ek mahina ya doston ke baghair?', 'Barf mein khelna ya dhoop mein nahana?',
-  'Khana banana seekhna ya gaari chalana?', 'Sher se dosti ya hathi ki sawari?',
-  'Chand par jana ya samandar ki teh mein?', 'Ek din ke liye badshah banna ya ek din ke liye invisible?',
-  'Hamesha sach bolna ya hamesha khamosh rehna?', 'Neend mein khwab dekhna ya jaagte mein?',
+  'Always live in sunny weather or always in rain?', 'Speak only one language forever — which one would you pick?',
+  'Eat biryani every day or never eat biryani again?', 'Wake up at 5 AM or go to sleep at 3 AM?',
+  'Be rich or be famous?', 'Live in the mountains or by the ocean?',
+  'Travel back in time or see the future?', 'Superpower: flying or reading minds?',
+  'Tea or coffee — only one for life?', 'Be a movie hero or a real-life hero?',
+  'Travel the world or live peacefully in one place?', 'Laugh like a child or have the calm of an elder?',
+  'Go a month without internet or a month without friends?', 'Play in snow or sunbathe at the beach?',
+  'Master cooking or master driving?', 'Befriend a lion or ride an elephant?',
+  'Go to the moon or explore the deep ocean?', 'Be king for a day or invisible for a day?',
+  'Always tell the truth or stay silent forever?', 'Dream while sleeping or daydream while awake?',
 ];
 const wyr = safe(async (ctx, q) => {
   await say(ctx, '🤔 *Would You Rather:*\n\n' + WYR[randomInt(WYR.length)]);
 });
 
 const NHIE = [
-  'Never have I ever... raat ko chupke fridge khola ho 🙋', 'Never have I ever... exam mein cheating ki ho 🙋',
-  'Never have I ever... jhoot bola ho ke "bas 5 minute mein aaya" 🙋', 'Never have I ever... barish mein bheega ho jaan boojh kar 🙋',
-  'Never have I ever... ami ke paise churaye hon 🙋', 'Never have I ever... class mein so gaya hon 🙋',
-  'Never have I ever... kisi ka birthday bhoola hon 🙋', 'Never have I ever... aaina dekh kar khud se baat ki ho 🙋',
-  'Never have I ever... dusron ka khana kha liya ho 🙋', 'Never have I ever... jhoot bola ho "network nahi tha" 🙋',
-  'Never have I ever... raat bhar jaaga hon 🙋', 'Never have I ever... kisi ko stalk kiya ho 🙋',
-  'Never have I ever... ghalat number par I love you bhej diya ho 🙋', 'Never have I ever... khud ko Google kiya ho 🙋',
-  'Never have I ever... train miss ki ho 🙋', 'Never have I ever... jhooti tareef ki ho 🙋',
+  'Never have I ever... snuck to the fridge at midnight 🙋', 'Never have I ever... cheated on an exam 🙋',
+  'Never have I ever... lied saying "I\'ll be there in 5 minutes" 🙋', 'Never have I ever... walked in the rain on purpose 🙋',
+  'Never have I ever... sneaked cash from my parents\' wallet 🙋', 'Never have I ever... fallen asleep in class 🙋',
+  'Never have I ever... forgotten someone\'s birthday 🙋', 'Never have I ever... talked to myself in the mirror 🙋',
+  'Never have I ever... eaten someone else\'s food 🙋', 'Never have I ever... lied saying "my network was down" 🙋',
+  'Never have I ever... stayed up all night 🙋', 'Never have I ever... stalked someone online 🙋',
+  'Never have I ever... texted the wrong person 🙋', 'Never have I ever... Googled myself 🙋',
+  'Never have I ever... missed a train or bus 🙋', 'Never have I ever... given a fake compliment 🙋',
 ];
 const neverhave = safe(async (ctx, q) => {
-  await say(ctx, NHIE[randomInt(NHIE.length)] + '\n\n_Jis ne kiya ho wo 🙋 bheje!_');
+  await say(ctx, NHIE[randomInt(NHIE.length)] + '\n\n_Send 🙋 if you\'ve done it!_');
 });
 
 // ================= 38-39. INFO PLUS =================
 
 const aqi = safe(async (ctx, q) => {
-  if (!q) return say(ctx, '🌫️ Likhein: *aqi <city>*\n\nMisaal: *aqi Lahore*');
+  if (!q) return say(ctx, '🌫️ Usage: *aqi <city>*\n\nExample: *aqi Lahore*');
   try {
     const g = await geocodeCity(q);
     const d = await jget(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${g.lat}&longitude=${g.lon}&hourly=us_aqi`);
     const arr = d.hourly?.us_aqi || [];
     const nowH = new Date().getHours();
     const val = arr[Math.min(nowH, arr.length - 1)];
-    if (val == null) throw new Error('data nahi mila');
-    const cat = val <= 50 ? ['Good 🟢', 'Bilkul saaf hawa!'] : val <= 100 ? ['Moderate 🟡', 'Qabil-e-bardasht.'] : val <= 150 ? ['Unhealthy (sensitive) 🟠', 'Bache/buzurg ehtiyat karein.'] : val <= 200 ? ['Unhealthy 🔴', 'Bahir kam niklein, mask lagayein.'] : val <= 300 ? ['Very Unhealthy 🟣', 'Bahir nikalna avoid karein.'] : ['Hazardous 🟤', 'Ghar par rahein!'];
+    if (val == null) throw new Error('data unavailable');
+    const cat = val <= 50 ? ['Good 🟢', 'Clean, fresh air!'] : val <= 100 ? ['Moderate 🟡', 'Acceptable air quality.'] : val <= 150 ? ['Unhealthy (sensitive) 🟠', 'Sensitive groups should take care.'] : val <= 200 ? ['Unhealthy 🔴', 'Limit outdoor time, wear a mask.'] : val <= 300 ? ['Very Unhealthy 🟣', 'Avoid going outdoors.'] : ['Hazardous 🟤', 'Stay indoors!'];
     await say(ctx, `🌫️ *AQI — ${g.name}*\n\nUS AQI: *${val}* — ${cat[0]}\n${cat[1]}`);
   } catch (e) { await say(ctx, '⚠️ ' + e.message); }
 });
 
 const uv = safe(async (ctx, q) => {
-  if (!q) return say(ctx, '☀️ Likhein: *uv <city>*\n\nMisaal: *uv Karachi*');
+  if (!q) return say(ctx, '☀️ Usage: *uv <city>*\n\nExample: *uv Karachi*');
   try {
     const g = await geocodeCity(q);
     const d = await jget(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&hourly=uv_index&forecast_days=1`);
@@ -709,8 +709,8 @@ const uv = safe(async (ctx, q) => {
     const nowH = new Date().getHours();
     const cur = arr[Math.min(nowH, arr.length - 1)] ?? 0;
     const max = Math.max(...arr);
-    const advice = max >= 8 ? '🧴 Sunscreen zaroor lagayein, dhoop se bachein.' : max >= 6 ? '🧴 Dhoop tez hai, ehtiyat karein.' : max >= 3 ? '🕶️ Halki dhoop, theek hai.' : '🌤️ Dhoop halki hai.';
-    await say(ctx, `☀️ *UV Index — ${g.name}*\n\nAbhi: *${cur}* | Aaj max: *${max}*\n${advice}`);
+    const advice = max >= 8 ? '🧴 Wear sunscreen and avoid direct sun.' : max >= 6 ? '🧴 Strong sun — take precautions.' : max >= 3 ? '🕶️ Moderate UV — sunglasses recommended.' : '🌤️ Low UV.';
+    await say(ctx, `☀️ *UV Index — ${g.name}*\n\nNow: *${cur}* | Today's max: *${max}*\n${advice}`);
   } catch (e) { await say(ctx, '⚠️ ' + e.message); }
 });
 
@@ -721,22 +721,22 @@ export const MENU_SECTION =
 • *memegen <top> | <bottom>* ➔ Custom meme (photo reply)
 • *cartoon* ➔ Photo to cartoon (reply)
 • *avatar <style>* ➔ AI avatar (reply)
-• *ocr* ➔ Photo se text (reply)
-• *imgtr <ur>* ➔ Photo text translate (reply)
+• *ocr* ➔ Extract text from photo (reply)
+• *imgtr <ur>* ➔ Translate photo text (reply)
 • *lyrics <artist> - <title>* ➔ Song lyrics
 • *ytshorts <link>* ➔ Shorts downloader
-• *stickerpack* ➔ Sticker pack banayein (reply)
+• *stickerpack* ➔ Create sticker pack (reply)
 
-🕌 *23. Deen Plus*
-• *quransearch <lafz>* ➔ Quran mein search
-• *prayermonth <city>* ➔ Monthly namaz times
+🕌 *23. Islamic Plus*
+• *quransearch <word>* ➔ Search word in Quran
+• *prayermonth <city>* ➔ Monthly prayer times
 
 🛡️ *24. Group Admin Plus*
 • *votekick @user* ➔ Vote to remove
 • *topactive* ➔ Active members ranking
-• *groupicon* ➔ Group icon badlein (reply)
-• *groupdesc <text>* ➔ Description badlein
-• *revokelink* ➔ Link reset karein
+• *groupicon* ➔ Change group icon (reply)
+• *groupdesc <text>* ➔ Change description
+• *revokelink* ➔ Reset invite link
 • *grouplink* ➔ Invite link
 
 🧰 *25. More Tools*
@@ -747,7 +747,7 @@ export const MENU_SECTION =
 • *random <1> <100>* ➔ Random number
 • *choose <a> | <b>* ➔ Random pick
 • *countdown <date> <event>* ➔ Countdown
-• *moon* ➔ Aaj ka chand
+• *moon* ➔ Moon phase
 • *morse <text>* ➔ Morse code
 • *fancy <1-5> <text>* ➔ Stylish text
 
@@ -755,7 +755,7 @@ export const MENU_SECTION =
 • *quotation <client> | <item>* ➔ Quotation
 • *receipt <name> | <amount>* ➔ Receipt
 • *stock add <item> <qty>* ➔ Inventory
-• *ledger add <naam> <amount>* ➔ Udhaar khata
+• *ledger add <name> <amount>* ➔ Credit ledger
 • *folio add <coin> <qty>* ➔ Crypto portfolio
 • *dietplan <goal>* ➔ Diet plan
 • *essay <topic>* ➔ Essay writer
@@ -775,16 +775,16 @@ export const WEB_COMMANDS = [
   { cmd: '!memegen Top text | Bottom text', desc: 'Custom meme maker' },
   { cmd: '!cartoon', desc: 'Photo to cartoon' },
   { cmd: '!avatar anime', desc: 'AI avatar generator' },
-  { cmd: '!ocr', desc: 'Photo se text nikalein' },
-  { cmd: '!imgtr ur', desc: 'Photo text translate' },
+  { cmd: '!ocr', desc: 'Extract text from photo' },
+  { cmd: '!imgtr ur', desc: 'Translate photo text' },
   { cmd: '!lyrics Atif Aslam - Tajdar e Haram', desc: 'Song lyrics' },
   { cmd: '!ytshorts <link>', desc: 'YouTube Shorts downloader' },
-  { cmd: '!stickerpack', desc: 'Sticker pack banayein' },
-  { cmd: '!quransearch mercy', desc: 'Quran mein lafz search' },
-  { cmd: '!prayermonth Lahore', desc: 'Monthly namaz timetable' },
+  { cmd: '!stickerpack', desc: 'Create sticker pack' },
+  { cmd: '!quransearch mercy', desc: 'Search word in Quran' },
+  { cmd: '!prayermonth Lahore', desc: 'Monthly prayer timetable' },
   { cmd: '!votekick @user', desc: 'Vote to remove member' },
   { cmd: '!topactive', desc: 'Active members ranking' },
-  { cmd: '!groupicon', desc: 'Group icon change (admin)' },
+  { cmd: '!groupicon', desc: 'Change group icon (admin)' },
   { cmd: '!groupdesc New description', desc: 'Group description (admin)' },
   { cmd: '!grouplink', desc: 'Invite link (admin)' },
   { cmd: '!revokelink', desc: 'Reset invite link (admin)' },
@@ -793,20 +793,20 @@ export const WEB_COMMANDS = [
   { cmd: '!iploc 8.8.8.8', desc: 'IP location' },
   { cmd: '!wifiqr HomeWiFi | mypass123 | WPA', desc: 'WiFi QR code' },
   { cmd: '!random 1 100', desc: 'Random number' },
-  { cmd: '!choose chai | coffee', desc: 'Random choice' },
+  { cmd: '!choose tea | coffee', desc: 'Random choice' },
   { cmd: '!countdown 2027-03-23 Eid', desc: 'Date countdown' },
-  { cmd: '!moon', desc: "Aaj ka chand" },
+  { cmd: '!moon', desc: 'Moon phase' },
   { cmd: '!morse hello', desc: 'Morse code' },
   { cmd: '!fancy 1 hello', desc: 'Stylish text' },
   { cmd: '!quotation Ahmed | paint 2 5000', desc: 'Quotation maker' },
   { cmd: '!receipt Ahmed | 5000 | advance', desc: 'Payment receipt' },
   { cmd: '!stock add cement 50', desc: 'Inventory manager' },
-  { cmd: '!ledger add Ahmed 5000', desc: 'Udhaar khata' },
+  { cmd: '!ledger add Ahmed 5000', desc: 'Credit ledger book' },
   { cmd: '!folio add btc 0.01 60000', desc: 'Crypto portfolio' },
   { cmd: '!dietplan weight loss', desc: 'AI diet plan' },
   { cmd: '!essay my best friend', desc: 'Essay writer' },
   { cmd: '!presentation climate change', desc: 'Slides outline' },
-  { cmd: '!antakshari', desc: 'Desi song game' },
+  { cmd: '!antakshari', desc: 'Song line game' },
   { cmd: '!wyr', desc: 'Would you rather' },
   { cmd: '!neverhave', desc: 'Never have I ever' },
   { cmd: '!aqi Lahore', desc: 'Air quality index' },

@@ -4,54 +4,54 @@ import { registerBatch, readData, writeData, fmtNum, isGroupAdmin } from './batc
 import { askAI } from './ai.js';
 
 export const MENU_SECTION = `💼 *18. Business*
-• *invoice <client> | <item>* ➔ Invoice banayein
-• *expense add <500 chai>* ➔ Kharcha hisab
-• *todo add <kaam>* ➔ To-do list
-• *notes save <title> | <text>* ➔ Notes
+• *invoice <client> | <item>* ➔ Create invoice
+• *expense add <500 tea>* ➔ Track expenses
+• *todo add <task>* ➔ To-do list
+• *notes save <title> | <text>* ➔ Save notes
 • *sendlater <10m> <text>* ➔ Scheduled message
-• *qreply add <naam> | <text>* ➔ Quick replies
+• *qreply add <name> | <text>* ➔ Quick replies
 • *order <customer> | <item>* ➔ Order book
 • *price add <item> | <rate>* ➔ Price list
-• *attend* ➔ Hazri lagayein
+• *attend* ➔ Mark attendance
 • *meeting <10m> <topic>* ➔ Meeting reminder
 • *email <to> | <sub> | <body>* ➔ Email draft link
-• *csvlog <expenses|orders>* ➔ CSV download
-• *bizcard <naam> | <num>* ➔ Digital visiting card
-• *review <text>* ➔ Feedback jama karein
+• *csvlog <expenses|orders>* ➔ Export CSV
+• *bizcard <name> | <num>* ➔ Digital business card
+• *review <text>* ➔ Submit feedback
 
 💰 *19. Money & Finance*
 • *cryptoalert <btc above 90000>* ➔ Crypto price alerts
 • *stocks <aapl|kse>* ➔ Stock prices
-• *goldrate* ➔ Sona rate (andaza)
-• *forex* ➔ USD/PKR & more
-• *salarytax <monthly>* ➔ Income tax andaza
+• *goldrate* ➔ Gold rate (live/est.)
+• *forex* ➔ USD/PKR & major rates
+• *salarytax <monthly>* ➔ Income tax estimate
 • *budget set <50000>* ➔ Monthly budget
-• *savegoal <naam> <target>* ➔ Savings goal
-• *billsplit <3000 4>* ➔ Bill split`;
+• *savegoal <name> <target>* ➔ Savings goal
+• *billsplit <3000 4>* ➔ Split a bill`;
 
 export const WEB_COMMANDS = [
-  { cmd: 'invoice', example: '!invoice Ahmed | Chai 2 500 ; Cake 1 1200', desc: 'Invoice banayein' },
-  { cmd: 'expense', example: '!expense add 500 chai', desc: 'Kharcha hisab' },
-  { cmd: 'todo', example: '!todo add Doodh lena', desc: 'To-do list' },
-  { cmd: 'notes', example: '!notes save List | doodh, anday', desc: 'Notes' },
-  { cmd: 'sendlater', example: '!sendlater 2h Meeting yaad dilana', desc: 'Scheduled message' },
-  { cmd: 'qreply', example: '!qreply add salam | Walaikum Assalam', desc: 'Quick replies' },
+  { cmd: 'invoice', example: '!invoice Ahmed | Tea 2 500 ; Cake 1 1200', desc: 'Create invoice' },
+  { cmd: 'expense', example: '!expense add 500 tea', desc: 'Track expenses' },
+  { cmd: 'todo', example: '!todo add Buy milk', desc: 'To-do list' },
+  { cmd: 'notes', example: '!notes save List | milk, eggs', desc: 'Save notes' },
+  { cmd: 'sendlater', example: '!sendlater 2h Meeting reminder', desc: 'Scheduled message' },
+  { cmd: 'qreply', example: '!qreply add hi | Hello, how can I help?', desc: 'Quick replies' },
   { cmd: 'orderbook', example: '!order Ahmed | Biryani x2 @250', desc: 'Order book' },
-  { cmd: 'pricelist', example: '!pricelist add Chai | 150', desc: 'Price list' },
-  { cmd: 'attendance', example: '!attend', desc: 'Hazri lagayein' },
+  { cmd: 'pricelist', example: '!pricelist add Tea | 150', desc: 'Price list' },
+  { cmd: 'attendance', example: '!attend', desc: 'Mark attendance' },
   { cmd: 'meeting', example: '!meeting 30m Team standup', desc: 'Meeting reminder' },
-  { cmd: 'email', example: '!email ali@mail.com | Salam | Kaam ho gaya', desc: 'Email draft link' },
-  { cmd: 'csvlog', example: '!csvlog expenses', desc: 'CSV download' },
-  { cmd: 'bizcard', example: '!bizcard Ahmed | 03001234567 | Awax Store', desc: 'Digital visiting card' },
-  { cmd: 'review', example: '!review Bot bohat kaam ka hai', desc: 'Feedback jama karein' },
+  { cmd: 'email', example: '!email ali@mail.com | Update | Task completed', desc: 'Email draft link' },
+  { cmd: 'csvlog', example: '!csvlog expenses', desc: 'Export CSV' },
+  { cmd: 'bizcard', example: '!bizcard Ahmed | 03001234567 | Awax Store', desc: 'Digital business card' },
+  { cmd: 'review', example: '!review Very helpful bot', desc: 'Submit feedback' },
   { cmd: 'cryptoalert', example: '!cryptoalert btc above 90000', desc: 'Crypto price alerts' },
   { cmd: 'stocks', example: '!stocks aapl', desc: 'Stock prices' },
-  { cmd: 'goldrate', example: '!goldrate', desc: 'Sona rate (andaza)' },
-  { cmd: 'forex', example: '!forex', desc: 'USD/PKR & more' },
-  { cmd: 'salarytax', example: '!salarytax 150000', desc: 'Income tax andaza' },
+  { cmd: 'goldrate', example: '!goldrate', desc: 'Gold rate (live/est.)' },
+  { cmd: 'forex', example: '!forex', desc: 'USD/PKR & major rates' },
+  { cmd: 'salarytax', example: '!salarytax 150000', desc: 'Income tax estimate' },
   { cmd: 'budget', example: '!budget set 50000', desc: 'Monthly budget' },
-  { cmd: 'savegoal', example: '!savegoal Umrah 500000', desc: 'Savings goal' },
-  { cmd: 'billsplit', example: '!billsplit 3000 4', desc: 'Bill split' },
+  { cmd: 'savegoal', example: '!savegoal Vacation 500000', desc: 'Savings goal' },
+  { cmd: 'billsplit', example: '!billsplit 3000 4', desc: 'Split a bill' },
 ];
 
 // ---------------- data ----------------
@@ -90,10 +90,11 @@ function parseDelay(s) {
   return ms > 0 && ms <= 7 * 86400000 ? ms : null;
 }
 function delayLabel(ms) {
-  if (ms < 60000) return `${Math.round(ms / 1000)} second`;
-  if (ms < 3600000) return `${Math.round(ms / 60000)} minute`;
-  if (ms < 86400000) return `${Math.round(ms / 3600000)} ghanta`;
-  return `${Math.round(ms / 86400000)} din`;
+  if (ms < 60000) return `${Math.round(ms / 1000)}s`;
+  if (ms < 3600000) return `${Math.round(ms / 60000)} min`;
+  if (ms < 86400000) { const h = Math.round(ms / 3600000); return `${h} ${h === 1 ? 'hr' : 'hrs'}`; }
+  const d = Math.round(ms / 86400000);
+  return `${d} ${d === 1 ? 'day' : 'days'}`;
 }
 
 async function say(ctx, text) {
@@ -149,7 +150,7 @@ function csvEsc(v) {
 // Every handler is wrapped so it can NEVER throw to the dispatcher.
 const safe = (fn) => async (ctx, query) => {
   try { await fn(ctx, query || ''); }
-  catch (e) { try { await say(ctx, '⚠️ Kuch garbar ho gayi, dobara try karein.'); } catch (e2) { /* noop */ } }
+  catch (e) { try { await say(ctx, '⚠️ Something went wrong. Please try again.'); } catch (e2) { /* noop */ } }
 };
 
 // ================= 1. INVOICE =================
@@ -180,11 +181,11 @@ async function hInvoice(ctx, query) {
   const p = ctx.prefix || '!';
   const q = (query || '').trim();
   if (!q) return say(ctx,
-    `🧾 *Invoice banayein:*\n${p}invoice <client> | <item> <qty> <price> ; <item2> <qty> <price>\n\n` +
-    `Misaal:\n${p}invoice Ahmed | Chai 2 500 ; Cake 1 1200\n\n` +
-    `Note ke liye aakhir mein: \`; Note: advance mil gaya\``);
+    `🧾 *Create Invoice:*\n${p}invoice <client> | <item> <qty> <price> ; <item2> <qty> <price>\n\n` +
+    `Example:\n${p}invoice Ahmed | Tea 2 500 ; Cake 1 1200\n\n` +
+    `Optional note at the end: \`; Note: advance paid\``);
   const inv = parseInvoice(q);
-  if (!inv) return say(ctx, `❌ Format samajh nahi aaya.\n\nMisaal:\n${p}invoice Ahmed | Chai 2 500 ; Cake 1 1200`);
+  if (!inv) return say(ctx, `❌ Invalid format.\n\nExample:\n${p}invoice Ahmed | Tea 2 500 ; Cake 1 1200`);
   const invNo = 'INV-' + todayKey().replace(/-/g, '') + '-' +
     new Date().toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(/:/g, '');
   let total = 0;
@@ -195,14 +196,14 @@ async function hInvoice(ctx, query) {
   });
   let out = `🧾 *INVOICE ${invNo}*\n👤 Client: ${inv.client}\n📅 ${prettyDate()}\n\n${lines.join('\n')}\n\nSubtotal: Rs ${fmtNum(total)}\n*Total: Rs ${fmtNum(total)}*`;
   if (inv.note) out += `\n\n📝 Note: ${inv.note}`;
-  out += `\n\nShukriya! 🙏`;
+  out += `\n\nThank you! 🙏`;
   return say(ctx, out);
 }
 
 // ================= 2. EXPENSE =================
 async function hExpense(ctx, query) {
   const p = ctx.prefix || '!';
-  const usage = `💸 *Kharcha hisab:*\n${p}expense add <amount> <note>\n${p}expense today | week | month\n${p}expense list\n${p}expense del <number>\n\nMisaal: ${p}expense add 500 chai`;
+  const usage = `💸 *Expenses:*\n${p}expense add <amount> <note>\n${p}expense today | week | month\n${p}expense list\n${p}expense del <number>\n\nExample: ${p}expense add 500 tea`;
   const q = (query || '').trim();
   if (!q) return say(ctx, usage);
   const d = getBiz();
@@ -214,10 +215,10 @@ async function hExpense(ctx, query) {
   if (s === 'add') {
     const amt = parseAmt(rest[0]);
     const note = rest.slice(1).join(' ') || '—';
-    if (!isFinite(amt) || amt <= 0) return say(ctx, `❌ Amount theek likhein.\nMisaal: ${p}expense add 500 chai`);
+    if (!isFinite(amt) || amt <= 0) return say(ctx, `❌ Enter a valid amount.\nExample: ${p}expense add 500 tea`);
     arr.push({ amt, note, date: todayKey(), t: Date.now() });
     writeData(BIZ_FILE, d);
-    return say(ctx, `✅ Rs ${fmtNum(amt)} save ho gaya (${note}).`);
+    return say(ctx, `✅ Saved Rs ${fmtNum(amt)} (${note}).`);
   }
   if (s === 'today' || s === 'week' || s === 'month') {
     let list = arr;
@@ -227,23 +228,23 @@ async function hExpense(ctx, query) {
       list = arr.filter(e => (e.date || '') >= cut);
     } else list = arr.filter(e => (e.date || '').slice(0, 7) === monthKey());
     const tot = list.reduce((a, e) => a + (e.amt || 0), 0);
-    const label = s === 'today' ? 'Aaj' : s === 'week' ? 'Is haftay' : 'Is mahinay';
-    return say(ctx, `💸 *${label} ka kharcha:* Rs ${fmtNum(tot)}\n(${list.length} entries)`);
+    const label = s === 'today' ? "Today's" : s === 'week' ? "This week's" : "This month's";
+    return say(ctx, `💸 *${label} expenses:* Rs ${fmtNum(tot)}\n(${list.length} entries)`);
   }
   if (s === 'list') {
-    if (!arr.length) return say(ctx, '📭 Abhi koi kharcha save nahi.');
+    if (!arr.length) return say(ctx, '📭 No expenses recorded yet.');
     const shown = arr.slice(-10);
     const start = arr.length - shown.length;
     const lines = shown.map((e, i) => `${start + i + 1}. Rs ${fmtNum(e.amt)} — ${e.note} (${e.date || '?'})`);
     const tot = arr.reduce((a, e) => a + (e.amt || 0), 0);
-    return say(ctx, `💸 *Kharcha list:*\n${lines.join('\n')}\n\nTotal: Rs ${fmtNum(tot)}`);
+    return say(ctx, `💸 *Expense list:*\n${lines.join('\n')}\n\nTotal: Rs ${fmtNum(tot)}`);
   }
   if (s === 'del' || s === 'delete' || s === 'remove') {
     const n = parseInt(rest[0], 10);
-    if (!n || n < 1 || n > arr.length) return say(ctx, `❌ Number 1 se ${arr.length} tak likhein.`);
+    if (!n || n < 1 || n > arr.length) return say(ctx, `❌ Enter a number between 1 and ${arr.length}.`);
     const [gone] = arr.splice(n - 1, 1);
     writeData(BIZ_FILE, d);
-    return say(ctx, `🗑️ Rs ${fmtNum(gone.amt)} (${gone.note}) delete ho gaya.`);
+    return say(ctx, `🗑️ Deleted Rs ${fmtNum(gone.amt)} (${gone.note}).`);
   }
   return say(ctx, usage);
 }
@@ -251,7 +252,7 @@ async function hExpense(ctx, query) {
 // ================= 3. TODO =================
 async function hTodo(ctx, query) {
   const p = ctx.prefix || '!';
-  const usage = `📝 *To-do list:*\n${p}todo add <kaam>\n${p}todo list\n${p}todo done <number>\n${p}todo del <number>\n\nMisaal: ${p}todo add Doodh lena`;
+  const usage = `📝 *To-do list:*\n${p}todo add <task>\n${p}todo list\n${p}todo done <number>\n${p}todo del <number>\n\nExample: ${p}todo add Buy milk`;
   const q = (query || '').trim();
   if (!q) return say(ctx, usage);
   const d = getBiz();
@@ -262,21 +263,21 @@ async function hTodo(ctx, query) {
   const s = sub.toLowerCase();
   const tail = rest.join(' ');
   if (s === 'add') {
-    if (!tail) return say(ctx, `❌ Kaam likhein. Misaal: ${p}todo add Doodh lena`);
+    if (!tail) return say(ctx, `❌ Enter a task. Example: ${p}todo add Buy milk`);
     arr.push({ text: tail, t: Date.now() });
     writeData(BIZ_FILE, d);
-    return say(ctx, `✅ Add ho gaya: "${tail}"`);
+    return say(ctx, `✅ Added: "${tail}"`);
   }
   if (s === 'list') {
-    if (!arr.length) return say(ctx, '📭 List khaali hai. Maza karein! 🎉');
-    return say(ctx, `📝 *Aapki to-do list:*\n` + arr.map((t, i) => `${i + 1}. ${t.text}`).join('\n'));
+    if (!arr.length) return say(ctx, '📭 Your to-do list is empty! 🎉');
+    return say(ctx, `📝 *Your to-do list:*\n` + arr.map((t, i) => `${i + 1}. ${t.text}`).join('\n'));
   }
   if (s === 'done' || s === 'del' || s === 'delete' || s === 'remove') {
     const n = parseInt(rest[0], 10);
-    if (!n || n < 1 || n > arr.length) return say(ctx, `❌ Number 1 se ${arr.length} tak likhein.`);
+    if (!n || n < 1 || n > arr.length) return say(ctx, `❌ Enter a number between 1 and ${arr.length}.`);
     const [gone] = arr.splice(n - 1, 1);
     writeData(BIZ_FILE, d);
-    return say(ctx, s === 'done' ? `🎉 Mubarak! Kaam khatam: "${gone.text}"` : `🗑️ Delete ho gaya: "${gone.text}"`);
+    return say(ctx, s === 'done' ? `🎉 Completed: "${gone.text}"` : `🗑️ Deleted: "${gone.text}"`);
   }
   return say(ctx, usage);
 }
@@ -284,7 +285,7 @@ async function hTodo(ctx, query) {
 // ================= 4. NOTES =================
 async function hNotes(ctx, query) {
   const p = ctx.prefix || '!';
-  const usage = `🗒️ *Notes:*\n${p}notes save <title> | <text>\n${p}notes list\n${p}notes get <number>\n${p}notes del <number>\n\nMisaal: ${p}notes save Shopping | doodh, anday, chai`;
+  const usage = `🗒️ *Notes:*\n${p}notes save <title> | <text>\n${p}notes list\n${p}notes get <number>\n${p}notes del <number>\n\nExample: ${p}notes save Shopping | milk, eggs, tea`;
   const q = (query || '').trim();
   if (!q) return say(ctx, usage);
   const d = getBiz();
@@ -299,24 +300,24 @@ async function hNotes(ctx, query) {
     if (parts.length < 2 || !parts[0] || !parts.slice(1).join(' | ')) return say(ctx, `❌ Format: ${p}notes save <title> | <text>`);
     arr.push({ title: parts[0], text: parts.slice(1).join(' | '), t: Date.now() });
     writeData(BIZ_FILE, d);
-    return say(ctx, `✅ Note save ho gaya: "${parts[0]}"`);
+    return say(ctx, `✅ Note saved: "${parts[0]}"`);
   }
   if (s === 'list') {
-    if (!arr.length) return say(ctx, '📭 Koi note nahi.');
-    return say(ctx, `🗒️ *Aapke notes:*\n` + arr.map((n, i) => `${i + 1}. ${n.title}`).join('\n'));
+    if (!arr.length) return say(ctx, '📭 No notes saved.');
+    return say(ctx, `🗒️ *Your notes:*\n` + arr.map((n, i) => `${i + 1}. ${n.title}`).join('\n'));
   }
   if (s === 'get' || s === 'show' || s === 'read') {
     const n = parseInt(rest[0], 10);
-    if (!n || n < 1 || n > arr.length) return say(ctx, `❌ Number 1 se ${arr.length} tak.`);
+    if (!n || n < 1 || n > arr.length) return say(ctx, `❌ Enter a number between 1 and ${arr.length}.`);
     const nt = arr[n - 1];
     return say(ctx, `🗒️ *${nt.title}*\n\n${nt.text}`);
   }
   if (s === 'del' || s === 'delete' || s === 'remove') {
     const n = parseInt(rest[0], 10);
-    if (!n || n < 1 || n > arr.length) return say(ctx, `❌ Number 1 se ${arr.length} tak.`);
+    if (!n || n < 1 || n > arr.length) return say(ctx, `❌ Enter a number between 1 and ${arr.length}.`);
     const [gone] = arr.splice(n - 1, 1);
     writeData(BIZ_FILE, d);
-    return say(ctx, `🗑️ Note delete: "${gone.title}"`);
+    return say(ctx, `🗑️ Note deleted: "${gone.title}"`);
   }
   return say(ctx, usage);
 }
@@ -325,7 +326,7 @@ async function hNotes(ctx, query) {
 async function hSendLater(ctx, query) {
   const p = ctx.prefix || '!';
   const q = (query || '').trim();
-  if (!q) return say(ctx, `⏰ *Scheduled message:*\n${p}sendlater <10m|2h|1d> <text>\n\nMisaal: ${p}sendlater 2h Meeting yaad dilana`);
+  if (!q) return say(ctx, `⏰ *Scheduled message:*\n${p}sendlater <10m|2h|1d> <text>\n\nExample: ${p}sendlater 2h Meeting reminder`);
   const sp = q.indexOf(' ');
   const dl = sp === -1 ? q : q.slice(0, sp);
   const text = sp === -1 ? '' : q.slice(sp + 1).trim();
@@ -336,13 +337,13 @@ async function hSendLater(ctx, query) {
     try { if (bot && typeof bot.sendMessage === 'function') bot.sendMessage(from, `⏰ *Scheduled message:*\n${text}`); } catch (e) { /* noop */ }
   }, ms);
   if (timer.unref) timer.unref();
-  return say(ctx, `⏰ ${delayLabel(ms)} baad bhejunga ✅`);
+  return say(ctx, `⏰ Scheduled in ${delayLabel(ms)} ✅`);
 }
 
 // ================= 6. QREPLY =================
 async function hQReply(ctx, query) {
   const p = ctx.prefix || '!';
-  const usage = `⚡ *Quick replies:*\n${p}qreply add <naam> | <text>\n${p}qreply <naam>\n${p}qreply list\n${p}qreply del <naam>\n\nMisaal: ${p}qreply add salam | Walaikum Assalam!`;
+  const usage = `⚡ *Quick replies:*\n${p}qreply add <name> | <text>\n${p}qreply <name>\n${p}qreply list\n${p}qreply del <name>\n\nExample: ${p}qreply add hi | Hello, how can I help?`;
   const q = (query || '').trim();
   if (!q) return say(ctx, usage);
   const d = getBiz();
@@ -354,26 +355,26 @@ async function hQReply(ctx, query) {
   const tail = rest.join(' ');
   if (s === 'add') {
     const parts = tail.split('|').map(x => x.trim());
-    if (parts.length < 2 || !parts[0] || !parts.slice(1).join(' | ')) return say(ctx, `❌ Format: ${p}qreply add <naam> | <text>`);
+    if (parts.length < 2 || !parts[0] || !parts.slice(1).join(' | ')) return say(ctx, `❌ Format: ${p}qreply add <name> | <text>`);
     map[parts[0].toLowerCase()] = { name: parts[0], text: parts.slice(1).join(' | ') };
     writeData(BIZ_FILE, d);
-    return say(ctx, `✅ Quick reply save: "${parts[0]}"`);
+    return say(ctx, `✅ Quick reply saved: "${parts[0]}"`);
   }
   if (s === 'list') {
     const ks = Object.values(map);
-    if (!ks.length) return say(ctx, '📭 Koi quick reply nahi.');
+    if (!ks.length) return say(ctx, '📭 No quick replies saved.');
     return say(ctx, `⚡ *Quick replies:*\n` + ks.map(k => `• ${k.name}`).join('\n'));
   }
   if (s === 'del' || s === 'delete' || s === 'remove') {
     const key = tail.toLowerCase();
-    if (!map[key]) return say(ctx, `❌ "${tail}" nahi mila.`);
+    if (!map[key]) return say(ctx, `❌ "${tail}" not found.`);
     delete map[key];
     writeData(BIZ_FILE, d);
-    return say(ctx, `🗑️ "${tail}" delete ho gaya.`);
+    return say(ctx, `🗑️ Deleted "${tail}".`);
   }
   const hit = map[q.toLowerCase()];
   if (hit) return say(ctx, hit.text);
-  return say(ctx, `❌ "${q}" nahi mila.\n${p}qreply list se dekhein.`);
+  return say(ctx, `❌ "${q}" not found.\nCheck with ${p}qreply list.`);
 }
 
 // ================= 7. ORDERBOOK =================
@@ -390,7 +391,7 @@ function parseOrder(q) {
 
 async function hOrderbook(ctx, query) {
   const p = ctx.prefix || '!';
-  const usage = `📦 *Order book:*\n${p}order <customer> | <item> x<qty> @<price>\n${p}orders — pending list\n${p}orders done <number>\n${p}orders total\n\nMisaal: ${p}order Ahmed | Biryani x2 @250`;
+  const usage = `📦 *Order book:*\n${p}order <customer> | <item> x<qty> @<price>\n${p}orders — pending list\n${p}orders done <number>\n${p}orders total\n\nExample: ${p}order Ahmed | Biryani x2 @250`;
   const q = (query || '').trim();
   const d = getBiz();
   d.orders = d.orders || [];
@@ -400,35 +401,35 @@ async function hOrderbook(ctx, query) {
   const s = sub.toLowerCase();
   if (s === 'list') {
     const list = pend();
-    if (!list.length) return say(ctx, '📭 Koi pending order nahi.');
+    if (!list.length) return say(ctx, '📭 No pending orders.');
     const lines = list.map((o, i) => `${i + 1}. ${o.customer} — ${o.item} x${o.qty} = Rs ${fmtNum(o.qty * o.price)}`);
     return say(ctx, `📦 *Pending orders (${list.length}):*\n${lines.join('\n')}`);
   }
   if (s === 'done') {
     const n = parseInt(rest[0], 10);
     const list = pend();
-    if (!n || n < 1 || n > list.length) return say(ctx, `❌ Number 1 se ${list.length} tak.`);
+    if (!n || n < 1 || n > list.length) return say(ctx, `❌ Enter a number between 1 and ${list.length}.`);
     const target = list[n - 1];
     const idx = d.orders.indexOf(target);
     if (idx !== -1) d.orders.splice(idx, 1);
     writeData(BIZ_FILE, d);
-    return say(ctx, `✅ Order complete: ${target.customer} — ${target.item} x${target.qty}`);
+    return say(ctx, `✅ Order completed: ${target.customer} — ${target.item} x${target.qty}`);
   }
   if (s === 'total') {
     const tot = pend().reduce((a, o) => a + o.qty * o.price, 0);
     return say(ctx, `💰 Pending orders total: *Rs ${fmtNum(tot)}*`);
   }
   const o = parseOrder(q);
-  if (!o) return say(ctx, `❌ Format samajh nahi aaya.\n\nMisaal: ${p}order Ahmed | Biryani x2 @250`);
+  if (!o) return say(ctx, `❌ Invalid format.\n\nExample: ${p}order Ahmed | Biryani x2 @250`);
   d.orders.push({ ...o, status: 'pending', by: ctx.senderName || '', t: Date.now() });
   writeData(BIZ_FILE, d);
-  return say(ctx, `✅ Order save ho gaya:\n👤 ${o.customer}\n🍱 ${o.item} x${o.qty} @ Rs ${fmtNum(o.price)}\n💰 Total: Rs ${fmtNum(o.qty * o.price)}`);
+  return say(ctx, `✅ Order saved:\n👤 ${o.customer}\n🍱 ${o.item} x${o.qty} @ Rs ${fmtNum(o.price)}\n💰 Total: Rs ${fmtNum(o.qty * o.price)}`);
 }
 
 // ================= 8. PRICELIST =================
 async function hPricelist(ctx, query) {
   const p = ctx.prefix || '!';
-  const usage = `🏷️ *Price list:*\n${p}price add <item> | <amount>\n${p}price <item>\n${p}price list\n${p}price del <item>\n\nMisaal: ${p}price add Chai | 150`;
+  const usage = `🏷️ *Price list:*\n${p}price add <item> | <amount>\n${p}price <item>\n${p}price list\n${p}price del <item>\n\nExample: ${p}price add Tea | 150`;
   const q = (query || '').trim();
   if (!q) return say(ctx, usage);
   const d = getBiz();
@@ -446,19 +447,19 @@ async function hPricelist(ctx, query) {
   }
   if (s === 'list') {
     const ks = Object.values(d.prices);
-    if (!ks.length) return say(ctx, '📭 Price list khaali hai.');
+    if (!ks.length) return say(ctx, '📭 Price list is empty.');
     return say(ctx, `🏷️ *Price list:*\n` + ks.map(k => `• ${k.name}: Rs ${fmtNum(k.price)}`).join('\n'));
   }
   if (s === 'del' || s === 'delete' || s === 'remove') {
     const key = tail.toLowerCase();
-    if (!d.prices[key]) return say(ctx, `❌ "${tail}" nahi mila.`);
+    if (!d.prices[key]) return say(ctx, `❌ "${tail}" not found.`);
     delete d.prices[key];
     writeData(BIZ_FILE, d);
-    return say(ctx, `🗑️ "${tail}" delete ho gaya.`);
+    return say(ctx, `🗑️ Deleted "${tail}".`);
   }
   const hit = d.prices[q.toLowerCase()];
   if (hit) return say(ctx, `🏷️ ${hit.name}: *Rs ${fmtNum(hit.price)}*`);
-  return say(ctx, `❌ "${q}" price list mein nahi.\n${p}price list se dekhein.`);
+  return say(ctx, `❌ "${q}" is not in the price list.\nCheck with ${p}price list.`);
 }
 
 // ================= 9. ATTENDANCE =================
@@ -472,21 +473,21 @@ async function hAttendance(ctx, query) {
   if (!q || q === 'mark') {
     g[t] = g[t] || {};
     const nm = ctx.senderName || (ctx.sender || '').split('@')[0];
-    if (g[t][ctx.sender]) return say(ctx, `✅ ${nm} ki hazri pehle se lagi hui hai.`);
+    if (g[t][ctx.sender]) return say(ctx, `✅ ${nm} has already marked attendance today.`);
     g[t][ctx.sender] = nm;
     writeData(BIZ_FILE, d);
-    return say(ctx, `✅ Hazri lag gayi! (${prettyDate()} ${prettyTime()})`);
+    return say(ctx, `✅ Attendance marked! (${prettyDate()} ${prettyTime()})`);
   }
   if (q === 'list') {
     const day = g[t] || {};
     const names = Object.values(day);
-    if (!names.length) return say(ctx, `📭 Aaj (${prettyDate()}) kisi ki hazri nahi lagi.`);
-    return say(ctx, `📋 *Aaj ki hazri (${names.length}):*\n` + names.map((n, i) => `${i + 1}. ${n}`).join('\n'));
+    if (!names.length) return say(ctx, `📭 No attendance marked today (${prettyDate()}).`);
+    return say(ctx, `📋 *Today's attendance (${names.length}):*\n` + names.map((n, i) => `${i + 1}. ${n}`).join('\n'));
   }
   if (q === 'report') {
     const mk = monthKey();
     const days = Object.keys(g).filter(k => (k || '').slice(0, 7) === mk);
-    if (!days.length) return say(ctx, '📭 Is mahinay koi hazri nahi.');
+    if (!days.length) return say(ctx, '📭 No attendance records this month.');
     const counts = {}, names = {};
     for (const day of days) for (const [jid, nm] of Object.entries(g[day] || {})) {
       counts[jid] = (counts[jid] || 0) + 1;
@@ -495,17 +496,17 @@ async function hAttendance(ctx, query) {
     const rows = Object.entries(counts)
       .map(([jid, c]) => ({ name: names[jid] || jid, c, pct: (c / days.length) * 100 }))
       .sort((a, b) => b.pct - a.pct);
-    return say(ctx, `📊 *Hazri report — ${mk}*\n(Kul ${days.length} din)\n` +
+    return say(ctx, `📊 *Attendance report — ${mk}*\n(${days.length} total days)\n` +
       rows.map((r, i) => `${i + 1}. ${r.name}: ${r.c}/${days.length} (${r.pct.toFixed(0)}%)`).join('\n'));
   }
-  return say(ctx, `📋 *Hazri:*\n${p}attend — hazri lagayein\n${p}attend list — aaj ki list\n${p}attend report — mahinay ki report`);
+  return say(ctx, `📋 *Attendance:*\n${p}attend — mark attendance\n${p}attend list — today's list\n${p}attend report — monthly report`);
 }
 
 // ================= 10. MEETING =================
 async function hMeeting(ctx, query) {
   const p = ctx.prefix || '!';
   const q = (query || '').trim();
-  if (!q) return say(ctx, `📢 *Meeting reminder:*\n${p}meeting <10m|2h|1d> <topic>\n\nMisaal: ${p}meeting 30m Team standup`);
+  if (!q) return say(ctx, `📢 *Meeting reminder:*\n${p}meeting <10m|2h|1d> <topic>\n\nExample: ${p}meeting 30m Team standup`);
   const sp = q.indexOf(' ');
   const dl = sp === -1 ? q : q.slice(0, sp);
   const topic = sp === -1 ? '' : q.slice(sp + 1).trim();
@@ -513,14 +514,14 @@ async function hMeeting(ctx, query) {
   if (ms == null || !topic) return say(ctx, `❌ Format: ${p}meeting <10m|2h|1d> <topic>`);
   const bot = ctx.bot, from = ctx.from;
   const timer = setTimeout(() => {
-    try { if (bot && typeof bot.sendMessage === 'function') bot.sendMessage(from, `📢 *Meeting reminder:*\n${topic}\n\n${prettyTime()} — waqt ho gaya!`); } catch (e) { /* noop */ }
+    try { if (bot && typeof bot.sendMessage === 'function') bot.sendMessage(from, `📢 *Meeting reminder:*\n${topic}\n\n${prettyTime()} — starting now!`); } catch (e) { /* noop */ }
   }, ms);
   if (timer.unref) timer.unref();
-  await say(ctx, `📢 Theek hai! ${delayLabel(ms)} baad yaad dilaunga:\n"${topic}"`);
+  await say(ctx, `📢 Got it! Reminder set for ${delayLabel(ms)}:\n"${topic}"`);
   // AI agenda — best effort, silent on failure or demo mode
   (async () => {
     try {
-      const agenda = await askAI(`Is meeting topic ke liye 3 mukhtasar agenda points likho (Roman Urdu, har point ek line): ${topic}`, ctx.senderName);
+      const agenda = await askAI(`Write 3 concise bullet-point agenda items in English (one line each) for this meeting topic: ${topic}`, ctx.senderName);
       if (agenda && !/demo mode/i.test(agenda) && bot && typeof bot.sendMessage === 'function') {
         await bot.sendMessage(from, `📋 *Meeting agenda (AI):*\n${agenda}`);
       }
@@ -532,15 +533,15 @@ async function hMeeting(ctx, query) {
 async function hEmail(ctx, query) {
   const p = ctx.prefix || '!';
   const q = (query || '').trim();
-  if (!q) return say(ctx, `📧 *Email draft:*\n${p}email <to> | <subject> | <body>\n\nMisaal: ${p}email ahmed@gmail.com | Salam | Kaam ho gaya`);
+  if (!q) return say(ctx, `📧 *Email draft:*\n${p}email <to> | <subject> | <body>\n\nExample: ${p}email ahmed@gmail.com | Update | Task completed`);
   const parts = q.split('|').map(s => s.trim());
   if (parts.length < 3 || !/^\S+@\S+\.\S+$/.test(parts[0])) {
-    return say(ctx, `❌ Format: ${p}email <to> | <subject> | <body>\nEmail address theek likhein.`);
+    return say(ctx, `❌ Format: ${p}email <to> | <subject> | <body>\nEnter a valid email address.`);
   }
   const to = parts[0], sub = parts[1], body = parts.slice(2).join(' | ');
   const link = 'https://mail.google.com/mail/?view=cm&to=' + encodeURIComponent(to) +
     '&su=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(body);
-  return say(ctx, `📧 *Email draft tayyar:*\n\nTo: ${to}\nSubject: ${sub}\n\n${body}\n\n👇 Neeche link tap karke apne mail app se bhejein (bot ke paas SMTP nahi):\n${link}`);
+  return say(ctx, `📧 *Email draft ready:*\n\nTo: ${to}\nSubject: ${sub}\n\n${body}\n\n👇 Tap below to open in Gmail (bot has no SMTP):\n${link}`);
 }
 
 // ================= 12. CSVLOG =================
@@ -548,7 +549,7 @@ async function hCsvlog(ctx, query) {
   const p = ctx.prefix || '!';
   const q = (query || '').trim().toLowerCase();
   if (!['expenses', 'orders', 'todos'].includes(q)) {
-    return say(ctx, `📊 *CSV download:*\n${p}csvlog expenses\n${p}csvlog orders\n${p}csvlog todos`);
+    return say(ctx, `📊 *CSV export:*\n${p}csvlog expenses\n${p}csvlog orders\n${p}csvlog todos`);
   }
   const d = getBiz();
   let csv, fname;
@@ -565,26 +566,26 @@ async function hCsvlog(ctx, query) {
     csv = 'task\n' + arr.map(t => csvEsc(t.text)).join('\n');
     fname = 'todos.csv';
   }
-  const ok = await sendDoc(ctx, Buffer.from(csv, 'utf-8'), fname, 'text/csv', `📊 ${fname} — ${q} ka record`);
-  if (!ok) return say(ctx, '❌ File nahi bhej saka.');
-  return say(ctx, `✅ ${fname} bhej di!`);
+  const ok = await sendDoc(ctx, Buffer.from(csv, 'utf-8'), fname, 'text/csv', `📊 ${fname} — ${q} export`);
+  if (!ok) return say(ctx, '❌ Could not send file.');
+  return say(ctx, `✅ Sent ${fname}!`);
 }
 
 // ================= 13. BIZCARD =================
 async function hBizcard(ctx, query) {
   const p = ctx.prefix || '!';
   const q = (query || '').trim();
-  if (!q) return say(ctx, `📇 *Digital visiting card:*\n${p}bizcard <naam> | <phone> | <business>\n\nMisaal: ${p}bizcard Ahmed | 03001234567 | Awax Store`);
+  if (!q) return say(ctx, `📇 *Digital business card:*\n${p}bizcard <name> | <phone> | <business>\n\nExample: ${p}bizcard Ahmed | 03001234567 | Awax Store`);
   const parts = q.split('|').map(s => s.trim());
   if (parts.length < 2 || !parts[0] || !parts[1]) {
-    return say(ctx, `❌ Format: ${p}bizcard <naam> | <phone> | <business>`);
+    return say(ctx, `❌ Format: ${p}bizcard <name> | <phone> | <business>`);
   }
   const [name, phone, biz] = parts;
   const vcf = ['BEGIN:VCARD', 'VERSION:3.0', `FN:${name}`, biz ? `ORG:${biz}` : '', `TEL;TYPE=CELL:${phone}`, 'END:VCARD']
     .filter(Boolean).join('\n');
-  const ok = await sendDoc(ctx, Buffer.from(vcf, 'utf-8'), `${name.replace(/\s+/g, '_')}.vcf`, 'text/vcard', `📇 ${name} ka contact card — save kar lein!`);
-  if (!ok) return say(ctx, '❌ Card nahi bhej saka.');
-  return say(ctx, `✅ Visiting card bhej diya!`);
+  const ok = await sendDoc(ctx, Buffer.from(vcf, 'utf-8'), `${name.replace(/\s+/g, '_')}.vcf`, 'text/vcard', `📇 ${name}'s contact card — tap to save!`);
+  if (!ok) return say(ctx, '❌ Could not send contact card.');
+  return say(ctx, `✅ Business card sent!`);
 }
 
 // ================= 14. FEEDBACK =================
@@ -593,20 +594,20 @@ async function hFeedback(ctx, query) {
   const q = (query || '').trim();
   const d = getBiz();
   d.feedback = d.feedback || [];
-  if (!q) return say(ctx, `⭐ *Feedback:*\n${p}review <aapki raay>\n\nMisaal: ${p}review Bot bohat kaam ka hai!`);
+  if (!q) return say(ctx, `⭐ *Feedback:*\n${p}review <your feedback>\n\nExample: ${p}review Very helpful bot!`);
   if (q.toLowerCase() === 'list') {
     if (ctx.isGroup) {
       const admin = await isGroupAdmin(ctx.bot && ctx.bot.sock, ctx.from, ctx.sender);
-      if (!admin) return say(ctx, '🔒 Feedback list sirf admin dekh sakta hai.');
+      if (!admin) return say(ctx, '🔒 Only group admins can view the feedback list.');
     }
-    if (!d.feedback.length) return say(ctx, '📭 Abhi koi feedback nahi.');
+    if (!d.feedback.length) return say(ctx, '📭 No feedback submitted yet.');
     const last = d.feedback.slice(-10).reverse();
     return say(ctx, `⭐ *Feedback (${d.feedback.length}):*\n` +
       last.map((f, i) => `${i + 1}. "${f.text}" — ${f.from}`).join('\n'));
   }
   d.feedback.push({ from: ctx.senderName || ctx.sender, jid: ctx.sender, text: q, t: Date.now() });
   writeData(BIZ_FILE, d);
-  return say(ctx, '🙏 Shukriya! Aapka feedback save ho gaya.');
+  return say(ctx, '🙏 Thank you! Your feedback has been saved.');
 }
 
 // ================= 15. CRYPTOALERT =================
@@ -633,7 +634,7 @@ function startAlertLoop() {
           if (!isFinite(price)) { keep.push(a); continue; }
           const hit = a.dir === 'above' ? price >= a.price : price <= a.price;
           if (hit) {
-            try { await alertBot.sendMessage(a.chat, `🚨 *Crypto Alert:* ${a.sym.toUpperCase()} $${fmtNum(price)}\nTarget: ${a.dir} $${fmtNum(a.price)} — hit ho gaya!`); } catch (e) { /* noop */ }
+            try { await alertBot.sendMessage(a.chat, `🚨 *Crypto Alert:* ${a.sym.toUpperCase()} $${fmtNum(price)}\nTarget: ${a.dir} $${fmtNum(a.price)} — hit!`); } catch (e) { /* noop */ }
           } else keep.push(a);
         } catch (e) { keep.push(a); }
       }
@@ -645,7 +646,7 @@ function startAlertLoop() {
 
 async function hCryptoalert(ctx, query) {
   const p = ctx.prefix || '!';
-  const usage = `🚨 *Crypto price alerts:*\n${p}cryptoalert <coin> <above|below> <price>\n${p}cryptoalert list\n${p}cryptoalert del <number>\n\nMisaal: ${p}cryptoalert btc above 90000`;
+  const usage = `🚨 *Crypto price alerts:*\n${p}cryptoalert <coin> <above|below> <price>\n${p}cryptoalert list\n${p}cryptoalert del <number>\n\nExample: ${p}cryptoalert btc above 90000`;
   const q = (query || '').trim();
   if (!q) return say(ctx, usage);
   alertBot = ctx.bot;
@@ -654,16 +655,16 @@ async function hCryptoalert(ctx, query) {
   const [sub, ...rest] = q.split(/\s+/);
   const s = sub.toLowerCase();
   if (s === 'list') {
-    if (!m.alerts.length) return say(ctx, '📭 Koi alert set nahi.');
+    if (!m.alerts.length) return say(ctx, '📭 No alerts set.');
     return say(ctx, `🚨 *Crypto alerts:*\n` +
       m.alerts.map((a, i) => `${i + 1}. ${a.sym.toUpperCase()} ${a.dir} $${fmtNum(a.price)}`).join('\n'));
   }
   if (s === 'del' || s === 'delete' || s === 'remove') {
     const n = parseInt(rest[0], 10);
-    if (!n || n < 1 || n > m.alerts.length) return say(ctx, `❌ Number 1 se ${m.alerts.length} tak.`);
+    if (!n || n < 1 || n > m.alerts.length) return say(ctx, `❌ Enter a number between 1 and ${m.alerts.length}.`);
     const [gone] = m.alerts.splice(n - 1, 1);
     writeData(MONEY_FILE, m);
-    return say(ctx, `🗑️ Alert delete: ${gone.sym.toUpperCase()} ${gone.dir} $${fmtNum(gone.price)}`);
+    return say(ctx, `🗑️ Alert deleted: ${gone.sym.toUpperCase()} ${gone.dir} $${fmtNum(gone.price)}`);
   }
   const dir = (rest[0] || '').toLowerCase();
   const price = parseAmt(rest[1]);
@@ -672,14 +673,14 @@ async function hCryptoalert(ctx, query) {
   m.alerts.push({ chat: ctx.from, coin, sym: s, dir, price, t: Date.now() });
   writeData(MONEY_FILE, m);
   startAlertLoop();
-  return say(ctx, `🚨 Alert set! ${s.toUpperCase()} jab $${fmtNum(price)} se ${dir === 'above' ? 'upar' : 'neeche'} jayega to khabar dunga.`);
+  return say(ctx, `🚨 Alert set! I'll notify you when ${s.toUpperCase()} goes ${dir} $${fmtNum(price)}.`);
 }
 
 // ================= 16. STOCKS =================
 async function hStocks(ctx, query) {
   const p = ctx.prefix || '!';
   const q = (query || '').trim();
-  if (!q) return say(ctx, `📈 *Stock prices:*\n${p}stocks <symbol>\n\nMisaal: ${p}stocks aapl\nPakistan index: ${p}stocks kse`);
+  if (!q) return say(ctx, `📈 *Stock prices:*\n${p}stocks <symbol>\n\nExample: ${p}stocks aapl\nPakistan index: ${p}stocks kse`);
   let sym = q.toUpperCase();
   if (sym === 'KSE' || sym === 'PSX') sym = '^KSE100';
   try {
@@ -694,7 +695,7 @@ async function hStocks(ctx, query) {
     const arrow = chg >= 0 ? '🟢' : '🔴';
     return say(ctx, `${arrow} *${meta.symbol || sym}* — ${fmtNum(price)}\nPrev close: ${fmtNum(prev)} | Change: ${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%\n📅 ${meta.exchangeName || ''}`);
   } catch (e) {
-    return say(ctx, `❌ "${q}" ka rate nahi mil saka. Symbol check karein (misaal: aapl, tsla, kse).`);
+    return say(ctx, `❌ Could not fetch price for "${q}". Check the symbol (e.g. aapl, tsla, kse).`);
   }
 }
 
@@ -709,9 +710,9 @@ async function hGoldrate(ctx, query) {
     const pkr = fx && fx.rates && fx.rates.PKR;
     if (!isFinite(xau) || !isFinite(pkr)) throw new Error('bad data');
     const tola = (xau / 31.1035) * 11.6638 * pkr;
-    return say(ctx, `🥇 *Aaj sona (live):*\nRs ${fmtNum(Math.round(tola))} / tola\n\n(XAU $${fmtNum(Math.round(xau))} × USD/PKR ${fmtNum(pkr)})\n_Ye live market rate hai, sarafa rate thora farq ho sakta hai._`);
+    return say(ctx, `🥇 *Gold rate today (live):*\nRs ${fmtNum(Math.round(tola))} / tola\n\n(XAU $${fmtNum(Math.round(xau))} × USD/PKR ${fmtNum(pkr)})\n_Live spot rate; local market prices may vary slightly._`);
   } catch (e) {
-    return say(ctx, `🥇 *Sona (andaza, offline):*\nRs ~278,000 / tola\n\n_Live rate nahi mil saka, ye takhmeena hai._`);
+    return say(ctx, `🥇 *Gold rate (est., offline):*\nRs ~278,000 / tola\n\n_Live rate unavailable; showing estimate._`);
   }
 }
 
@@ -725,7 +726,7 @@ async function hForex(ctx, query) {
     if (!lines.length) throw new Error('no rates');
     return say(ctx, `💱 *Forex rates (1 USD):*\n${lines.join('\n')}\n\n_Source: open.er-api.com_`);
   } catch (e) {
-    return say(ctx, '❌ Forex rates nahi mil sakay. Thori dair baad try karein.');
+    return say(ctx, '❌ Could not fetch forex rates. Try again later.');
   }
 }
 
@@ -747,18 +748,18 @@ async function hSalarytax(ctx, query) {
   const q = (query || '').trim();
   const sal = parseAmt(q.split(/\s+/)[0]);
   if (!q || !isFinite(sal) || sal <= 0) {
-    return say(ctx, `🧾 *Income tax (andaza):*\n${p}salarytax <monthly salary>\n\nMisaal: ${p}salarytax 150000`);
+    return say(ctx, `🧾 *Income tax (est.):*\n${p}salarytax <monthly salary>\n\nExample: ${p}salarytax 150000`);
   }
   const annual = sal * 12;
   const taxM = annualTax(annual) / 12;
   const net = sal - taxM;
-  return say(ctx, `🧾 *Salary tax — FY2025-26 slabs (andaza):*\n\nMonthly salary: Rs ${fmtNum(sal)}\nAnnual: Rs ${fmtNum(annual)}\n\nMonthly tax: *Rs ${fmtNum(Math.round(taxM))}*\nNet in hand: *Rs ${fmtNum(Math.round(net))}*\n\n_Ye sirf andaza hai, asal tax FBR rules ke mutabiq hoga._`);
+  return say(ctx, `🧾 *Salary tax — FY2025-26 slabs (est.):*\n\nMonthly salary: Rs ${fmtNum(sal)}\nAnnual: Rs ${fmtNum(annual)}\n\nMonthly tax: *Rs ${fmtNum(Math.round(taxM))}*\nNet in hand: *Rs ${fmtNum(Math.round(net))}*\n\n_Estimate only; actual tax follows FBR rules._`);
 }
 
 // ================= 20. BUDGET =================
 async function hBudget(ctx, query) {
   const p = ctx.prefix || '!';
-  const usage = `💰 *Monthly budget:*\n${p}budget set <amount>\n${p}budget add <spent> <note>\n${p}budget left\n\nMisaal: ${p}budget set 50000`;
+  const usage = `💰 *Monthly budget:*\n${p}budget set <amount>\n${p}budget add <spent> <note>\n${p}budget left\n\nExample: ${p}budget set 50000`;
   const q = (query || '').trim();
   const m = getMoney();
   const uid = ctx.sender;
@@ -766,28 +767,28 @@ async function hBudget(ctx, query) {
   let b = m.budgets[uid];
   if (!b || b.month !== mk) b = null; // new month -> reset
   const show = () => {
-    if (!b) return say(ctx, `📭 Budget set nahi.\n${p}budget set <amount>`);
+    if (!b) return say(ctx, `📭 No budget set.\n${p}budget set <amount>`);
     const left = b.amount - b.spent;
-    return say(ctx, `💰 *Budget — ${mk}:*\nTotal: Rs ${fmtNum(b.amount)}\nKharch: Rs ${fmtNum(b.spent)}\nBaqi: *Rs ${fmtNum(left)}*\n\n${bar(b.amount ? (b.spent / b.amount) * 100 : 0)}`);
+    return say(ctx, `💰 *Budget — ${mk}:*\nTotal: Rs ${fmtNum(b.amount)}\nSpent: Rs ${fmtNum(b.spent)}\nRemaining: *Rs ${fmtNum(left)}*\n\n${bar(b.amount ? (b.spent / b.amount) * 100 : 0)}`);
   };
   if (!q || q.toLowerCase() === 'left' || q.toLowerCase() === 'status') return show();
   const [sub, ...rest] = q.split(/\s+/);
   const s = sub.toLowerCase();
   if (s === 'set') {
     const amt = parseAmt(rest[0]);
-    if (!isFinite(amt) || amt <= 0) return say(ctx, `❌ Amount likhein. Misaal: ${p}budget set 50000`);
+    if (!isFinite(amt) || amt <= 0) return say(ctx, `❌ Enter a valid amount. Example: ${p}budget set 50000`);
     m.budgets[uid] = { amount: amt, spent: 0, month: mk };
     writeData(MONEY_FILE, m);
     return say(ctx, `✅ Monthly budget set: Rs ${fmtNum(amt)}`);
   }
   if (s === 'add') {
-    if (!b) return say(ctx, `📭 Pehle budget set karein: ${p}budget set <amount>`);
+    if (!b) return say(ctx, `📭 Set a budget first: ${p}budget set <amount>`);
     const amt = parseAmt(rest[0]);
-    if (!isFinite(amt) || amt <= 0) return say(ctx, `❌ Amount likhein. Misaal: ${p}budget add 2000 sabzi`);
+    if (!isFinite(amt) || amt <= 0) return say(ctx, `❌ Enter a valid amount. Example: ${p}budget add 2000 groceries`);
     b.spent += amt;
     m.budgets[uid] = b;
     writeData(MONEY_FILE, m);
-    return say(ctx, `✅ Rs ${fmtNum(amt)} add ho gaya (${rest.slice(1).join(' ') || '—'}).\nBaqi: Rs ${fmtNum(b.amount - b.spent)}`);
+    return say(ctx, `✅ Added Rs ${fmtNum(amt)} (${rest.slice(1).join(' ') || '—'}).\nRemaining: Rs ${fmtNum(b.amount - b.spent)}`);
   }
   return say(ctx, usage);
 }
@@ -795,27 +796,27 @@ async function hBudget(ctx, query) {
 // ================= 21. SAVEGOAL =================
 async function hSavegoal(ctx, query) {
   const p = ctx.prefix || '!';
-  const usage = `🎯 *Savings goal:*\n${p}savegoal <naam> <target>\n${p}savegoal add <amount>\n${p}savegoal status\n\nMisaal: ${p}savegoal Umrah 500000`;
+  const usage = `🎯 *Savings goal:*\n${p}savegoal <name> <target>\n${p}savegoal add <amount>\n${p}savegoal status\n\nExample: ${p}savegoal Vacation 500000`;
   const q = (query || '').trim();
   const m = getMoney();
   const uid = ctx.sender;
   const show = () => {
     const g = m.goals[uid];
-    if (!g) return say(ctx, `📭 Koi goal nahi.\n${p}savegoal <naam> <target>`);
+    if (!g) return say(ctx, `📭 No savings goal set.\n${p}savegoal <name> <target>`);
     const pct = g.target ? (g.saved / g.target) * 100 : 0;
-    return say(ctx, `🎯 *${g.name}*\nTarget: Rs ${fmtNum(g.target)}\nSaved: Rs ${fmtNum(g.saved)}\nBaqi: Rs ${fmtNum(Math.max(0, g.target - g.saved))}\n\n${bar(pct)}`);
+    return say(ctx, `🎯 *${g.name}*\nTarget: Rs ${fmtNum(g.target)}\nSaved: Rs ${fmtNum(g.saved)}\nRemaining: Rs ${fmtNum(Math.max(0, g.target - g.saved))}\n\n${bar(pct)}`);
   };
   if (!q || q.toLowerCase() === 'status') return show();
   const [sub, ...rest] = q.split(/\s+/);
   if (sub.toLowerCase() === 'add') {
     const g = m.goals[uid];
-    if (!g) return say(ctx, `📭 Pehle goal banayein: ${p}savegoal <naam> <target>`);
+    if (!g) return say(ctx, `📭 Set a goal first: ${p}savegoal <name> <target>`);
     const amt = parseAmt(rest[0]);
-    if (!isFinite(amt) || amt <= 0) return say(ctx, `❌ Amount likhein. Misaal: ${p}savegoal add 5000`);
+    if (!isFinite(amt) || amt <= 0) return say(ctx, `❌ Enter a valid amount. Example: ${p}savegoal add 5000`);
     g.saved += amt;
     writeData(MONEY_FILE, m);
     const pct = g.target ? (g.saved / g.target) * 100 : 0;
-    return say(ctx, `✅ Rs ${fmtNum(amt)} save ho gaye!\n🎯 ${g.name}: ${bar(pct)}`);
+    return say(ctx, `✅ Saved Rs ${fmtNum(amt)}!\n🎯 ${g.name}: ${bar(pct)}`);
   }
   const toks = q.split(/\s+/);
   const target = parseAmt(toks[toks.length - 1]);
@@ -823,30 +824,30 @@ async function hSavegoal(ctx, query) {
   if (!name || !isFinite(target) || target <= 0) return say(ctx, usage);
   m.goals[uid] = { name, target, saved: 0, t: Date.now() };
   writeData(MONEY_FILE, m);
-  return say(ctx, `🎯 Goal set: "${name}" — Rs ${fmtNum(target)}\n${p}savegoal add <amount> se progress barhayein!`);
+  return say(ctx, `🎯 Goal set: "${name}" — Rs ${fmtNum(target)}\nUse ${p}savegoal add <amount> to track progress!`);
 }
 
 // ================= 22. BILLSPLIT =================
 async function hBillsplit(ctx, query) {
   const p = ctx.prefix || '!';
   const q = (query || '').trim();
-  if (!q) return say(ctx, `🧮 *Bill split:*\n${p}billsplit <total> <kitne log>\n${p}billsplit <total> <ali,ahmed,sara>\n\nMisaal: ${p}billsplit 3000 4`);
+  if (!q) return say(ctx, `🧮 *Bill split:*\n${p}billsplit <total> <people count>\n${p}billsplit <total> <ali,ahmed,sara>\n\nExample: ${p}billsplit 3000 4`);
   const toks = q.split(/\s+/);
   const total = parseAmt(toks[0]);
   const rest = toks.slice(1).join(' ').trim();
-  if (!isFinite(total) || total <= 0 || !rest) return say(ctx, `❌ Format: ${p}billsplit <total> <4 ya naam,naam>`);
+  if (!isFinite(total) || total <= 0 || !rest) return say(ctx, `❌ Format: ${p}billsplit <total> <count or name,name>`);
   let names;
   if (/^\d+$/.test(rest)) {
     const n = parseInt(rest, 10);
-    if (n < 1 || n > 100) return say(ctx, '❌ Logon ki tadad 1–100 tak.');
+    if (n < 1 || n > 100) return say(ctx, '❌ Number of people must be 1–100.');
     names = Array.from({ length: n }, (_, i) => `Person ${i + 1}`);
   } else {
     names = rest.split(',').map(s => s.trim()).filter(Boolean);
-    if (!names.length) return say(ctx, `❌ Naam comma se likhein. Misaal: ${p}billsplit 3000 ali,ahmed`);
+    if (!names.length) return say(ctx, `❌ Separate names with commas. Example: ${p}billsplit 3000 ali,ahmed`);
   }
   const per = total / names.length;
   const lines = names.map(n => `• ${n}: Rs ${fmtNum(Math.round(per))}`);
-  return say(ctx, `🧮 *Bill split:*\nTotal: Rs ${fmtNum(total)} (${names.length} log)\n\n${lines.join('\n')}\n\nFi banda: *Rs ${fmtNum(Math.round(per))}*`);
+  return say(ctx, `🧮 *Bill split:*\nTotal: Rs ${fmtNum(total)} (${names.length} people)\n\n${lines.join('\n')}\n\nPer person: *Rs ${fmtNum(Math.round(per))}*`);
 }
 
 // ---------------- registry ----------------

@@ -1328,7 +1328,7 @@ function scoreSongMatch(query, title, artist, index = 0, total = 1) {
  * Powered by high-speed JioSaavn 320kbps CDN + YouTube MP3 extraction
  */
 export async function searchAndDownloadSong(query) {
-  if (!query || typeof query !== 'string') throw new Error('Song ka naam batayein');
+  if (!query || typeof query !== 'string') throw new Error('Please provide a song name.');
   const cleanQ = query.trim();
 
   // 1. Primary Engine: Official High-Speed JioSaavn Direct Engine (Works 100% globally & Pakistan)
@@ -1442,14 +1442,14 @@ export async function searchAndDownloadSong(query) {
     console.warn('YouTube search warning:', e.message);
   }
 
-  throw new Error(`"${cleanQ}" ke liye audio stream nahi mil saki. Baraye meherbani doosra naam try karein.`);
+  throw new Error(`No audio stream found for "${cleanQ}". Try another title.`);
 }
 
 /**
  * Search High-Quality Images & Wallpapers
  */
 export async function searchImage(query) {
-  if (!query || typeof query !== 'string') throw new Error('Image ka naam batayein');
+  if (!query || typeof query !== 'string') throw new Error('Please provide a search query.');
   const cleanQ = query.trim();
 
   try {
