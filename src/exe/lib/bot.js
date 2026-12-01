@@ -820,7 +820,7 @@ class WhatsAppBot extends EventEmitter {
               });
 
               try {
-                await this.handleVoiceMessage({ msg: cleanMsg, from, sender, senderName, isGroup });
+                await this.handleVoiceMessage({ msg: cleanMsg, from, sender, altSender, senderName, isGroup });
               } catch (err) {
                 console.error('Error handling voice message:', err);
               }
@@ -878,15 +878,48 @@ class WhatsAppBot extends EventEmitter {
   }
 
   /**
-   * Handle incoming WhatsApp Voice Notes & Audio Messages (Deepgram STT -> Gemini AI -> Deepgram TTS)
+   * Generate and send a fast native OGG/Opus voice note (with MP3 fallback and self-ID tracking).
    */
-  async handleVoiceMessage({ msg, from, sender, senderName, isGroup }) {
+  async sendVoiceAudio(from, text, quotedMsg = null, fileName = 'voice.ogg') {
+    if (this._silentMode) {
+      this._silentOutput.push({ to: from, text: `[Voice Note]: ${String(text || '').slice(0, 500)}` });
+      return { silent: true };
+    }
+    const speechBuffer = await textToSpeech(text, 'aura-asteria-en');
+    const outMime = getAudioMimeType(speechBuffer);
+    const isOgg = outMime.startsWith('audio/ogg');
+    this.stats.messagesSent++;
+    const res = await this.sock.sendMessage(
+      from,
+      {
+        audio: speechBuffer,
+        mimetype: outMime,
+        fileName: isOgg ? fileName : fileName.replace(/\.ogg$/i, '.mp3'),
+        ptt: isOgg
+      },
+      quotedMsg ? { quoted: quotedMsg } : undefined
+    );
+    if (res?.key?.id) {
+      if (!this._botSentIds) this._botSentIds = new Set();
+      this._botSentIds.add(res.key.id);
+    }
+    return res;
+  }
+
+  /**
+   * Handle incoming WhatsApp Voice Notes & Audio Messages (Fast parallel download -> Nova-3 STT -> Fast AI -> OGG/Opus PTT)
+   */
+  async handleVoiceMessage({ msg, from, sender, altSender, senderName, isGroup }) {
     // Stopped chat and access check
     try {
       if (isChatStopped(from)) return;
-      if (!isOwner(sender) && !isAdmin(sender)) return;
+      if (!msg.key?.fromMe && !isOwner(sender) && !isOwner(altSender) && !isAdmin(sender) && !isAdmin(altSender)) return;
     } catch (e) {}
     if (isGroup) return; // No voice in groups
+
+    // Fire reaction & recording presence immediately in parallel (non-blocking) while downloading audio
+    this.sock.sendMessage(from, { react: { text: '🎙️', key: msg.key } }).catch(() => {});
+    this.sendPresence(from, 'recording').catch(() => {});
 
     let audioBuffer = null;
     const audioMsg = msg.message?.audioMessage;
@@ -901,11 +934,9 @@ class WhatsAppBot extends EventEmitter {
     if (!audioBuffer && audioMsg) {
       try {
         const stream = await downloadContentFromMessage(audioMsg, 'audio');
-        let buffer = Buffer.from([]);
-        for await (const chunk of stream) {
-          buffer = Buffer.concat([buffer, chunk]);
-        }
-        audioBuffer = buffer;
+        const chunks = [];
+        for await (const chunk of stream) chunks.push(chunk);
+        audioBuffer = Buffer.concat(chunks);
       } catch (e) {
         console.error('Audio stream download error:', e.message);
       }
@@ -916,11 +947,7 @@ class WhatsAppBot extends EventEmitter {
       return;
     }
 
-    // Reaction & presence
-    try { await this.sock.sendMessage(from, { react: { text: '🎙️', key: msg.key } }); } catch (e) {}
-    await this.sendPresence(from, 'recording');
-
-    // 1. Transcribe voice via Deepgram Nova-2
+    // 1. Transcribe voice via Deepgram Nova-3 (with Whisper fallback)
     let transcriptData = null;
     try {
       transcriptData = await transcribeAudio(audioBuffer, mimeType);
@@ -938,19 +965,16 @@ class WhatsAppBot extends EventEmitter {
 
     console.log(`🎙️ [Voice Transcribed]: "${transcript}" (Lang: ${transcriptData.detectedLanguage})`);
 
-    // 2. Think & formulate response — VOICE MODE (2026-10-17 per Hudson)
-    // Understand any language (Urdu/Roman/English) → translate to English →
-    // answer ALWAYS about the bot → reply as English voice note
+    // 2. Think & formulate concise spoken reply — fast mode (low-latency tokens & no thinking delay)
     this.stats.aiQueries++;
     const voiceSystemPrompt =
       `You are AwaisxBot's voice assistant on WhatsApp. ` +
-      `The user spoke in a voice note (transcribed below). The transcription may be in Urdu, Roman Urdu, or English — you understand all of them. ` +
+      `The user sent a voice note (transcribed below, possibly in Urdu, Roman Urdu, or English). ` +
       `RULES: ` +
-      `1. ALWAYS reply in clear, natural English (never Urdu or Roman Urdu). ` +
-      `2. ALWAYS answer about the bot itself — its features, commands, and how to use them. ` +
-      `3. If the user asks something unrelated to the bot, politely redirect: explain what the bot CAN do instead. ` +
-      `4. Keep your spoken reply concise (2-3 sentences) — it will be read aloud as a voice note. ` +
-      `5. Bot features you can mention: menu (274 commands in 15 categories), song/music download, video downloader (TikTok/Reels/YouTube), photo search, AI tools, Islamic tools, group management, automation, status posting, stickers, games. ` +
+      `1. ALWAYS reply in clear, natural English. ` +
+      `2. Answer concisely about AwaisxBot's features, commands, or how to use them; politely redirect unrelated topics to what the bot can do. ` +
+      `3. Keep your reply to 1-2 short sentences (under 35 words) so it plays fast as a voice note. ` +
+      `4. Features: menu (274 commands), song/music, video downloader (TikTok/Reels/YouTube/Pinterest), photos, AI tools, Islamic tools, group management, stickers, games. ` +
       `Transcription: "${transcript}"`;
 
     let aiReply = '';
@@ -959,24 +983,19 @@ class WhatsAppBot extends EventEmitter {
       aiReply = await askAI(transcript, {
         senderId: sender,
         systemPrompt: voiceSystemPrompt,
-        model: config.ai?.model || 'gemini-1.5-flash',
-        senderName
+        model: config.ai?.model,
+        senderName,
+        fast: true,
+        maxTokens: 140
       });
     } catch (aiErr) {
-      aiReply = `I heard your voice note. I'm AwaisxBot — I can help with music, videos, photos, AI tools, and group management. Just say "menu" to see everything I can do!`;
+      aiReply = `I'm AwaisxBot — I can download videos, play songs, search photos, and manage groups. Send menu to explore everything!`;
     }
 
-    // 3. Convert AI Response into Speech Voice Note via Deepgram Aura TTS
-    await this.sendPresence(from, 'recording');
+    // 3. Convert AI Response into Speech Voice Note via Deepgram Aura TTS (native OGG/Opus PTT)
+    this.sendPresence(from, 'recording').catch(() => {});
     try {
-      const speechBuffer = await textToSpeech(aiReply, 'aura-asteria-en');
-      this.stats.messagesSent++;
-      await this.sock.sendMessage(from, {
-        audio: speechBuffer,
-        mimetype: 'audio/mpeg',
-        fileName: 'voice_reply.mp3',
-        ptt: false
-      }, { quoted: msg });
+      await this.sendVoiceAudio(from, aiReply, msg, 'voice_reply.ogg');
 
       Store.addLog({
         type: 'outgoing',
@@ -1909,15 +1928,9 @@ class WhatsAppBot extends EventEmitter {
             return;
           }
           try {
-            try { await this.sock.sendMessage(from, { react: { text: '🗣️', key: msg.key } }); } catch (e) {}
-            await this.sendPresence(from, 'recording');
-            const speechBuffer = await textToSpeech(query, 'aura-asteria-en');
-            await this.sendMessage(from, {
-              audio: speechBuffer,
-              mimetype: 'audio/mpeg',
-              fileName: 'voice.mp3',
-              ptt: false
-            }, { quoted: msg });
+            this.sock.sendMessage(from, { react: { text: '🗣️', key: msg.key } }).catch(() => {});
+            this.sendPresence(from, 'recording').catch(() => {});
+            await this.sendVoiceAudio(from, query, msg, 'voice.ogg');
           } catch (err) {
             await this.sendMessage(from, `❌ Failed to generate voice audio: ${err.message}`);
           }
@@ -3249,15 +3262,9 @@ class WhatsAppBot extends EventEmitter {
       const voiceText = voiceMatch[1].trim();
       if (voiceText) {
         try {
-          try { await this.sock.sendMessage(from, { react: { text: '🗣️', key: msg.key } }); } catch (e) {}
-          await this.sendPresence(from, 'recording');
-          const speechBuffer = await textToSpeech(voiceText, 'aura-asteria-en');
-          await this.sock.sendMessage(from, {
-            audio: speechBuffer,
-            mimetype: 'audio/mpeg',
-            fileName: 'voice.mp3',
-            ptt: false
-          }, { quoted: msg });
+          this.sock.sendMessage(from, { react: { text: '🗣️', key: msg.key } }).catch(() => {});
+          this.sendPresence(from, 'recording').catch(() => {});
+          await this.sendVoiceAudio(from, voiceText, msg, 'voice.ogg');
           return true;
         } catch (e) {
           console.warn('Voice natural error:', e.message);

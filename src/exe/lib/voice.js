@@ -25,9 +25,8 @@ export const AURA_VOICES = [
 
 /**
  * Transcribe WhatsApp Audio / Voice Note into text.
- * Primary: Deepgram Whisper-medium (good Urdu/Hindi support).
- * Fallback: Groq Whisper-large-v3-turbo (fast, reliable).
- * Retries each provider up to 2 times before falling through.
+ * Primary: Deepgram Nova-3 (ultra-fast STT), with Whisper-medium fallback if empty.
+ * Fallback: Groq Whisper-large-v3-turbo (only when Groq key is configured).
  *
  * @param {Buffer} audioBuffer - raw audio buffer from WhatsApp (ogg/opus, mp4, etc.)
  * @param {string} mimeType - e.g. 'audio/ogg; codecs=opus'
@@ -40,38 +39,58 @@ export async function transcribeAudio(audioBuffer, mimeType = 'audio/ogg') {
 
   const errors = [];
 
-  // ── Attempt 1: Deepgram (2 tries) ──
+  // ── Attempt 1: Deepgram Nova-3 (fastest), single fast retry on transient error ──
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      return await transcribeDeepgram(audioBuffer, mimeType);
+      return await transcribeDeepgram(audioBuffer, mimeType, 'nova-3');
     } catch (e) {
-      errors.push(`Deepgram try ${attempt}: ${e.message}`);
-      console.warn(`[stt] Deepgram attempt ${attempt} failed:`, e.message);
-      if (attempt < 2) await new Promise(r => setTimeout(r, 1500 * attempt));
+      errors.push(`Deepgram nova-3 try ${attempt}: ${e.message}`);
+      console.warn(`[stt] Deepgram nova-3 attempt ${attempt} failed:`, e.message);
+      // If empty transcript (e.g. heavy Urdu speech), try whisper-medium right away instead of retrying nova-3
+      if (e.message.includes('empty transcript')) {
+        try {
+          return await transcribeDeepgram(audioBuffer, mimeType, 'whisper-medium');
+        } catch (wErr) {
+          errors.push(`Deepgram whisper-medium: ${wErr.message}`);
+        }
+        break;
+      }
+      if (/HTTP 40[013]/.test(e.message)) break; // don't retry auth/bad-request
+      if (attempt < 2) await new Promise(r => setTimeout(r, 250));
     }
   }
 
-  // ── Attempt 2: Groq Whisper fallback (2 tries) ──
-  for (let attempt = 1; attempt <= 2; attempt++) {
+  // ── Attempt 2: Groq Whisper fallback (only if configured) ──
+  const groqKey = await getConfiguredGroqKey();
+  if (groqKey) {
     try {
-      return await transcribeGroq(audioBuffer, mimeType);
+      return await transcribeGroq(audioBuffer, mimeType, groqKey);
     } catch (e) {
-      errors.push(`Groq try ${attempt}: ${e.message}`);
-      console.warn(`[stt] Groq attempt ${attempt} failed:`, e.message);
-      if (attempt < 2) await new Promise(r => setTimeout(r, 1500 * attempt));
+      errors.push(`Groq: ${e.message}`);
+      console.warn(`[stt] Groq failed:`, e.message);
     }
   }
 
   throw new Error(`Transcription failed on all providers. ${errors.join(' | ')}`);
 }
 
-async function transcribeDeepgram(audioBuffer, mimeType) {
+async function getConfiguredGroqKey() {
+  try {
+    const { Store } = await import('./store.js');
+    const config = Store.getConfig();
+    return (config.ai?.groqKey || process.env.GROQ_API_KEY || '').trim();
+  } catch {
+    return (process.env.GROQ_API_KEY || '').trim();
+  }
+}
+
+async function transcribeDeepgram(audioBuffer, mimeType, model = 'nova-3') {
   const apiKey = getDeepgramKey();
   const cleanMime = mimeType ? mimeType.split(';')[0].trim() : 'audio/ogg';
-  // Scale timeout with audio size: ~1s per 50KB, min 20s, max 60s
-  const timeout = Math.min(60000, Math.max(20000, Math.ceil(audioBuffer.length / 51200) * 1000));
+  // Tighter timeout for responsive voice replies: 8s min, 25s max
+  const timeout = Math.min(25000, Math.max(8000, Math.ceil(audioBuffer.length / 51200) * 1000));
 
-  const url = 'https://api.deepgram.com/v1/listen?model=whisper-medium&smart_format=true&detect_language=true';
+  const url = `https://api.deepgram.com/v1/listen?model=${encodeURIComponent(model)}&smart_format=true&detect_language=true`;
 
   const res = await fetch(url, {
     method: 'POST',
@@ -101,10 +120,7 @@ async function transcribeDeepgram(audioBuffer, mimeType) {
   };
 }
 
-async function transcribeGroq(audioBuffer, mimeType) {
-  const { Store } = await import('./store.js');
-  const config = Store.getConfig();
-  const apiKey = config.ai?.groqKey || process.env.GROQ_API_KEY || '';
+async function transcribeGroq(audioBuffer, mimeType, apiKey) {
   if (!apiKey) throw new Error('Groq API key not configured');
 
   const cleanMime = mimeType ? mimeType.split(';')[0].trim() : 'audio/ogg';
@@ -115,7 +131,7 @@ async function transcribeGroq(audioBuffer, mimeType) {
   form.append('model', 'whisper-large-v3-turbo');
   form.append('response_format', 'json');
 
-  const timeout = Math.min(60000, Math.max(20000, Math.ceil(audioBuffer.length / 51200) * 1000));
+  const timeout = Math.min(25000, Math.max(8000, Math.ceil(audioBuffer.length / 51200) * 1000));
 
   const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
     method: 'POST',
@@ -136,18 +152,23 @@ async function transcribeGroq(audioBuffer, mimeType) {
   return { transcript, detectedLanguage: 'auto', confidence: 0.9, provider: 'groq' };
 }
 
+// Small in-memory LRU cache for repeated short TTS replies (instant 0ms response)
+const ttsCache = new Map();
+const TTS_CACHE_MAX = 40;
+
 /**
  * Convert Text to Human-like Voice Audio using Deepgram Aura TTS
  * @param {string} text - text to speak
- * @param {string} voiceModel - e.g. 'aura-2-asteria-en'
- * @returns {Promise<Buffer>} - Audio buffer (MP3)
+ * @param {string} voiceModel - e.g. 'aura-asteria-en'
+ * @param {object} [opts] - { format: 'opus' | 'mp3' } ('opus' is ~4x smaller for fast WhatsApp PTT delivery)
+ * @returns {Promise<Buffer>} - Audio buffer (OGG/Opus or MP3)
  */
-export async function textToSpeech(text, voiceModel = 'aura-2-asteria-en') {
+export async function textToSpeech(text, voiceModel = 'aura-asteria-en', opts = {}) {
   if (!text || typeof text !== 'string') {
     throw new Error('Text is required for TTS');
   }
 
-  // Clean markdown asterisks, underscores, emojis, etc. for smooth speech
+  // Clean markdown asterisks, underscores, links, etc. for smooth speech
   const cleanText = text
     .replace(/[*_~`#]/g, '')
     .replace(/https?:\/\/[^\s]+/g, 'link')
@@ -156,12 +177,34 @@ export async function textToSpeech(text, voiceModel = 'aura-2-asteria-en') {
 
   if (!cleanText) throw new Error('Text is empty after formatting');
 
+  const selectedVoice = voiceModel || 'aura-asteria-en';
+  const format = opts.format || 'opus';
+  const cacheKey = `${selectedVoice}:${format}:${cleanText}`;
+  const cached = ttsCache.get(cacheKey);
+  if (cached) {
+    // Refresh LRU order
+    ttsCache.delete(cacheKey);
+    ttsCache.set(cacheKey, cached);
+    return cached;
+  }
+
+  const saveCache = (buf) => {
+    if (cleanText.length <= 350 && buf && buf.length > 0) {
+      if (ttsCache.size >= TTS_CACHE_MAX) {
+        const oldestKey = ttsCache.keys().next().value;
+        ttsCache.delete(oldestKey);
+      }
+      ttsCache.set(cacheKey, buf);
+    }
+    return buf;
+  };
+
   const apiKey = getDeepgramKey();
 
-  // 1. Primary: Deepgram Aura TTS (Ultra Realistic & 100% Universally Playable MP3)
+  // 1. Primary: Deepgram Aura TTS (OGG/Opus is ~4x smaller & plays natively as WhatsApp PTT voice notes)
   try {
-    const selectedVoice = voiceModel || 'aura-2-asteria-en';
-    const url = `https://api.deepgram.com/v1/speak?model=${encodeURIComponent(selectedVoice)}`;
+    const formatParams = format === 'opus' ? '&encoding=opus&container=ogg' : '';
+    const url = `https://api.deepgram.com/v1/speak?model=${encodeURIComponent(selectedVoice)}${formatParams}`;
 
     const res = await fetch(url, {
       method: 'POST',
@@ -170,12 +213,12 @@ export async function textToSpeech(text, voiceModel = 'aura-2-asteria-en') {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({ text: cleanText }),
-      signal: AbortSignal.timeout(12000)
+      signal: AbortSignal.timeout(6000)
     });
 
     if (res.ok) {
       const arrayBuf = await res.arrayBuffer();
-      return Buffer.from(arrayBuf);
+      return saveCache(Buffer.from(arrayBuf));
     } else {
       const err = await res.text();
       console.warn(`Deepgram TTS HTTP ${res.status}:`, err);
@@ -184,7 +227,7 @@ export async function textToSpeech(text, voiceModel = 'aura-2-asteria-en') {
     console.warn('Deepgram TTS exception, trying fallback:', err.message);
   }
 
-  // 2. Fallback: Google Translate TTS (Instant, handles Urdu/Hindi script smoothly)
+  // 2. Fallback: Google Translate TTS (Fast MP3 fallback)
   try {
     const isUrdu = /[\u0600-\u06FF]/.test(cleanText);
     const lang = isUrdu ? 'ur' : 'en';
@@ -195,12 +238,12 @@ export async function textToSpeech(text, voiceModel = 'aura-2-asteria-en') {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
       },
-      signal: AbortSignal.timeout(8000)
+      signal: AbortSignal.timeout(5000)
     });
 
     if (gRes.ok) {
       const arr = await gRes.arrayBuffer();
-      return Buffer.from(arr);
+      return saveCache(Buffer.from(arr));
     }
   } catch (e) {
     console.warn('Google TTS fallback error:', e.message);

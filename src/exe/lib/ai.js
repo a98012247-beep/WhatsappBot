@@ -103,7 +103,7 @@ export function getGroqKey() {
  * Chat via Groq (OpenAI-compatible). Throws GROQ_HTTP_<status>|GROQ_NETWORK.
  * @returns { text }
  */
-export async function callGroq(messages, { timeoutMs = 12000 } = {}) {
+export async function callGroq(messages, { timeoutMs = 12000, maxTokens = 400 } = {}) {
   const key = getGroqKey();
   if (!key) throw new Error('NO_GROQ_KEY');
   if (Date.now() < groqCooldownUntil) throw new Error('GROQ_COOLDOWN');
@@ -111,7 +111,7 @@ export async function callGroq(messages, { timeoutMs = 12000 } = {}) {
     const res = await fetch(GROQ_API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
-      body: JSON.stringify({ model: GROQ_MODEL, messages, max_tokens: 400, temperature: 0.7 }),
+      body: JSON.stringify({ model: GROQ_MODEL, messages, max_tokens: maxTokens, temperature: 0.7 }),
       signal: AbortSignal.timeout(timeoutMs)
     });
     if (res.ok) {
@@ -188,18 +188,25 @@ export async function callGemini(path, payload, { timeoutMs = 12000 } = {}) {
   throw e;
 }
 
+let _getUserContext = null;
+
 export async function askAI(prompt, opts = {}) {
-  // opts: { senderId, senderName, systemPrompt } — senderName string also accepted for back-compat
+  // opts: { senderId, senderName, systemPrompt, fast, maxTokens } — senderName string also accepted for back-compat
   const senderName = typeof opts === 'string' ? opts : (opts.senderName || 'Friend');
   const senderId = typeof opts === 'string' ? null : opts.senderId;
+  const isFast = typeof opts === 'object' && !!opts.fast;
+  const maxTokens = (typeof opts === 'object' && opts.maxTokens) || (isFast ? 160 : 350);
   const config = Store.getConfig();
   const keys = getApiKeys();
 
-  // User personalization (2026-10-13): include who the user is
+  // User personalization (2026-10-13): include who the user is (cached dynamic import)
   let userCtx = '';
   try {
-    const { getUserContext } = await import('./onboarding.js');
-    userCtx = getUserContext(senderId);
+    if (!_getUserContext) {
+      const mod = await import('./onboarding.js');
+      _getUserContext = mod.getUserContext;
+    }
+    userCtx = _getUserContext(senderId);
   } catch (e) {}
 
   const systemPrompt =
@@ -246,7 +253,7 @@ export async function askAI(prompt, opts = {}) {
         })),
         { role: 'user', content: `User (${senderName}): ${prompt}` }
       ];
-      const { text } = await callGroq(groqMessages, { timeoutMs: 12000 });
+      const { text } = await callGroq(groqMessages, { timeoutMs: isFast ? 7000 : 12000, maxTokens });
       return finish(text);
     } catch (e) {
       console.warn('[ai] groq failed, falling back to gemini:', e.message);
@@ -264,13 +271,29 @@ export async function askAI(prompt, opts = {}) {
   const fullPrompt = `System Instruction: ${systemPrompt}\n` +
     (historyText ? `Previous conversation:\n${historyText}\n` : '') +
     `User (${senderName}): ${prompt}`;
+  const generationConfig = { maxOutputTokens: maxTokens, temperature: 0.7 };
+  if (isFast) {
+    generationConfig.thinkingConfig = { thinkingBudget: 0 };
+  }
   const payload = {
     contents: [{ role: 'user', parts: [{ text: fullPrompt }] }],
-    generationConfig: { maxOutputTokens: 350, temperature: 0.7 }
+    generationConfig
   };
 
   try {
-    const { data } = await callGemini(':generateContent', payload, { timeoutMs: 12000 });
+    let res;
+    try {
+      res = await callGemini(':generateContent', payload, { timeoutMs: isFast ? 8000 : 12000 });
+    } catch (firstErr) {
+      // Fallback cleanly if selected model rejects thinkingConfig
+      if (isFast && firstErr?.detail?.status === 400 && payload.generationConfig.thinkingConfig) {
+        delete payload.generationConfig.thinkingConfig;
+        res = await callGemini(':generateContent', payload, { timeoutMs: 8000 });
+      } else {
+        throw firstErr;
+      }
+    }
+    const { data } = res;
     let candidate = data.candidates?.[0]?.content?.parts?.[0]?.text;
     if (candidate) return finish(candidate);
     return finish("Couldn't generate a reply right now. Please try again.");
