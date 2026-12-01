@@ -7,6 +7,9 @@ import makeWASocket, {
   useMultiFileAuthState,
   fetchLatestBaileysVersion,
   fetchLatestWaWebVersion,
+  makeCacheableSignalKeyStore,
+  normalizeMessageContent,
+  WAMessageStubType,
   downloadMediaMessage,
   downloadContentFromMessage,
   Browsers
@@ -488,11 +491,18 @@ class WhatsAppBot extends EventEmitter {
 
       console.log(`📡 Connecting to WhatsApp Web via Baileys v${version.join('.')}...`);
 
+      const sockLogger = pino({ level: 'error' });
+      if (!this._sentMessageStore) this._sentMessageStore = new Map();
+
       this.sock = makeWASocket({
         version,
-        logger: pino({ level: 'silent' }),
+        logger: sockLogger,
         printQRInTerminal: true,
-        auth: state,
+        auth: {
+          creds: state.creds,
+          keys: makeCacheableSignalKeyStore(state.keys, sockLogger)
+        },
+        getMessage: async (key) => this._sentMessageStore?.get(key?.id),
         agent: __wsAgent, // HOSTING PATCH: egress proxy for the WA WebSocket
         browser: Browsers ? Browsers.windows('Desktop') : ['Windows', 'Chrome', '122.0.0.0'],
         syncFullHistory: false,
@@ -577,20 +587,36 @@ class WhatsAppBot extends EventEmitter {
         // Process messages concurrently so heavy tasks never block incoming messages
         await Promise.all(messages.map(async (msg) => {
           try {
-            if (!msg.message) return;
+            if (!msg.message) {
+              if (msg.messageStubType === WAMessageStubType?.CIPHERTEXT) {
+                console.warn(`[MSG-DECRYPT] Failed to decrypt message from ${msg.key?.remoteJid} (${msg.messageStubParameters?.[0] || 'CIPHERTEXT'})`);
+              }
+              return;
+            }
+
+            // Unwrap ephemeralMessage / viewOnceMessage / editedMessage / documentWithCaptionMessage
+            const innerMsg = normalizeMessageContent(msg.message) || msg.message;
+            const cleanMsg = innerMsg === msg.message ? msg : { ...msg, message: innerMsg };
+
+            const extractedText =
+              innerMsg.conversation ||
+              innerMsg.extendedTextMessage?.text ||
+              innerMsg.imageMessage?.caption ||
+              innerMsg.videoMessage?.caption ||
+              innerMsg.documentMessage?.caption ||
+              '';
+
             // Store recent messages per chat for dashboard "repost as status" (2026-10-17 per Hudson)
             try {
               const chatId = msg.key.remoteJid;
               if (chatId) {
                 if (!this._recentMessages) this._recentMessages = new Map();
                 if (!this._recentMessages.has(chatId)) this._recentMessages.set(chatId, []);
-                const text = msg.message?.conversation || msg.message?.extendedTextMessage?.text ||
-                             msg.message?.imageMessage?.caption || msg.message?.videoMessage?.caption || '';
-                if (text.trim() && !text.includes('Powered by Awais AI')) {
+                if (extractedText.trim() && !extractedText.includes('Powered by Awais AI')) {
                   const arr = this._recentMessages.get(chatId);
                   arr.unshift({
                     id: msg.key.id,
-                    text: text.slice(0, 500),
+                    text: extractedText.slice(0, 500),
                     sender: msg.key.participant || msg.key.remoteJid,
                     pushName: msg.pushName || '',
                     timestamp: (msg.messageTimestamp || Date.now() / 1000) * 1000,
@@ -604,16 +630,14 @@ class WhatsAppBot extends EventEmitter {
             // Allow owner's self-messages (fromMe) but skip bot's own responses to avoid loops
             // Bot responses contain "Powered by Awais AI" footer; owner commands don't (2026-10-17 per Hudson)
             if (msg.key.fromMe) {
-              const msgText = msg.message?.conversation || msg.message?.extendedTextMessage?.text || msg.message?.imageMessage?.caption || '';
-              // Skip if it's the bot's own response (has footer) — process only owner commands
-              if (msgText.includes('Powered by Awais AI') || msgText.includes('Awais AI')) return;
+              if (extractedText.includes('Powered by Awais AI')) return;
               // Also skip non-text messages from self (media, etc.) to be safe
-              if (!msgText.trim()) return;
-              console.log(`[fromMe] Processing owner command: "${msgText.slice(0, 50)}"`);
+              if (!extractedText.trim()) return;
+              console.log(`[fromMe] Processing owner command: "${extractedText.slice(0, 50)}"`);
             }
 
             const from = msg.key.remoteJid;
-            if (from === 'status@broadcast') return;
+            if (!from || from === 'status@broadcast') return;
 
             const isGroup = from.endsWith('@g.us');
             const isChannel = from.endsWith('@newsletter');
@@ -626,30 +650,29 @@ class WhatsAppBot extends EventEmitter {
             if (msg.key.fromMe && !sender) {
               sender = this.user?.id || from;
             }
+            const altSender = (isGroup || isChannel) ? msg.key.participantAlt : msg.key.remoteJidAlt;
             const senderName = msg.pushName || 'Friend';
 
-            // Extract text
-            const text =
-              msg.message.conversation ||
-              msg.message.extendedTextMessage?.text ||
-              msg.message.imageMessage?.caption ||
-              msg.message.videoMessage?.caption ||
-              '';
+            const text = extractedText;
 
             // Interactive menu taps (list / button responses)
             const interactiveId =
-              msg.message.listResponseMessage?.singleSelectReply?.selectedRowId ||
-              msg.message.buttonsResponseMessage?.selectedButtonId ||
+              innerMsg.listResponseMessage?.singleSelectReply?.selectedRowId ||
+              innerMsg.buttonsResponseMessage?.selectedButtonId ||
               '';
 
-            const isAudio = !!msg.message.audioMessage;
+            const isAudio = !!innerMsg.audioMessage;
             if (!text && !isAudio && !interactiveId) return;
+
+            if (!isGroup && !isChannel) {
+              console.log(`[MSG-RECV] from=${from}${altSender ? ` alt=${altSender}` : ''} fromMe=${!!msg.key.fromMe} text="${text.slice(0, 60)}"`);
+            }
 
             // If incoming message is a WhatsApp Voice Note or Audio (Owner or Admin)
             if (isAudio) {
               let authorized = msg.key.fromMe || (sender && (String(sender).includes('923243877900') || String(sender).includes('108074899644670')));
               if (!authorized) {
-                authorized = isOwner(sender) || isAdmin(sender);
+                authorized = isOwner(sender) || isOwner(altSender) || isAdmin(sender) || isAdmin(altSender);
               }
               if (!authorized) return;
               if (isGroup && !Store.isGroupAllowed(from)) return;
@@ -674,7 +697,7 @@ class WhatsAppBot extends EventEmitter {
               });
 
               try {
-                await this.handleVoiceMessage({ msg, from, sender, senderName, isGroup });
+                await this.handleVoiceMessage({ msg: cleanMsg, from, sender, senderName, isGroup });
               } catch (err) {
                 console.error('Error handling voice message:', err);
               }
@@ -702,7 +725,7 @@ class WhatsAppBot extends EventEmitter {
 
             // Process the message
             try {
-              await this.handleMessage({ msg, from, sender, senderName, isGroup, text, interactiveId });
+              await this.handleMessage({ msg: cleanMsg, from, sender, senderName, isGroup, text, interactiveId });
             } catch (err) {
               console.error('Error handling message:', err);
             }
@@ -1013,8 +1036,19 @@ class WhatsAppBot extends EventEmitter {
     let senderIsOwner = false;
     let senderIsAdmin = false;
     try {
-      senderIsOwner = isOwner(sender) || isOwner(from) || isOwner(msg?.key?.participant);
-      senderIsAdmin = senderIsOwner || isAdmin(sender) || isAdmin(from) || isAdmin(msg?.key?.participant);
+      senderIsOwner =
+        isOwner(sender) ||
+        isOwner(from) ||
+        isOwner(msg?.key?.participant) ||
+        isOwner(msg?.key?.remoteJidAlt) ||
+        isOwner(msg?.key?.participantAlt);
+      senderIsAdmin =
+        senderIsOwner ||
+        isAdmin(sender) ||
+        isAdmin(from) ||
+        isAdmin(msg?.key?.participant) ||
+        isAdmin(msg?.key?.remoteJidAlt) ||
+        isAdmin(msg?.key?.participantAlt);
     } catch (e) {
       console.error('[access] check failed:', e.message);
     }
@@ -3578,6 +3612,14 @@ class WhatsAppBot extends EventEmitter {
     }
     const messagePayload = typeof finalContent === 'string' ? { text: finalContent, ...options } : { ...finalContent, ...options };
     const res = await this.sock.sendMessage(jid, messagePayload);
+    if (res?.key?.id && res?.message) {
+      if (!this._sentMessageStore) this._sentMessageStore = new Map();
+      this._sentMessageStore.set(res.key.id, res.message);
+      if (this._sentMessageStore.size > 500) {
+        const oldestKey = this._sentMessageStore.keys().next().value;
+        this._sentMessageStore.delete(oldestKey);
+      }
+    }
 
     const logText = typeof content === 'string'
       ? content

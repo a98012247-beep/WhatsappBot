@@ -1782,6 +1782,14 @@ app.post('/api/logout', async (req, res) => {
 });
 
 // Start Server and Bot
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(`⚠️ Port ${PORT} is already in use by another bot instance. Exiting duplicate process.`);
+    process.exit(1);
+  }
+  console.error('HTTP server error:', err.message);
+});
+
 server.listen(PORT, () => {
   console.log(`\n==================================================`);
   console.log(`🚀 WhatsApp SuperBot Dashboard: http://localhost:${PORT}`);
