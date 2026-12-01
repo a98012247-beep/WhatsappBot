@@ -1,7 +1,12 @@
 import { EventEmitter } from 'events';
 import path from 'path';
 import fs from 'fs';
+import os from 'os';
+import { execFile } from 'child_process';
+import { promisify } from 'util';
 import { fileURLToPath } from 'url';
+
+const execFileAsync = promisify(execFile);
 import makeWASocket, {
   DisconnectReason,
   useMultiFileAuthState,
@@ -92,6 +97,7 @@ import {
   runMessageHooks,
   runMemberHooks
 } from './newfeatures.js';
+import { CORE_ALIASES } from './batch8-newcmds.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -289,6 +295,7 @@ const KNOWN_COMMANDS = new Set([
 // HOSTING PATCH (Muse, 2026-10-12): merge the 134 new-feature commands so they
 // are detected prefix-less exactly like built-in commands.
 for (const c of NEW_COMMANDS) KNOWN_COMMANDS.add(c);
+for (const c of Object.keys(CORE_ALIASES)) KNOWN_COMMANDS.add(c);
 
 class WhatsAppBot extends EventEmitter {
   constructor() {
@@ -1009,16 +1016,16 @@ class WhatsAppBot extends EventEmitter {
    */
   async sendSongAudio(from, song, msg) {
     const cleanTitle = (song.title || 'song').replace(/[\\/:*?"<>|]/g, '').slice(0, 30);
+    const msgOpts = { ...(msg ? { quoted: msg } : {}), allowGroup: true };
 
     // 1. Ultra-fast direct streaming via Baileys
     try {
-      await this.sock.sendMessage(from, {
+      await this.sendMessage(from, {
         audio: { url: song.audioUrl },
         mimetype: 'audio/mpeg',
         fileName: `${cleanTitle}.mp3`,
         ptt: false
-      }, { quoted: msg });
-      this.stats.messagesSent++;
+      }, msgOpts);
       return;
     } catch (directErr) {
       console.warn('Direct song URL stream fallback to buffer:', directErr.message);
@@ -1032,13 +1039,12 @@ class WhatsAppBot extends EventEmitter {
       });
       if (aRes.ok) {
         const aBuf = Buffer.from(await aRes.arrayBuffer());
-        await this.sock.sendMessage(from, {
+        await this.sendMessage(from, {
           audio: aBuf,
           mimetype: 'audio/mpeg',
           fileName: `${cleanTitle}.mp3`,
           ptt: false
-        }, { quoted: msg });
-        this.stats.messagesSent++;
+        }, msgOpts);
         return;
       }
     } catch (e) {
@@ -1049,13 +1055,12 @@ class WhatsAppBot extends EventEmitter {
     try {
       const alt = await downloadAudio(`https://www.youtube.com/results?search_query=${encodeURIComponent(song.title)}`);
       if (alt?.audioUrl) {
-        await this.sock.sendMessage(from, {
+        await this.sendMessage(from, {
           audio: { url: alt.audioUrl },
           mimetype: 'audio/mpeg',
           fileName: `${cleanTitle}.mp3`,
           ptt: false
-        }, { quoted: msg });
-        this.stats.messagesSent++;
+        }, msgOpts);
         return;
       }
     } catch (e) {}
@@ -1304,7 +1309,8 @@ class WhatsAppBot extends EventEmitter {
     if (cmdText) {
       this.stats.commandsProcessed++;
       const [cmd, ...args] = cmdText.split(/\s+/);
-      const command = cmd.toLowerCase();
+      const rawCmd = cmd.toLowerCase();
+      const command = rawCmd === 'ytmp3' ? 'mp3' : (CORE_ALIASES[rawCmd] || rawCmd);
       const query = args.join(' ');
 
       // HOSTING PATCH (Muse, 2026-10-12): dispatch the 134 new-feature commands
@@ -1891,41 +1897,35 @@ class WhatsAppBot extends EventEmitter {
         }
 
         // --- 1.1 SONGS & MUSIC MP3 ---
+        case 'mp3': {
+          await this.extractAndSendAudio(from, msg, query);
+          return;
+        }
+
         case 'song':
         case 'music':
-        case 'gana':
-        case 'mp3': {
-          if (!query) {
-            await this.sendMessage(from, '🎵 *Music Player*\n\nKis song ka naam sunna chahte hain? Maslan:\n• *song tum hi ho*\n• *song tajdar e haram*\n• *song arijit singh*\n\n🔗 *Link se MP3:* kisi video ka link bhejein, MP3 ban jayegi!');
-            return;
-          }
-          // Link-to-MP3: URL mile to audio extract karein (pehle shadowed tha)
-          const urlMatch = query.match(/https?:\/\/[^\s]+/i);
-          if (urlMatch) {
-            try {
-              try { await this.sock.sendMessage(from, { react: { text: '🎵', key: msg.key } }); } catch (e) {}
-              await this.sendPresence(from, 'recording');
-              const audioData = await downloadAudio(urlMatch[0]);
-              await this.sock.sendMessage(from, {
-                audio: { url: audioData.audioUrl },
-                mimetype: audioData.mimetype || 'audio/mpeg',
-                fileName: `${(audioData.title || 'Audio').replace(/[^a-zA-Z0-9_-]/g, '_')}.mp3`,
-                ptt: false
-              }, { quoted: msg });
-            } catch (err) {
-              await this.sendMessage(from, `❌ Audio extract nahi ho saki: ${err.message}`);
+        case 'gana': {
+          const hasLinkOrVideo =
+            /https?:\/\/[^\s]+/i.test(query || '') ||
+            !!msg.message?.videoMessage ||
+            !!normalizeMessageContent(msg.message?.extendedTextMessage?.contextInfo?.quotedMessage)?.videoMessage;
+          if (!query || hasLinkOrVideo) {
+            if (hasLinkOrVideo) {
+              await this.extractAndSendAudio(from, msg, query);
+              return;
             }
+            await this.sendMessage(from, '🎵 *Music Player*\n\nKis song ka naam sunna chahte hain? Maslan:\n• *song tum hi ho*\n• *song tajdar e haram*\n• *song arijit singh*\n\n🔗 *Link/Video se MP3:* kisi video ya link par *.mp3* likhein!', { allowGroup: true });
             return;
           }
           try {
             try { await this.sock.sendMessage(from, { react: { text: '🎵', key: msg.key } }); } catch (e) {}
             await this.sendPresence(from, 'recording');
             const song = await searchAndDownloadSong(query);
-            await this.sendMessage(from, `🎶 *Playing:* ${song.title}\n🎙️ *Artist:* ${song.author}\n⏳ Audio load ho rahi hai...`);
+            await this.sendMessage(from, `🎶 *Playing:* ${song.title}\n🎙️ *Artist:* ${song.author}\n⏳ Audio load ho rahi hai...`, { allowGroup: true });
 
             await this.sendSongAudio(from, song, msg);
           } catch (err) {
-            await this.sendMessage(from, `❌ Song load nahi ho saka: ${err.message}`);
+            await this.sendMessage(from, `❌ Song load nahi ho saka: ${err.message}`, { allowGroup: true });
           }
           return;
         }
@@ -1991,9 +1991,10 @@ class WhatsAppBot extends EventEmitter {
           let targetUrl = query;
           // Check if quoted message had a URL
           if (!targetUrl) {
-            const quoted = msg.message.extendedTextMessage?.contextInfo?.quotedMessage;
+            const rawQuoted = msg.message?.extendedTextMessage?.contextInfo?.quotedMessage;
+            const quoted = normalizeMessageContent(rawQuoted) || rawQuoted;
             if (quoted) {
-              targetUrl = quoted.conversation || quoted.extendedTextMessage?.text || quoted.imageMessage?.caption || quoted.videoMessage?.caption || '';
+              targetUrl = quoted.conversation || quoted.extendedTextMessage?.text || quoted.imageMessage?.caption || quoted.videoMessage?.caption || quoted.documentMessage?.caption || '';
             }
           }
 
@@ -2010,7 +2011,8 @@ class WhatsAppBot extends EventEmitter {
               `• *${prefix}yt https://youtu.be/...*\n` +
               `• *${prefix}fb https://www.facebook.com/...*\n` +
               `• *${prefix}muse https://muse.ai/files/...*\n\n` +
-              `_Supported: TikTok (no watermark), Instagram Reels, YouTube, Facebook, Twitter/X, Pinterest, CapCut, Muse.ai, and direct MP4!_`
+              `_Supported: TikTok (no watermark), Instagram Reels, YouTube, Facebook, Twitter/X, Pinterest, CapCut, Muse.ai, and direct MP4!_`,
+              { allowGroup: true }
             );
             return;
           }
@@ -2021,19 +2023,24 @@ class WhatsAppBot extends EventEmitter {
           } catch (e) {}
 
           await this.sendPresence(from, 'recording');
-          const noticePromise = this.sendMessage(from, `⚡ *Downloading media...* 📥\n_Barhi HD file ho to thora waqt lag sakta hai, please wait..._`).catch(() => {});
+          const noticePromise = this.sendMessage(
+            from,
+            `⚡ *Downloading media...* 📥\n_Barhi HD file ho to thora waqt lag sakta hai, please wait..._`,
+            { allowGroup: true }
+          ).catch(() => {});
           const videoDataPromise = downloadVideo(link);
 
           try {
             const [_, videoData] = await Promise.all([noticePromise, videoDataPromise]);
-            await this.sendVideoFromUrl(from, videoData, msg.key);
+            await this.sendVideoFromUrl(from, videoData, msg.key, { allowGroup: true });
           } catch (err) {
             try {
               await this.sock.sendMessage(from, { react: { text: '❌', key: msg.key } });
             } catch (e) {}
             await this.sendMessage(
               from,
-              `❌ Couldn't download media: ${err.message || 'Make sure the post is public.'}`
+              `❌ Couldn't download media: ${err.message || 'Make sure the post is public.'}`,
+              { allowGroup: true }
             );
           }
           return;
@@ -2111,27 +2118,7 @@ class WhatsAppBot extends EventEmitter {
         case 'v2a':
         case 'tomp3':
         case 'audio': {
-          const urlMatch = (query || '').match(/https?:\/\/[^\s]+/i);
-          if (urlMatch) {
-            try {
-              try { await this.sock.sendMessage(from, { react: { text: '🎵', key: msg.key } }); } catch (e) {}
-              await this.sendPresence(from, 'recording');
-              const { downloadAudio } = await import('./downloader.js');
-              const audioData = await downloadAudio(urlMatch[0]);
-              await this.sock.sendMessage(from, {
-                audio: { url: audioData.audioUrl },
-                mimetype: audioData.mimetype || 'audio/mpeg',
-                fileName: `${(audioData.title || 'Audio').replace(/[^a-zA-Z0-9_-]/g, '_')}.mp3`,
-                ptt: false
-              }, { quoted: msg });
-            } catch (err) {
-              await this.sendMessage(from, `❌ MP3 convert nahi ho saka: ${err.message}`);
-            }
-            return;
-          }
-          await this.sendMessage(from,
-            `🎵 *Video se MP3*\n\nKisi video link ke saath *audio <link>* likhein — MP3 audio alag ho jayegi!\n\nMisaal: *!audio https://youtu.be/...*`
-          );
+          await this.extractAndSendAudio(from, msg, query);
           return;
         }
 
@@ -3716,8 +3703,9 @@ class WhatsAppBot extends EventEmitter {
     if (!this.sock) {
       throw new Error('WhatsApp bot is not connected');
     }
+    const { allowGroup, ...sendOpts } = options || {};
     const config = Store.getConfig();
-    if (jid && jid.endsWith('@g.us') && config.features?.groupPosting === false) {
+    if (jid && jid.endsWith('@g.us') && config.features?.groupPosting === false && !allowGroup) {
       return null;
     }
     this.stats.messagesSent++;
@@ -3728,7 +3716,7 @@ class WhatsAppBot extends EventEmitter {
         finalContent = guardOutbound(content);
       } catch (e) {}
     }
-    const messagePayload = typeof finalContent === 'string' ? { text: finalContent, ...options } : { ...finalContent, ...options };
+    const messagePayload = typeof finalContent === 'string' ? { text: finalContent, ...sendOpts } : { ...finalContent, ...sendOpts };
     const res = await this.sock.sendMessage(jid, messagePayload);
     if (res?.key?.id) {
       if (!this._botSentIds) this._botSentIds = new Set();
@@ -3804,11 +3792,106 @@ class WhatsAppBot extends EventEmitter {
     }
   }
 
-  async sendVideoFromUrl(jid, videoInfo, msgKey = null) {
+  /**
+   * Extract MP3 audio from a video URL (direct or quoted) or a WhatsApp video message.
+   * Works in both 1-on-1 chats and groups when invoked by Owner or Bot Admin.
+   */
+  async extractAndSendAudio(from, msg, query = '') {
+    const ctxInfo = msg.message?.extendedTextMessage?.contextInfo;
+    const rawQuoted = ctxInfo?.quotedMessage;
+    const quoted = rawQuoted ? (normalizeMessageContent(rawQuoted) || rawQuoted) : null;
+
+    const urlMatch =
+      (query || '').match(/https?:\/\/[^\s]+/i) ||
+      (quoted ? (quoted.conversation || quoted.extendedTextMessage?.text || quoted.imageMessage?.caption || quoted.videoMessage?.caption || quoted.documentMessage?.caption || '').match(/https?:\/\/[^\s]+/i) : null);
+
+    if (urlMatch) {
+      try {
+        try { await this.sock.sendMessage(from, { react: { text: '🎵', key: msg.key } }); } catch (e) {}
+        await this.sendPresence(from, 'recording');
+        const audioData = await downloadAudio(urlMatch[0]);
+        const safeName = `${(audioData.title || 'Audio').replace(/[^a-zA-Z0-9_-]/g, '_')}.mp3`;
+        try {
+          await this.sendMessage(from, {
+            audio: { url: audioData.audioUrl },
+            mimetype: audioData.mimetype || 'audio/mpeg',
+            fileName: safeName,
+            ptt: false
+          }, { quoted: msg, allowGroup: true });
+        } catch (streamErr) {
+          const resp = await fetch(audioData.audioUrl, {
+            headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
+            signal: AbortSignal.timeout(60000)
+          });
+          if (!resp.ok) throw streamErr;
+          const buf = Buffer.from(await resp.arrayBuffer());
+          await this.sendMessage(from, {
+            audio: buf,
+            mimetype: audioData.mimetype || 'audio/mpeg',
+            fileName: safeName,
+            ptt: false
+          }, { quoted: msg, allowGroup: true });
+        }
+      } catch (err) {
+        await this.sendMessage(from, `❌ MP3 extract nahi ho saki: ${err.message}`, { allowGroup: true });
+      }
+      return;
+    }
+
+    // Check if owner/admin replied to a WhatsApp video or attached a video with caption
+    let targetVideoMsg = null;
+    if (quoted?.videoMessage) {
+      targetVideoMsg = {
+        key: {
+          remoteJid: from,
+          id: ctxInfo.stanzaId,
+          participant: ctxInfo.participant
+        },
+        message: { videoMessage: quoted.videoMessage }
+      };
+    } else if (msg.message?.videoMessage) {
+      targetVideoMsg = msg;
+    }
+
+    if (targetVideoMsg) {
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'awax-mp3-'));
+      const inPath = path.join(tmpDir, 'input.mp4');
+      const outPath = path.join(tmpDir, 'output.mp3');
+      try {
+        try { await this.sock.sendMessage(from, { react: { text: '🎵', key: msg.key } }); } catch (e) {}
+        await this.sendPresence(from, 'recording');
+        const videoBuf = await downloadMediaMessage(targetVideoMsg, 'buffer', {});
+        fs.writeFileSync(inPath, videoBuf);
+        await execFileAsync('ffmpeg', ['-y', '-v', 'error', '-i', inPath, '-vn', '-c:a', 'libmp3lame', '-q:a', '2', outPath], { timeout: 90000 });
+        const mp3Buf = fs.readFileSync(outPath);
+        await this.sendMessage(from, {
+          audio: mp3Buf,
+          mimetype: 'audio/mpeg',
+          fileName: 'converted_audio.mp3',
+          ptt: false
+        }, { quoted: msg, allowGroup: true });
+      } catch (err) {
+        await this.sendMessage(from, `❌ Video se MP3 convert nahi ho saki: ${err.message}`, { allowGroup: true });
+      } finally {
+        try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (e) {}
+      }
+      return;
+    }
+
+    await this.sendMessage(
+      from,
+      `🎵 *Video / Link se MP3*\n\n• Kisi link ke saath likhein: *.mp3 https://youtu.be/...*\n• Ya kisi video / link par reply karke *.mp3* ya *.audio* likhein!`,
+      { allowGroup: true }
+    );
+  }
+
+  async sendVideoFromUrl(jid, videoInfo, msgKey = null, options = {}) {
     if (!this.sock) throw new Error('WhatsApp bot is not connected');
 
+    const allowGroup = !!(options?.allowGroup || videoInfo?.allowGroup);
+    const sendOpts = allowGroup ? { allowGroup: true } : {};
     const config = Store.getConfig();
-    if (jid && jid.endsWith('@g.us') && config.features?.groupPosting === false) {
+    if (jid && jid.endsWith('@g.us') && config.features?.groupPosting === false && !allowGroup) {
       return null;
     }
 
@@ -3817,7 +3900,7 @@ class WhatsAppBot extends EventEmitter {
       if (msgKey) {
         try { await this.sock.sendMessage(jid, { react: { text: '❌', key: msgKey } }); } catch (e) {}
       }
-      return await this.sendMessage(jid, `❌ Video download link unavailable or expired.`);
+      return await this.sendMessage(jid, `❌ Video download link unavailable or expired.`, sendOpts);
     }
 
     const cleanTitle = (title || 'Video')
@@ -4020,7 +4103,7 @@ class WhatsAppBot extends EventEmitter {
         sentMessage = await this.sendMessage(jid, {
           image: sendImgBuf,
           caption: imageCaption
-        });
+        }, sendOpts);
         if (msgKey) {
           try { await this.sock.sendMessage(jid, { react: { text: '📸', key: msgKey } }); } catch (e) {}
         }
@@ -4047,7 +4130,7 @@ class WhatsAppBot extends EventEmitter {
           sentMessage = await this.sendMessage(jid, {
             video: buf,
             ...mediaOptions
-          });
+          }, sendOpts);
         } catch (err) {
           console.warn('Native videoMessage delivery failed, falling back to documentMessage:', err.message);
           sentMessage = await this.sendMessage(jid, {
@@ -4055,7 +4138,7 @@ class WhatsAppBot extends EventEmitter {
             mimetype: 'video/mp4',
             fileName: `${cleanTitle.replace(/[^a-zA-Z0-9_-]/g, '_')}.mp4`,
             caption
-          });
+          }, sendOpts);
         }
       } else if (buf.length <= 95 * 1024 * 1024) {
         sentMessage = await this.sendMessage(jid, {
@@ -4063,11 +4146,12 @@ class WhatsAppBot extends EventEmitter {
           mimetype: 'video/mp4',
           fileName: `${cleanTitle.replace(/[^a-zA-Z0-9_-]/g, '_')}.mp4`,
           caption
-        });
+        }, sendOpts);
       } else {
         return await this.sendMessage(
           jid,
-          `⚠️ Video file is too large (${(buf.length / (1024 * 1024)).toFixed(1)}MB). WhatsApp maximum file size is 95MB.`
+          `⚠️ Video file is too large (${(buf.length / (1024 * 1024)).toFixed(1)}MB). WhatsApp maximum file size is 95MB.`,
+          sendOpts
         );
       }
 
@@ -4090,7 +4174,7 @@ class WhatsAppBot extends EventEmitter {
         sentMessage = await this.sendMessage(jid, {
           video: { url: videoUrl },
           ...mediaOptions
-        });
+        }, sendOpts);
       } catch (videoErr) {
         console.warn('[DOWNLOAD] Direct video URL streaming failed, trying document:', videoErr.message);
         try {
@@ -4099,7 +4183,7 @@ class WhatsAppBot extends EventEmitter {
             mimetype: 'video/mp4',
             fileName: `${cleanTitle.replace(/[^a-zA-Z0-9_-]/g, '_')}.mp4`,
             caption
-          });
+          }, sendOpts);
         } catch (docErr) {
           console.error('[DOWNLOAD] Both Baileys direct URL streaming attempts failed:', docErr.message);
         }
@@ -4123,7 +4207,8 @@ class WhatsAppBot extends EventEmitter {
 
     return await this.sendMessage(
       jid,
-      `❌ Couldn't deliver the MP4 video file. The file might be private or temporarily restricted by the source platform.`
+      `❌ Couldn't deliver the MP4 video file. The file might be private or temporarily restricted by the source platform.`,
+      sendOpts
     );
   }
 
