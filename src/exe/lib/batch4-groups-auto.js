@@ -769,6 +769,7 @@ function rearmRmsgs(chatId) {
     if (k.startsWith(chatId + '|')) { clearInterval(t); rmsgsTimers.delete(k); }
   }
   const a = getA(chatId);
+  if (chatId.endsWith('@g.us')) return; // Auto recurring messages disabled in groups
   a.rmsgs.forEach((r, i) => {
     const t = setInterval(async () => {
       try { if (liveSock) await liveSock.sendMessage(chatId, { text: r.text }); }
@@ -781,31 +782,8 @@ function rearmRmsgs(chatId) {
 // re-arm persisted recurring messages at boot
 try { for (const chatId of Object.keys(A)) if (getA(chatId).rmsgs.length) rearmRmsgs(chatId); } catch { /* ignore */ }
 
-// nightmode ticker (60s)
-setInterval(async () => {
-  try {
-    if (!liveSock) return;
-    const h = karachiHour();
-    for (const [gid, raw] of Object.entries(G)) {
-      const g = getG(gid);
-      const n = g.night;
-      if (!n || !n.on) continue;
-      const shouldClose = n.close <= n.open ? (h >= n.close && h < n.open) : (h >= n.close || h < n.open);
-      if (shouldClose === !!n.closed) continue;
-      const botAdmin = await isBotAdmin(liveSock, gid).catch(() => false);
-      if (!botAdmin) {
-        if (!n.warned) { n.warned = true; saveG(); }
-        continue;
-      }
-      try {
-        await liveSock.groupSettingUpdate(gid, shouldClose ? 'announcement' : 'not_announcement');
-        n.closed = shouldClose; n.warned = false; saveG();
-      } catch (e) { console.error('[batch4] nightmode:', e.message); }
-    }
-  } catch (e) { console.error('[batch4] nightmode tick:', e.message); }
-}, 60000).unref?.();
-
-// birthday ticker (60s; fires at 09:00 Asia/Karachi)
+// nightmode ticker disabled (no automatic group locking/unlocking)
+// birthday ticker (60s; fires at 09:00 Asia/Karachi — DMs only, never groups)
 setInterval(async () => {
   try {
     if (!liveSock) return;
@@ -813,6 +791,7 @@ setInterval(async () => {
     if (now.getHours() !== 9 || now.getMinutes() > 2) return;
     const dk = todayKey();
     for (const [chatId, raw] of Object.entries(A)) {
+      if (chatId.endsWith('@g.us')) continue;
       const a = getA(chatId);
       if (!a.bday.length || a._bdaySent === dk) continue;
       const todays = a.bday.filter(b => b.day === now.getDate() && (b.month === now.getMonth() + 1));
@@ -825,11 +804,12 @@ setInterval(async () => {
   } catch (e) { console.error('[batch4] bday tick:', e.message); }
 }, 60000).unref?.();
 
-// RSS ticker (15 min)
+// RSS ticker (15 min — DMs only, never groups)
 setInterval(async () => {
   try {
     if (!liveSock) return;
     for (const [chatId, raw] of Object.entries(A)) {
+      if (chatId.endsWith('@g.us')) continue;
       const a = getA(chatId);
       for (const feed of a.rss) {
         try {

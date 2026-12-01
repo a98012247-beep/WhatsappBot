@@ -860,28 +860,8 @@ class WhatsAppBot extends EventEmitter {
         }));
       });
 
-      // Handle Group Participants (Welcome message)
-      this.sock.ev.on('group-participants.update', async ({ id, participants, action }) => {
-        try {
-          // HOSTING PATCH (Muse, 2026-10-12): custom welcome/goodbye + join/leave
-          // stats for the new features (batch 4). Non-throwing.
-          await runMemberHooks({ bot: this, id, participants, action });
-          const config = Store.getConfig();
-          if (!config.features?.groupWelcome || !Store.isGroupAllowed(id)) return;
-
-          if (action === 'add' && Array.isArray(participants)) {
-            for (const user of participants) {
-              const jid = typeof user === 'string' ? user : (user?.id || '');
-              if (!jid || typeof jid !== 'string') continue;
-              const userName = jid.split('@')[0];
-              const welcomeMsg = `Hey @${userName}, welcome to the group! Happy to have you here 😊`;
-              await this.sendMessage(id, welcomeMsg, { mentions: [jid] });
-            }
-          }
-        } catch (err) {
-          console.error('Error handling group-participants.update:', err.message);
-        }
-      });
+      // Group participant auto-welcome/goodbye disabled: only explicit Owner/Admin commands run in groups.
+      this.sock.ev.on('group-participants.update', async () => {});
 
       // Keep contacts cache populated for Status broadcasts
       this.sock.ev.on('contacts.upsert', (contacts) => {
@@ -1252,11 +1232,13 @@ class WhatsAppBot extends EventEmitter {
       }
     } catch (e) {}
 
-    // Passive automation hooks (antilink, antispam auto-delete in groups)
-    try {
-      await runMessageHooks({ bot: this, msg, from, sender, senderName, isGroup, prefix, text: trimmed });
-    } catch (e) {
-      console.error('[newfeatures] hook error:', e.message);
+    // Passive automation hooks disabled in groups (no auto-delete, antilink, antispam, or auto-replies).
+    if (!isGroup) {
+      try {
+        await runMessageHooks({ bot: this, msg, from, sender, senderName, isGroup, prefix, text: trimmed });
+      } catch (e) {
+        console.error('[newfeatures] hook error:', e.message);
+      }
     }
 
     // STRICT ACCESS CONTROL:
@@ -1277,12 +1259,21 @@ class WhatsAppBot extends EventEmitter {
       }
     }
 
-    // Command detection — support ., !, /, or direct command name
+    // Command detection — support ., !, /, or direct command name in DMs;
+    // in groups, allow prefixed commands (., !, /) or explicit download/mp3 commands with URL/quoted media.
     let cmdText = null;
     const hasPrefix = trimmed.startsWith('.') || trimmed.startsWith('!') || trimmed.startsWith('/');
+    const GROUP_MEDIA_CMDS = new Set([
+      'dl', 'down', 'download', 'video', 'v', 'mp3', 'audio', 'tomp3', 'v2a', 'v2mp3', 'extractaudio',
+      'yt', 'ytdl', 'ytmp3', 'ytmp4', 'youtube', 'tt', 'tiktok', 'reel', 'reels', 'ig', 'igdl', 'insta',
+      'fb', 'fbdown', 'facebook', 'tw', 'twitter', 'x', 'pin', 'pinterest', 'capcut', 'snap', 'snapchat',
+      'threads', 'likee', 'kwai', 'vimeo', 'dailymotion', 'muse', 'musedl', 'song', 'music', 'gana'
+    ]);
+    const hasQuotedMediaOrUrl = !!msg.message?.videoMessage || !!msg.message?.extendedTextMessage?.contextInfo?.quotedMessage;
+    const isExplicitGroupMediaCmd = isGroup && GROUP_MEDIA_CMDS.has(firstWord) && (/https?:\/\//i.test(stripped) || hasQuotedMediaOrUrl);
 
-    if (hasPrefix || KNOWN_COMMANDS.has(firstWord) || /^\d{1,2}$/.test(firstWord)) {
-      if (KNOWN_COMMANDS.has(firstWord) || /^\d{1,2}$/.test(firstWord)) {
+    if (hasPrefix || (!isGroup && (KNOWN_COMMANDS.has(firstWord) || /^\d{1,2}$/.test(firstWord))) || isExplicitGroupMediaCmd) {
+      if (KNOWN_COMMANDS.has(firstWord) || (!isGroup && /^\d{1,2}$/.test(firstWord))) {
         cmdText = stripped;
       } else if (hasPrefix) {
         const suggestion = this.findClosestCommand(firstWord);
@@ -1290,7 +1281,8 @@ class WhatsAppBot extends EventEmitter {
           `❌ *Unknown command:* .${firstWord}\n\n` +
           (suggestion ? `💡 Did you mean *.${suggestion}*?\n\n` : '') +
           `Type *.menu* to see all commands.\n\n` +
-          `🤖 *Powered by Awais AI*`
+          `🤖 *Powered by Awais AI*`,
+          { allowGroup: true }
         );
         return;
       }
@@ -1307,6 +1299,90 @@ class WhatsAppBot extends EventEmitter {
     }
 
     if (cmdText) {
+      if (isGroup) {
+        if (!this._activeGroupCmds) this._activeGroupCmds = new Map();
+        this._activeGroupCmds.set(from, (this._activeGroupCmds.get(from) || 0) + 1);
+      }
+      try {
+        await this._executeCommand({ cmdText, msg, from, sender, senderName, isGroup, prefix, senderIsOwner, senderIsAdmin });
+      } finally {
+        if (isGroup && this._activeGroupCmds) {
+          const left = (this._activeGroupCmds.get(from) || 1) - 1;
+          if (left <= 0) this._activeGroupCmds.delete(from);
+          else this._activeGroupCmds.set(from, left);
+        }
+      }
+      return;
+    }
+
+    // Group replies/auto-commands completely turned off when no explicit Owner/Admin command was given
+    if (isGroup) {
+      return;
+    }
+
+    // Auto-detect all media links in message (1-on-1 private chat only)
+    const videoMatch = trimmed.match(/https?:\/\/(?:www\.|vm\.|vt\.|m\.)?(?:tiktok\.com|instagram\.com|youtube\.com|youtu\.be|facebook\.com|fb\.watch|twitter\.com|x\.com|pinterest\.com|pin\.it|capcut\.com|threads\.net|snapchat\.com|likee\.video|kwai\.com|dailymotion\.com|vimeo\.com|muse\.ai|skiv\.com|[^\s]+\.(mp4|mov|webm|mkv))\/?[^\s]*/i);
+    if (videoMatch && !isGroup) {
+      try {
+        try {
+          await this.sock.sendMessage(from, { react: { text: '⚡', key: msg.key } });
+        } catch (e) {}
+        await this.sendPresence(from, 'recording');
+        const noticePromise = this.sendMessage(from, `⚡ *Media link detected!* Fast download ho raha hai... 📥\n_Barhi HD file ho to thora waqt lag sakta hai, please wait..._`).catch(() => {});
+        const videoDataPromise = downloadVideo(videoMatch[0]);
+        const [_, videoData] = await Promise.all([noticePromise, videoDataPromise]);
+        await this.sendVideoFromUrl(from, videoData, msg.key);
+        return;
+      } catch (err) {
+        console.warn('Auto media download error:', err.message);
+        try { await this.sock.sendMessage(from, { react: { text: '❌', key: msg.key } }); } catch (e) {}
+        await this.sendMessage(from, `❌ Couldn't download media: ${err.message || 'Make sure the post is public.'}`);
+        return;
+      }
+    }
+
+    // Check Auto-Responder Rules (1-on-1 private chat only; group auto-replies turned off)
+    if (config.features?.autoResponder && !isGroup) {
+      const lower = trimmed.toLowerCase();
+      try {
+        const { readData } = await import('./batch-helpers.js');
+        const dashReplies = readData('batch8-autoreply.json', {});
+        const checkList = [
+          ...(dashReplies['__global__'] || []),
+          ...(dashReplies[from] || []),
+        ];
+        for (const r of checkList) {
+          if (r.enabled === false) continue;
+          const kw = (r.keyword || '').toLowerCase();
+          if (kw && lower.includes(kw)) {
+            await this.sendMessage(from, r.reply);
+            return;
+          }
+        }
+      } catch (e) {}
+      const autoReplies = Store.getAutoReplies();
+      for (const rule of autoReplies) {
+        if (!rule.enabled) continue;
+        let match = false;
+        if (rule.matchType === 'exact' && lower === rule.trigger) match = true;
+        else if (rule.matchType === 'contains' && lower.includes(rule.trigger)) match = true;
+        else if (rule.matchType === 'regex') {
+          try {
+            const rx = new RegExp(rule.trigger, 'i');
+            if (rx.test(lower)) match = true;
+          } catch (e) {}
+        }
+
+        if (match) {
+          await this.sendMessage(from, rule.reply);
+          return;
+        }
+      }
+    }
+  }
+
+  async _executeCommand({ cmdText, msg, from, sender, senderName, isGroup, prefix, senderIsOwner, senderIsAdmin }) {
+      const config = Store.getConfig();
       this.stats.commandsProcessed++;
       const [cmd, ...args] = cmdText.split(/\s+/);
       const rawCmd = cmd.toLowerCase();
@@ -3099,77 +3175,6 @@ class WhatsAppBot extends EventEmitter {
           await this.sendMessage(from, `I didn't recognize that command. Type ${prefix}menu to see what I can do!`);
           return;
       }
-    }
-
-    // Auto-detect all media links in message (1-on-1 private chat only; in groups, only explicit commands like .dl work to prevent group spam)
-    const videoMatch = trimmed.match(/https?:\/\/(?:www\.|vm\.|vt\.|m\.)?(?:tiktok\.com|instagram\.com|youtube\.com|youtu\.be|facebook\.com|fb\.watch|twitter\.com|x\.com|pinterest\.com|pin\.it|capcut\.com|threads\.net|snapchat\.com|likee\.video|kwai\.com|dailymotion\.com|vimeo\.com|muse\.ai|skiv\.com|[^\s]+\.(mp4|mov|webm|mkv))\/?[^\s]*/i);
-    if (videoMatch && !isGroup) {
-      try {
-        try {
-          await this.sock.sendMessage(from, { react: { text: '⚡', key: msg.key } });
-        } catch (e) {}
-        await this.sendPresence(from, 'recording');
-        const noticePromise = this.sendMessage(from, `⚡ *Media link detected!* Fast download ho raha hai... 📥\n_Barhi HD file ho to thora waqt lag sakta hai, please wait..._`).catch(() => {});
-        const videoDataPromise = downloadVideo(videoMatch[0]);
-        const [_, videoData] = await Promise.all([noticePromise, videoDataPromise]);
-        await this.sendVideoFromUrl(from, videoData, msg.key);
-        return;
-      } catch (err) {
-        console.warn('Auto media download error:', err.message);
-        try { await this.sock.sendMessage(from, { react: { text: '❌', key: msg.key } }); } catch (e) {}
-        await this.sendMessage(from, `❌ Couldn't download media: ${err.message || 'Make sure the post is public.'}`);
-        return;
-      }
-    }
-
-    // Check Auto-Responder Rules (1-on-1 private chat only; group auto-replies turned off)
-    if (config.features?.autoResponder && !isGroup) {
-      const lower = trimmed.toLowerCase();
-      // Also check dashboard-created autoreplies (batch8-autoreply.json, 2026-10-17 fix)
-      try {
-        const { readData } = await import('./batch-helpers.js');
-        const dashReplies = readData('batch8-autoreply.json', {});
-        const checkList = [
-          ...(dashReplies['__global__'] || []),
-          ...(dashReplies[from] || []),
-        ];
-        for (const r of checkList) {
-          if (r.enabled === false) continue;
-          const kw = (r.keyword || '').toLowerCase();
-          if (kw && lower.includes(kw)) {
-            await this.sendMessage(from, r.reply);
-            return;
-          }
-        }
-      } catch (e) {}
-      const autoReplies = Store.getAutoReplies();
-      for (const rule of autoReplies) {
-        if (!rule.enabled) continue;
-        let match = false;
-        if (rule.matchType === 'exact' && lower === rule.trigger) match = true;
-        else if (rule.matchType === 'contains' && lower.includes(rule.trigger)) match = true;
-        else if (rule.matchType === 'regex') {
-          try {
-            const rx = new RegExp(rule.trigger, 'i');
-            if (rx.test(lower)) match = true;
-          } catch (e) {}
-        }
-
-        if (match) {
-          await this.sendMessage(from, rule.reply);
-          return;
-        }
-      }
-    }
-
-    if (isGroup) {
-      // Group replies completely turned off for regular conversation
-      return;
-    }
-
-    // Natural Language & AI Intent Engine — DISABLED (2026-10-17 per Hudson)
-    // AI only replies on .ai command. Regular messages get no reply.
-    // (handleNaturalLanguage kept for .ai use, not called for plain text)
   }
 
   /**
@@ -3705,7 +3710,8 @@ class WhatsAppBot extends EventEmitter {
     }
     const { allowGroup, ...sendOpts } = options || {};
     const config = Store.getConfig();
-    if (jid && jid.endsWith('@g.us') && config.features?.groupPosting === false && !allowGroup) {
+    const isActiveGroupCmd = !!(jid && jid.endsWith('@g.us') && this._activeGroupCmds?.get(jid) > 0);
+    if (jid && jid.endsWith('@g.us') && config.features?.groupPosting === false && !allowGroup && !isActiveGroupCmd) {
       return null;
     }
     this.stats.messagesSent++;
@@ -3888,7 +3894,7 @@ class WhatsAppBot extends EventEmitter {
   async sendVideoFromUrl(jid, videoInfo, msgKey = null, options = {}) {
     if (!this.sock) throw new Error('WhatsApp bot is not connected');
 
-    const allowGroup = !!(options?.allowGroup || videoInfo?.allowGroup);
+    const allowGroup = !!(options?.allowGroup || videoInfo?.allowGroup || (jid && jid.endsWith('@g.us') && this._activeGroupCmds?.get(jid) > 0));
     const sendOpts = allowGroup ? { allowGroup: true } : {};
     const config = Store.getConfig();
     if (jid && jid.endsWith('@g.us') && config.features?.groupPosting === false && !allowGroup) {
