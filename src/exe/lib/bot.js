@@ -885,7 +885,7 @@ class WhatsAppBot extends EventEmitter {
       this._silentOutput.push({ to: from, text: `[Voice Note]: ${String(text || '').slice(0, 500)}` });
       return { silent: true };
     }
-    const speechBuffer = await textToSpeech(text, 'aura-2-luna-en');
+    const speechBuffer = await textToSpeech(text, 'aura-2-thalia-en');
     const outMime = getAudioMimeType(speechBuffer);
     const isOgg = outMime.startsWith('audio/ogg');
     this.stats.messagesSent++;
@@ -968,11 +968,11 @@ class WhatsAppBot extends EventEmitter {
     // 2. Think & formulate natural conversational spoken reply (low-latency, human tone)
     this.stats.aiQueries++;
     const voiceSystemPrompt =
-      `You are replying to a friend in a casual WhatsApp voice note (the user's voice note may have been in Urdu, Roman Urdu, or English). ` +
-      `Speak in warm, natural, everyday English with contractions (like I'm, you'll, it's, sure thing). ` +
-      `Answer their question or chat directly like a real person — never read out bullet points, emojis, slashes, markdown, or robot-like feature lists unless they ask what you can do. ` +
-      `If they ask about the bot, refer to yourself naturally as Awais Bot and mention only what's relevant (like downloading videos, finding songs, or managing groups). ` +
-      `Keep it super short and natural to say out loud: 1 to 2 conversational sentences, under 35 words. ` +
+      `You are replying to a friend in a WhatsApp voice note (the user's voice note may have been in Urdu, Roman Urdu, or English). ` +
+      `Speak in simple, crystal-clear, easy-to-understand English — avoid slang, idioms, or unusual words, and avoid fast slurred phrasing. ` +
+      `Answer their question directly in a warm, polite tone. Never read out bullet points, emojis, slashes, or markdown. ` +
+      `If they ask about the bot, refer to yourself simply as Awais Bot and mention only what is relevant. ` +
+      `Keep it short and clear to hear: 1 to 2 simple sentences, under 30 words. ` +
       `What they said: "${transcript}"`;
 
     let aiReply = '';

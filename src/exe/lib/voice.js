@@ -155,7 +155,7 @@ async function transcribeGroq(audioBuffer, mimeType, apiKey) {
 // Small in-memory LRU cache for repeated short TTS replies (instant 0ms response)
 const ttsCache = new Map();
 const TTS_CACHE_MAX = 40;
-export const DEFAULT_TTS_VOICE = 'aura-2-luna-en';
+export const DEFAULT_TTS_VOICE = 'aura-2-thalia-en';
 
 function prepareSpokenText(raw) {
   return String(raw || '')
