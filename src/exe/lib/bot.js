@@ -6,6 +6,7 @@ import makeWASocket, {
   DisconnectReason,
   useMultiFileAuthState,
   fetchLatestBaileysVersion,
+  fetchLatestWaWebVersion,
   downloadMediaMessage,
   downloadContentFromMessage,
   Browsers
@@ -465,15 +466,24 @@ class WhatsAppBot extends EventEmitter {
       this.emit('status', { status: this.status });
 
       const { state, saveCreds } = await useMultiFileAuthState(SESSION_DIR);
-      let version = [2, 3000, 1015901307];
+      let version = [2, 3000, 1056633114];
       try {
-        const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000));
-        const v = await Promise.race([fetchLatestBaileysVersion(), timeoutPromise]);
-        if (v && v.version) {
+        const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 5000));
+        // fetchLatestWaWebVersion queries web.whatsapp.com/sw.js live so WhatsApp doesn't reject outdated versions with 405
+        const v = await Promise.race([fetchLatestWaWebVersion(), timeoutPromise]);
+        if (v && Array.isArray(v.version) && v.version.length === 3) {
           version = v.version;
         }
       } catch (err) {
-        // Fallback default version without hanging
+        try {
+          const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000));
+          const v = await Promise.race([fetchLatestBaileysVersion(), timeoutPromise]);
+          if (v && Array.isArray(v.version) && v.version.length === 3) {
+            version = v.version;
+          }
+        } catch (err2) {
+          // Fallback default version without hanging
+        }
       }
 
       console.log(`📡 Connecting to WhatsApp Web via Baileys v${version.join('.')}...`);
