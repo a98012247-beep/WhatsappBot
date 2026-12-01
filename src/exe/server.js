@@ -10,7 +10,7 @@ import { Store } from './lib/store.js';
 import { botInstance } from './lib/bot.js';
 import { downloadVideo } from './lib/downloader.js';
 
-dotenv.config();
+dotenv.config({ override: true });
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

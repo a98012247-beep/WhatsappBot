@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-dotenv.config();
+dotenv.config({ override: true });
 
 const DEFAULT_DEEPGRAM_KEY = '3c27bbb843145baaa48fc9b653d97243b36f3fdc';
 

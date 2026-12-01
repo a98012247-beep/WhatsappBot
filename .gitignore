@@ -4,3 +4,4 @@ session/
 tunnel/
 data/*.json
 !data/.gitkeep
+.env
