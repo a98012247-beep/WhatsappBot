@@ -134,29 +134,40 @@ export async function callGroq(messages, { timeoutMs = 12000, maxTokens = 400 } 
   }
 }
 
-function getModels(configured) {
-  // Hudson's order (2026-10-12): Gemini 3.x only — 3.6 primary, 3.7 fallback.
+function getModels(configured, { fast = false } = {}) {
+  if (fast) {
+    return [
+      'gemini-3.1-flash-lite',
+      'gemini-3.5-flash-lite',
+      'gemini-flash-lite-latest',
+      configured && configured.includes('3.') ? configured : 'gemini-3.6-flash'
+    ].filter((v, i, a) => a.indexOf(v) === i);
+  }
   return [
     configured && configured.includes('3.') ? configured : 'gemini-3.6-flash',
-    'gemini-3.6-flash',
-    'gemini-3.7-flash'
+    'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
+    'gemini-flash-lite-latest',
+    'gemini-3.7-flash',
+    'gemini-3.8-flash'
   ].filter((v, i, a) => a.indexOf(v) === i);
 }
 
 /**
- * POST to Gemini with automatic key rotation + cooldown fallback.
+ * POST to Gemini with automatic key rotation + model-level fallback on 5xx/timeout/404.
  * @returns { data, keyIdx, keyCount, model }
  * @throws Error('NO_API_KEY') | Error('GEMINI_HTTP_<status>'|'GEMINI_NETWORK') with .detail
  */
-export async function callGemini(path, payload, { timeoutMs = 12000 } = {}) {
+export async function callGemini(path, payload, { timeoutMs = 12000, fast = false } = {}) {
   const config = Store.getConfig();
   const keys = getApiKeys();
   if (!keys.length) throw new Error('NO_API_KEY');
-  const models = getModels(config.ai?.model);
+  const models = getModels(config.ai?.model, { fast });
   let lastError = null;
 
   for (const keyIdx of pickKeyOrder(keys)) {
     const key = keys[keyIdx];
+    let keyQuotaBlocked = false;
     for (const m of models) {
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}${path}?key=${key}`;
@@ -174,14 +185,25 @@ export async function callGemini(path, payload, { timeoutMs = 12000 } = {}) {
         const errText = await res.text().catch(() => '');
         console.warn(`[gemini] key#${keyIdx + 1}/${keys.length} (${key.slice(0, 8)}...) [${m}] HTTP ${res.status}`);
         lastError = { status: res.status, text: errText };
-        if (res.status === 429 || res.status === 403) { coolDown(key); break; } // quota/rate-limit -> next key
-        if (res.status >= 500 && res.status < 600) { coolDown(key, TRANSIENT_COOLDOWN_MS); break; } // transient server error -> next key, short rest
-        break; // 400/401/404/network-shape -> next key, next model list
+        if (res.status === 401 || res.status === 403 || errText.includes('API_KEY_INVALID')) {
+          if (res.status === 403) coolDown(key);
+          break; // auth/permission error -> try next key
+        }
+        if (res.status === 429) {
+          keyQuotaBlocked = true;
+          continue; // 429 can be per-model RPM -> try next fallback model on same key
+        }
+        keyQuotaBlocked = false;
+        // 5xx (503 high demand), 404, or model-specific 400 -> try next model in fallback chain!
+        continue;
       } catch (err) {
+        keyQuotaBlocked = false;
+        console.warn(`[gemini] key#${keyIdx + 1}/${keys.length} [${m}] network/timeout:`, err.message || err);
         lastError = { status: 0, text: err.message || String(err) };
-        break; // network/timeout -> next key
+        continue; // network/timeout on this model -> try next fallback model!
       }
     }
+    if (keyQuotaBlocked) coolDown(key);
   }
   const e = new Error(lastError && lastError.status ? `GEMINI_HTTP_${lastError.status}` : 'GEMINI_NETWORK');
   e.detail = lastError;
@@ -283,12 +305,12 @@ export async function askAI(prompt, opts = {}) {
   try {
     let res;
     try {
-      res = await callGemini(':generateContent', payload, { timeoutMs: isFast ? 8000 : 12000 });
+      res = await callGemini(':generateContent', payload, { timeoutMs: isFast ? 9000 : 14000, fast: isFast });
     } catch (firstErr) {
       // Fallback cleanly if selected model rejects thinkingConfig
       if (isFast && firstErr?.detail?.status === 400 && payload.generationConfig.thinkingConfig) {
         delete payload.generationConfig.thinkingConfig;
-        res = await callGemini(':generateContent', payload, { timeoutMs: 8000 });
+        res = await callGemini(':generateContent', payload, { timeoutMs: 9000, fast: true });
       } else {
         throw firstErr;
       }
@@ -296,8 +318,10 @@ export async function askAI(prompt, opts = {}) {
     const { data } = res;
     let candidate = data.candidates?.[0]?.content?.parts?.[0]?.text;
     if (candidate) return finish(candidate);
+    if (opts.throwOnError) throw new Error('EMPTY_AI_RESPONSE');
     return finish("Couldn't generate a reply right now. Please try again.");
   } catch (e) {
+    if (opts.throwOnError) throw e;
     if (e.message === 'NO_API_KEY') {
       return finish(`Hi ${senderName}! I'm in demo mode because no Gemini API key is configured.`);
     }
@@ -313,7 +337,7 @@ export async function askAI(prompt, opts = {}) {
           return finish(`Sorry, the AI is busy right now. Please try again in a moment! 🤖`);
         }
       } catch (_) {}
-      return finish(`Couldn't reach AI service (HTTP ${lastError.status}). Please try again later.`);
+      return finish(`Sorry, the AI took too long to respond. Please try again in a moment!`);
     }
     return finish("Oops, something went wrong. Please try again in a moment!");
   }

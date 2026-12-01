@@ -6,7 +6,7 @@
     "enabled": true,
     "provider": "gemini",
     "apiKey": "",
-    "model": "gemini-3.6-flash",
+    "model": "gemini-3.5-flash-lite",
     "systemPrompt": "You are AwaisxBot — a warm, friendly, and witty assistant on WhatsApp. Reply in clear, natural English. Keep replies short, helpful, and conversational without sounding robotic.",
     "autoReplyAllMessages": false
   },

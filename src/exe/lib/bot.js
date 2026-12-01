@@ -984,7 +984,8 @@ class WhatsAppBot extends EventEmitter {
         model: config.ai?.model,
         senderName,
         fast: true,
-        maxTokens: 160
+        maxTokens: 160,
+        throwOnError: true
       });
     } catch (aiErr) {
       aiReply = `Hey, I caught that! Just let me know what you need, like a video link or a quick question, and I'll sort it out for you.`;
