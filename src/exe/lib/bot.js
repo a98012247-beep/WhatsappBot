@@ -506,6 +506,7 @@ class WhatsAppBot extends EventEmitter {
         agent: __wsAgent, // HOSTING PATCH: egress proxy for the WA WebSocket
         browser: Browsers ? Browsers.windows('Desktop') : ['Windows', 'Chrome', '122.0.0.0'],
         syncFullHistory: false,
+        shouldSyncHistoryMessage: () => false,
         connectTimeoutMs: 60000,
         defaultQueryTimeoutMs: 60000,
         keepAliveIntervalMs: 25000,
@@ -515,7 +516,17 @@ class WhatsAppBot extends EventEmitter {
       this.sock.ev.on('creds.update', saveCreds);
 
       this.sock.ev.on('connection.update', async (update) => {
-        const { connection, lastDisconnect, qr } = update;
+        const { connection, lastDisconnect, qr, receivedPendingNotifications } = update;
+        this._debugUpserts = this._debugUpserts || [];
+        this._debugUpserts.unshift({
+          kind: 'conn_update',
+          at: new Date().toISOString(),
+          connection,
+          receivedPendingNotifications,
+          hasQr: !!qr,
+          err: lastDisconnect?.error?.message
+        });
+        if (this._debugUpserts.length > 100) this._debugUpserts.length = 100;
 
         if (qr) {
           try {
@@ -580,13 +591,116 @@ class WhatsAppBot extends EventEmitter {
         }
       });
 
+      if (!this._debugUpserts) this._debugUpserts = [];
+      let offlineFinished = false;
+      let offlineBatchTimer = null;
+      try {
+        this.sock.ws?.on?.('CB:ib,,offline_preview', (node) => {
+          offlineFinished = false;
+          const previewAttrs = node?.content?.[0]?.attrs || node?.attrs || {};
+          const totalOffline = parseInt(previewAttrs.count || '0', 10);
+          if (offlineBatchTimer) clearInterval(offlineBatchTimer);
+          if (totalOffline > 100) {
+            let attempts = 0;
+            // Baileys only requests offline_batch count=100 once; keep pumping remaining batches until CB:ib,,offline arrives
+            offlineBatchTimer = setInterval(async () => {
+              attempts++;
+              if (offlineFinished || attempts > 12 || !this.sock?.ws?.isOpen) {
+                clearInterval(offlineBatchTimer);
+                offlineBatchTimer = null;
+                return;
+              }
+              try {
+                await this.sock.sendNode({
+                  tag: 'ib',
+                  attrs: {},
+                  content: [{ tag: 'offline_batch', attrs: { count: '500' } }]
+                });
+              } catch (e) {}
+            }, 2500);
+          }
+        });
+        this.sock.ws?.on?.('CB:ib,,offline', () => {
+          offlineFinished = true;
+          if (offlineBatchTimer) {
+            clearInterval(offlineBatchTimer);
+            offlineBatchTimer = null;
+          }
+        });
+        this.sock.ws?.on?.('CB:ib', (node) => {
+          const childTags = Array.isArray(node?.content) ? node.content.map(c => c?.tag) : [];
+          this._debugUpserts.unshift({
+            kind: 'ws_CB_ib',
+            at: new Date().toISOString(),
+            tags: childTags,
+            attrs: node?.content?.[0]?.attrs || node?.attrs
+          });
+          if (this._debugUpserts.length > 100) this._debugUpserts.length = 100;
+        });
+        this.sock.ws?.on?.('CB:message', (node) => {
+          this._debugUpserts.unshift({
+            kind: 'ws_CB_message',
+            at: new Date().toISOString(),
+            from: node?.attrs?.from,
+            type: node?.attrs?.type,
+            offline: node?.attrs?.offline,
+            participant: node?.attrs?.participant,
+            id: node?.attrs?.id
+          });
+          if (this._debugUpserts.length > 100) this._debugUpserts.length = 100;
+        });
+      } catch (e) {}
+
       // Handle Incoming Messages (Non-blocking concurrent execution)
       this.sock.ev.on('messages.upsert', async ({ messages, type }) => {
-        if (type !== 'notify' || !Array.isArray(messages)) return;
+        if (!Array.isArray(messages)) return;
+        for (const m of messages) {
+          this._debugUpserts.unshift({
+            kind: 'messages_upsert',
+            at: new Date().toISOString(),
+            upsertType: type,
+            remoteJid: m?.key?.remoteJid,
+            remoteJidAlt: m?.key?.remoteJidAlt,
+            participant: m?.key?.participant,
+            participantAlt: m?.key?.participantAlt,
+            fromMe: !!m?.key?.fromMe,
+            hasMessage: !!m?.message,
+            msgKeys: m?.message ? Object.keys(m.message) : [],
+            stubType: m?.messageStubType,
+            stubParams: m?.messageStubParameters,
+            ts: Number(m?.messageTimestamp || 0)
+          });
+        }
+        if (this._debugUpserts.length > 100) this._debugUpserts.length = 100;
+
+        // Allow 'notify' AND fresh 'append' messages (< 60s old, e.g. arriving right on reconnect)
+        const nowSec = Math.floor(Date.now() / 1000);
+        const toProcess = type === 'notify'
+          ? messages
+          : (type === 'append'
+              ? messages.filter(m => {
+                  const ts = Number(m?.messageTimestamp || 0);
+                  return ts > 0 && (nowSec - ts) <= 60 && !m?.message?.protocolMessage;
+                })
+              : []);
+        if (toProcess.length === 0) return;
+
+        if (!this._processedMsgIds) this._processedMsgIds = new Set();
 
         // Process messages concurrently so heavy tasks never block incoming messages
-        await Promise.all(messages.map(async (msg) => {
+        await Promise.all(toProcess.map(async (msg) => {
           try {
+            const msgId = msg?.key?.id;
+            if (msgId) {
+              if (this._botSentIds?.has(msgId) || this._sentMessageStore?.has(msgId)) return;
+              if (this._processedMsgIds.has(msgId)) return;
+              this._processedMsgIds.add(msgId);
+              if (this._processedMsgIds.size > 1000) {
+                const firstId = this._processedMsgIds.values().next().value;
+                this._processedMsgIds.delete(firstId);
+              }
+            }
+
             if (!msg.message) {
               if (msg.messageStubType === WAMessageStubType?.CIPHERTEXT) {
                 console.warn(`[MSG-DECRYPT] Failed to decrypt message from ${msg.key?.remoteJid} (${msg.messageStubParameters?.[0] || 'CIPHERTEXT'})`);
@@ -630,7 +744,11 @@ class WhatsAppBot extends EventEmitter {
             // Allow owner's self-messages (fromMe) but skip bot's own responses to avoid loops
             // Bot responses contain "Powered by Awais AI" footer; owner commands don't (2026-10-17 per Hudson)
             if (msg.key.fromMe) {
-              if (extractedText.includes('Powered by Awais AI')) return;
+              if (
+                extractedText.includes('Powered by Awais AI') ||
+                extractedText.includes('Downloaded via AwaxBot') ||
+                extractedText.includes('Media link detected!')
+              ) return;
               // Also skip non-text messages from self (media, etc.) to be safe
               if (!extractedText.trim()) return;
               console.log(`[fromMe] Processing owner command: "${extractedText.slice(0, 50)}"`);
@@ -3612,12 +3730,20 @@ class WhatsAppBot extends EventEmitter {
     }
     const messagePayload = typeof finalContent === 'string' ? { text: finalContent, ...options } : { ...finalContent, ...options };
     const res = await this.sock.sendMessage(jid, messagePayload);
-    if (res?.key?.id && res?.message) {
-      if (!this._sentMessageStore) this._sentMessageStore = new Map();
-      this._sentMessageStore.set(res.key.id, res.message);
-      if (this._sentMessageStore.size > 500) {
-        const oldestKey = this._sentMessageStore.keys().next().value;
-        this._sentMessageStore.delete(oldestKey);
+    if (res?.key?.id) {
+      if (!this._botSentIds) this._botSentIds = new Set();
+      this._botSentIds.add(res.key.id);
+      if (this._botSentIds.size > 1000) {
+        const firstSent = this._botSentIds.values().next().value;
+        this._botSentIds.delete(firstSent);
+      }
+      if (res?.message) {
+        if (!this._sentMessageStore) this._sentMessageStore = new Map();
+        this._sentMessageStore.set(res.key.id, res.message);
+        if (this._sentMessageStore.size > 500) {
+          const oldestKey = this._sentMessageStore.keys().next().value;
+          this._sentMessageStore.delete(oldestKey);
+        }
       }
     }
 

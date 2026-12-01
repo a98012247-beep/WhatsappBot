@@ -908,6 +908,26 @@ app.get('/api/logs', (req, res) => {
   res.json(Store.getRecentLogs());
 });
 
+app.get('/api/debug/upserts', async (req, res) => {
+  let waCheck = null;
+  if (req.query.ping === '1' && botInstance.sock) {
+    try {
+      const r = await botInstance.sock.onWhatsApp('923293209581');
+      waCheck = { ok: true, wsOpen: botInstance.sock.ws?.isOpen, result: r };
+    } catch (e) {
+      waCheck = { ok: false, wsOpen: botInstance.sock.ws?.isOpen, error: e.message };
+    }
+  }
+  res.json({
+    status: botInstance.status,
+    user: botInstance.user,
+    wsOpen: botInstance.sock?.ws?.isOpen,
+    stats: botInstance.stats,
+    waCheck,
+    events: botInstance._debugUpserts || []
+  });
+});
+
 // Terminal logs: raw process log tails (bot / errors / tunnel)
 const TERMINAL_LOGS = { bot: 'out.log', errors: 'err.log', tunnel: 'tunnel.log' };
 function tailLogFile(name, n) {
