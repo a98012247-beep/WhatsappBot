@@ -3871,8 +3871,8 @@ class WhatsAppBot extends EventEmitter {
       return null;
     }
 
-    const { videoUrl, title, source, author, duration, thumbnail } = videoInfo || {};
-    if (!videoUrl) {
+    const { videoUrl, buffer: preloadedBuffer, title, source, author, duration, thumbnail } = videoInfo || {};
+    if (!videoUrl && !preloadedBuffer) {
       if (msgKey) {
         try { await this.sock.sendMessage(jid, { react: { text: '❌', key: msgKey } }); } catch (e) {}
       }
@@ -3893,41 +3893,43 @@ class WhatsAppBot extends EventEmitter {
       `\n\n_Downloaded via AwaxBot Fast Downloader_`;
 
     // Determine correct CDN referer headers to prevent 403 blocks or bandwidth throttling
+    const refUrl = videoUrl || '';
     const cdnHeaders = {
       'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
       'Accept': '*/*',
       'Accept-Language': 'en-US,en;q=0.9'
     };
-    if (/tiktok|byteoversea|ibyteimg|musical\.ly/i.test(videoUrl)) {
+    if (/tiktok|byteoversea|ibyteimg|musical\.ly/i.test(refUrl)) {
       cdnHeaders['Referer'] = 'https://www.tiktok.com/';
       cdnHeaders['Origin'] = 'https://www.tiktok.com';
       cdnHeaders['Sec-Fetch-Dest'] = 'video';
       cdnHeaders['Sec-Fetch-Mode'] = 'no-cors';
       cdnHeaders['Sec-Fetch-Site'] = 'cross-site';
-    } else if (/instagram|fbcdn|cdninstagram/i.test(videoUrl)) {
+    } else if (/instagram|fbcdn|cdninstagram/i.test(refUrl)) {
       cdnHeaders['Referer'] = 'https://www.instagram.com/';
       cdnHeaders['Origin'] = 'https://www.instagram.com';
-    } else if (/twitter|twimg|x\.com/i.test(videoUrl)) {
+    } else if (/twitter|twimg|x\.com/i.test(refUrl)) {
       cdnHeaders['Referer'] = 'https://twitter.com/';
       cdnHeaders['Origin'] = 'https://twitter.com';
-    } else if (/facebook/i.test(videoUrl)) {
+    } else if (/facebook/i.test(refUrl)) {
       cdnHeaders['Referer'] = 'https://www.facebook.com/';
       cdnHeaders['Origin'] = 'https://www.facebook.com';
-    } else if (/youtube|googlevideo/i.test(videoUrl)) {
+    } else if (/youtube|googlevideo/i.test(refUrl)) {
       cdnHeaders['Referer'] = 'https://www.youtube.com/';
       cdnHeaders['Origin'] = 'https://www.youtube.com';
-    } else if (/muse\.ai|skiv\.com/i.test(videoUrl)) {
+    } else if (/muse\.ai|skiv\.com/i.test(refUrl)) {
       cdnHeaders['Referer'] = 'https://muse.ai/';
       cdnHeaders['Origin'] = 'https://muse.ai';
-    } else if (/pinimg\.com|pinterest\./i.test(videoUrl)) {
+    } else if (/pinimg\.com|pinterest\./i.test(refUrl)) {
       cdnHeaders['Referer'] = 'https://www.pinterest.com/';
       cdnHeaders['Origin'] = 'https://www.pinterest.com';
     }
 
-    let buf = null;
+    let buf = preloadedBuffer || null;
     let thumbBuf = null;
 
-    try {
+    if (!buf && videoUrl) {
+      try {
       const fetchStart = Date.now();
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 300000); // 300s (5m) timeout for large HD files
@@ -4026,6 +4028,7 @@ class WhatsAppBot extends EventEmitter {
       console.log(`[DOWNLOAD] Fetched ${sizeMB} MB in ${fetchTime}ms (${((buf.length / (fetchTime || 1)) * 1000 / (1024 * 1024)).toFixed(1)} MB/s)`);
     } catch (err) {
       console.warn('[DOWNLOAD] Buffer fetch error:', err.message);
+    }
     }
 
     // Helper to detect if buffer is an image

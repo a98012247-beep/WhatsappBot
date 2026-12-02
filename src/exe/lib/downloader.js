@@ -2,6 +2,9 @@ import { ttdl, igdl, fbdown, twitter, youtube, pinterest, capcut, yts } from 'bt
 import rahadPkg from 'rahad-all-downloader-v2';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 
 const execFileAsync = promisify(execFile);
 const alldl = rahadPkg.alldl || rahadPkg.default?.alldl;
@@ -19,6 +22,7 @@ function getCached(url) {
 }
 
 function setCache(url, data) {
+  if (!data || data.buffer) return; // Don't retain raw multi-MB buffers in cache
   if (videoCache.size > 500) {
     const keys = Array.from(videoCache.keys()).slice(0, 50);
     keys.forEach(k => videoCache.delete(k));
@@ -40,7 +44,7 @@ async function querySingleCobalt(srv, url, platform) {
     },
     body: JSON.stringify({
       url,
-      videoQuality: '720'
+      videoQuality: '1080'
     }),
     signal: AbortSignal.timeout(3000)
   });
@@ -141,8 +145,31 @@ async function querySnapSave(url, platform = 'Facebook') {
   if (!htmlMatch) throw new Error('SnapSave innerHTML not found');
   const html = htmlMatch[1].replace(/\\\"/g, '"').replace(/\\\//g, '/').replace(/\\'/g, "'");
 
+  // Score table rows so HD/1080p/720p always beats SD/360p
+  const rowMatches = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
+  let bestUrl = null;
+  let bestScore = -1;
+  for (const [, rowHtml] of rowMatches) {
+    const linkM = rowHtml.match(/href\s*=\s*\"([^\"]+)\"/i);
+    const link = linkM?.[1];
+    if (!link || link.startsWith('#') || !(link.includes('rapidcdn.app') || link.includes('.mp4') || link.includes('fbcdn.net') || link.includes('cdninstagram.com'))) {
+      continue;
+    }
+    const rowLower = rowHtml.toLowerCase();
+    let score = 10;
+    if (/\b1080p?\b|full\s*hd/.test(rowLower)) score = 100;
+    else if (/\bhd\b|high/.test(rowLower)) score = 80;
+    else if (/\b720p?\b/.test(rowLower)) score = 70;
+    else if (/\b480p?\b/.test(rowLower)) score = 40;
+    else if (/\b360p?\b|\bsd\b/.test(rowLower)) score = 20;
+    if (score > bestScore) {
+      bestScore = score;
+      bestUrl = link;
+    }
+  }
+
   const hrefs = [...html.matchAll(/href\s*=\s*\"([^\"]+)\"/g)].map(m => m[1]);
-  const videoUrl = hrefs.find(h => (h.includes('rapidcdn.app') || h.includes('.mp4') || h.includes('fbcdn.net') || h.includes('cdninstagram.com')) && !h.startsWith('#'));
+  const videoUrl = bestUrl || hrefs.find(h => (h.includes('rapidcdn.app') || h.includes('.mp4') || h.includes('fbcdn.net') || h.includes('cdninstagram.com')) && !h.startsWith('#'));
   if (videoUrl) {
     return {
       success: true,
@@ -156,13 +183,13 @@ async function querySnapSave(url, platform = 'Facebook') {
 }
 
 /**
- * Local High-Performance yt-dlp Video Stream Resolver
+ * Local High-Performance yt-dlp Video Stream Resolver (prefers highest MP4 up to 1080p)
  */
 async function queryYtDlp(url, platform = 'Video') {
   try {
     const { stdout } = await execFileAsync('yt-dlp', [
       '-g',
-      '-f', 'b[ext=mp4]/b/best',
+      '-f', 'best[height<=1080][ext=mp4]/best[ext=mp4]/best',
       '--no-playlist',
       '--no-warnings',
       url
@@ -181,6 +208,55 @@ async function queryYtDlp(url, platform = 'Video') {
     throw new Error(`yt-dlp: ${e.message}`);
   }
   throw new Error('yt-dlp no video stream found');
+}
+
+/**
+ * Download & mux crisp HD MP4 (1080p/720p/480p H.264 + AAC) via yt-dlp + ffmpeg in a single fast pass.
+ * Automatically picks the highest resolution under WhatsApp's 64MB inline video limit.
+ */
+async function downloadYtDlpHd(url, platform = 'YouTube') {
+  const tmpId = `awax_hd_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const tmpPath = path.join(os.tmpdir(), `${tmpId}.mp4`);
+  try {
+    const fmt =
+      'bv*[height<=1080][vcodec^=avc1][filesize_approx<58M]+ba[ext=m4a]/' +
+      'bv*[height<=720][vcodec^=avc1][filesize_approx<58M]+ba[ext=m4a]/' +
+      'bv*[height<=480][vcodec^=avc1][filesize_approx<58M]+ba[ext=m4a]/' +
+      'b[height<=1080][ext=mp4]/b[ext=mp4]/b';
+
+    const { stdout } = await execFileAsync('yt-dlp', [
+      '--no-playlist',
+      '--no-warnings',
+      '--concurrent-fragments', '4',
+      '--print', 'after_move:%(title)s|||%(height)s',
+      '-f', fmt,
+      '--merge-output-format', 'mp4',
+      '--max-filesize', '90M',
+      '-o', tmpPath,
+      url
+    ], { timeout: 120000 });
+
+    if (fs.existsSync(tmpPath)) {
+      const stat = fs.statSync(tmpPath);
+      if (stat.size > 32768 && stat.size <= 95 * 1024 * 1024) {
+        const buffer = fs.readFileSync(tmpPath);
+        const metaLine = (stdout || '').trim().split('\n').pop() || '';
+        const [rawTitle, rawHeight] = metaLine.split('|||');
+        const heightLabel = rawHeight && /^\d+$/.test(rawHeight.trim()) ? `${rawHeight.trim()}p HD` : 'HD';
+        return {
+          success: true,
+          source: `${platform} (${heightLabel})`,
+          title: (rawTitle || `${platform} Video`).trim().slice(0, 100),
+          buffer,
+          videoUrl: null,
+          thumbnail: null
+        };
+      }
+    }
+    throw new Error('yt-dlp HD download produced no valid file');
+  } finally {
+    try { if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath); } catch {}
+  }
 }
 
 /**
@@ -219,14 +295,14 @@ function parseRahadData(res, defaultSource = 'Universal Video') {
   if (!res || !res.data) return null;
   const d = res.data;
   const dl = d.download || {};
-  // Prefer standard high-speed 720p/sd streams over bloated 80MB files
+  // Prefer highest-resolution HD streams first before falling back to SD
   const vUrl =
-    dl.no_watermark ||
-    dl.video ||
-    dl.sd ||
-    d.videoUrl ||
     dl.hd ||
+    dl.no_watermark ||
+    d.videoUrl ||
+    dl.video ||
     dl.url ||
+    dl.sd ||
     dl.watermark;
 
   if (vUrl && typeof vUrl === 'string') {
@@ -314,7 +390,7 @@ export async function downloadVideo(url) {
     result = await downloadUniversal(cleanUrl);
   }
 
-  if (result && result.videoUrl) {
+  if (result && (result.videoUrl || result.buffer)) {
     const elapsed = Date.now() - startTime;
     console.log(`[DOWNLOAD] Link resolved in ${elapsed}ms via ${result.source}`);
     setCache(cleanUrl, result);
@@ -327,38 +403,38 @@ export async function downloadVideo(url) {
 // --- FAST PARALLEL RACERS ---
 
 async function raceTikTok(url) {
+  // Prefer TikWM &hd=1 (1080p HD no-watermark) first so SD fallback mirrors don't beat it in a race
+  try {
+    const r = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}&hd=1`, { signal: AbortSignal.timeout(3500) });
+    const data = await r.json();
+    if (data.code === 0 && data.data) {
+      const v = data.data;
+      const playUrl = v.hdplay || v.play || v.wmplay;
+      if (playUrl) {
+        return {
+          success: true,
+          source: v.hdplay ? 'TikTok (TikWM HD)' : 'TikTok (TikWM)',
+          title: v.title || 'TikTok Video',
+          videoUrl: playUrl.startsWith('http') ? playUrl : `https://www.tikwm.com${playUrl}`,
+          thumbnail: v.cover,
+          author: v.author?.nickname || v.author?.unique_id || 'TikTok Creator',
+          duration: v.duration ? `${v.duration}s` : null
+        };
+      }
+    }
+  } catch {}
+
   const tasks = [];
 
-  // Engine 1: TikWM (Ultra-fast direct API, ~250ms)
-  tasks.push(
-    fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(3000) })
-      .then(r => r.json())
-      .then(data => {
-        if (data.code === 0 && data.data) {
-          const v = data.data;
-          const playUrl = v.play || v.wmplay || v.hdplay;
-          if (playUrl) {
-            return {
-              success: true,
-              source: 'TikTok (TikWM)',
-              title: v.title || 'TikTok Video',
-              videoUrl: playUrl.startsWith('http') ? playUrl : `https://www.tikwm.com${playUrl}`,
-              thumbnail: v.cover,
-              author: v.author?.nickname || v.author?.unique_id || 'TikTok Creator',
-              duration: v.duration ? `${v.duration}s` : null
-            };
-          }
-        }
-        throw new Error('TikWM empty');
-      })
-  );
+  // Fallback Engine 1: Local yt-dlp (often returns 1080p/original TikTok stream)
+  tasks.push(queryYtDlp(url, 'TikTok'));
 
   // Engine 2: Tiklydown fallback API
   tasks.push(
     fetch(`https://api.tiklydown.eu.org/api/download?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(3500) })
       .then(r => r.json())
       .then(data => {
-        const v = data.video?.noWatermark || data.video?.url || data.video?.watermark;
+        const v = data.video?.hd || data.video?.noWatermark || data.video?.url || data.video?.watermark;
         if (v) {
           return {
             success: true,
@@ -378,8 +454,8 @@ async function raceTikTok(url) {
     fetch(`https://api.siputzx.my.id/api/d/tiktok?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(3500) })
       .then(r => r.json())
       .then(data => {
-        const v = data.data?.video?.noWatermark || data.data?.video || data.data?.play || data.result?.video;
-        const vUrl = typeof v === 'string' ? v : (v?.url || v?.no_watermark);
+        const v = data.data?.video?.hd || data.data?.hd || data.data?.video?.noWatermark || data.data?.video || data.data?.play || data.result?.video;
+        const vUrl = typeof v === 'string' ? v : (v?.hd || v?.url || v?.no_watermark);
         if (vUrl) {
           return {
             success: true,
@@ -414,8 +490,8 @@ async function raceTikTok(url) {
   tasks.push(
     Promise.race([
       ttdl(url).then(data => {
-        if (data.status && data.video && data.video.length > 0) {
-          const vUrl = Array.isArray(data.video) ? data.video[0] : data.video;
+        if (data.status && (data.hd || (data.video && data.video.length > 0))) {
+          const vUrl = data.hd || (Array.isArray(data.video) ? (data.video.find(u => /hd|1080|720/i.test(u)) || data.video[0]) : data.video);
           return {
             success: true,
             source: 'TikTok (ttdl)',
@@ -604,7 +680,7 @@ async function raceTwitter(url) {
       })
     );
 
-    // Engine 2: fxtwitter API fallback
+    // Engine 2: fxtwitter API fallback (selects highest-bitrate MP4 format)
     tasks.push(
       fetch(`https://api.fxtwitter.com/i/status/${tid}`, {
         signal: AbortSignal.timeout(3000),
@@ -614,12 +690,16 @@ async function raceTwitter(url) {
       .then(data => {
         const tweet = data.tweet;
         const vid = tweet?.media?.videos?.[0];
-        if (vid && vid.url) {
+        const mp4Formats = Array.isArray(vid?.formats)
+          ? vid.formats.filter(f => f.url && (!f.container || f.container === 'mp4')).sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0))
+          : [];
+        const bestUrl = mp4Formats[0]?.url || vid?.url;
+        if (bestUrl) {
           return {
             success: true,
             source: 'Twitter / X (fxtwitter)',
             title: (tweet.text || 'Twitter / X Video').slice(0, 100),
-            videoUrl: vid.url,
+            videoUrl: bestUrl,
             thumbnail: vid.thumbnail_url || null
           };
         }
@@ -692,12 +772,19 @@ async function raceTwitter(url) {
 }
 
 async function raceYouTube(url) {
+  // Tier 1: Local yt-dlp 1080p/720p H.264 MP4 mux + Cobalt 1080p (prevents 360p Invidious from winning first)
+  try {
+    return await Promise.any([
+      downloadYtDlpHd(url, 'YouTube'),
+      queryCobalt(url, 'YouTube')
+    ]);
+  } catch (hdErr) {
+    console.warn('[YouTube] HD tier fallback to public APIs:', hdErr?.errors?.[0]?.message || hdErr?.message);
+  }
+
   const tasks = [];
 
-  // Engine 1: Cobalt Parallel (Fastest for YouTube Shorts & Videos)
-  tasks.push(queryCobalt(url, 'YouTube'));
-
-  // Engine 2: Invidious Pool (Multi-Instance Parallel Race)
+  // Engine 2: Invidious Pool (prefers 1080p/720p if available)
   const ytIdMatch = url.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
   if (ytIdMatch && ytIdMatch[1]) {
     const ytid = ytIdMatch[1];
@@ -714,7 +801,11 @@ async function raceYouTube(url) {
           .then(data => {
             const streams = (data.formatStreams || []).filter(s => s.url);
             if (streams.length > 0) {
-              const chosen = streams.find(s => /720p|480p|360p/i.test(s.quality)) || streams[0];
+              const chosen =
+                streams.find(s => /1080p/i.test(s.qualityLabel || s.quality)) ||
+                streams.find(s => /720p/i.test(s.qualityLabel || s.quality)) ||
+                streams.find(s => /480p|360p/i.test(s.qualityLabel || s.quality)) ||
+                streams[0];
               return {
                 success: true,
                 source: `YouTube (Invidious)`,
@@ -795,12 +886,12 @@ async function raceFacebook(url) {
     resolvedUrlPromise.then(resolved => queryYtDlp(resolved || url, 'Facebook'))
   );
 
-  // Engine 4: Siputzx Facebook API (fallback)
+  // Engine 4: Siputzx Facebook API (HD first)
   tasks.push(
     fetch(`https://api.siputzx.my.id/api/d/facebook?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(3500) })
       .then(r => r.json())
       .then(data => {
-        const v = data.data?.normal || data.data?.sd || data.data?.video || data.data?.hd;
+        const v = data.data?.hd || data.data?.video || data.data?.normal || data.data?.sd;
         if (v) {
           return {
             success: true,
@@ -814,12 +905,12 @@ async function raceFacebook(url) {
       })
   );
 
-  // Engine 5: GuruAPI Facebook Downloader (fallback)
+  // Engine 5: GuruAPI Facebook Downloader (HD first)
   tasks.push(
     fetch(`https://api.guruapi.tech/fb/v1/download?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(3500) })
       .then(r => r.json())
       .then(data => {
-        const v = data.sd || data.video || data.hd || data.result?.sd;
+        const v = data.hd || data.result?.hd || data.video || data.sd || data.result?.sd;
         if (v) {
           return {
             success: true,
@@ -836,16 +927,16 @@ async function raceFacebook(url) {
   // Engine 6: Cobalt Parallel
   tasks.push(queryCobalt(url, 'Facebook'));
 
-  // Engine 7: btch fbdown
+  // Engine 7: btch fbdown (HD first)
   tasks.push(
     Promise.race([
       fbdown(url).then(data => {
-        if (data.status && (data.Normal_video || data.HD)) {
+        if (data.status && (data.HD || data.Normal_video)) {
           return {
             success: true,
-            source: 'Facebook (fbdown)',
+            source: data.HD ? 'Facebook (fbdown HD)' : 'Facebook (fbdown)',
             title: 'Facebook Reel / Video',
-            videoUrl: data.Normal_video || data.HD,
+            videoUrl: data.HD || data.Normal_video,
             thumbnail: null
           };
         }
@@ -915,6 +1006,7 @@ async function scrapePinterest(url) {
   const mp4Matches = html.match(/https:\/\/v\d*\.pinimg\.com\/videos\/[^"'\s<>\\]+\.mp4/gi) || [];
   if (mp4Matches.length > 0) {
     const preferred =
+      mp4Matches.find(u => /1080p/i.test(u)) ||
       mp4Matches.find(u => /720p/i.test(u)) ||
       mp4Matches.find(u => /480p/i.test(u)) ||
       mp4Matches[0];
