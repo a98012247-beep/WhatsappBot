@@ -3932,7 +3932,7 @@ class WhatsAppBot extends EventEmitter {
       try {
       const fetchStart = Date.now();
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 300000); // 300s (5m) timeout for large HD files
+      const timeoutId = setTimeout(() => controller.abort(), 900000); // 15m outer guard for slow-throttled HD CDNs
 
       // Helper: read a Response body with a per-chunk inactivity timeout (never aborts healthy large HD transfers)
       const readWithStallTimeout = async (res, stallMs = 30000) => {
@@ -3960,41 +3960,48 @@ class WhatsAppBot extends EventEmitter {
         }
       };
 
-      // Fast parallel segmented downloader for Range-supporting CDNs (1MB chunks, 4 workers + per-chunk retry)
+      // Fast parallel segmented downloader (256KB chunks x 8 workers beats per-connection throttling cleanly)
       const fetchSegmented = async (url, headers, signal) => {
         try {
           const probe = await fetch(url, {
             headers: { ...headers, 'Range': 'bytes=0-1024' },
-            signal: AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(12000)]) : signal
+            signal: AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : signal
           });
           try { await probe.body?.cancel(); } catch {}
           if (probe.status === 206) {
+            const finalUrl = probe.url || url;
             const cr = probe.headers.get('content-range'); // e.g. bytes 0-1024/56035718
             const match = cr && cr.match(/\/(\d+)$/);
             const totalSize = match ? parseInt(match[1], 10) : 0;
 
-            if (totalSize >= 3 * 1024 * 1024 && totalSize <= 95 * 1024 * 1024) {
-              console.log(`[DOWNLOAD] Fast segmented download for ${(totalSize / 1024 / 1024).toFixed(1)} MB stream...`);
-              const chunkSize = 1024 * 1024; // 1MB chunks
+            if (totalSize >= 256 * 1024 && totalSize <= 95 * 1024 * 1024) {
+              console.log(`[DOWNLOAD] Fast segmented download (8x) for ${(totalSize / 1024 / 1024).toFixed(1)} MB stream...`);
+              const chunkSize = 256 * 1024; // 256KB chunks (~30s even on throttled 8KB/s streams)
               const numChunks = Math.ceil(totalSize / chunkSize);
               const chunkBuffers = new Array(numChunks);
               let nextChunk = 0;
-              const concurrency = 4;
+              const concurrency = Math.min(8, numChunks);
 
               const fetchChunk = async (rStart, rEnd) => {
                 let lastErr = null;
                 for (let tries = 0; tries < 3; tries++) {
+                  let headTimer = null;
                   try {
-                    const cSig = AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(60000)]) : signal;
-                    const res = await fetch(url, {
+                    const headCtrl = new AbortController();
+                    headTimer = setTimeout(() => headCtrl.abort(new Error('Chunk connect timeout')), 20000);
+                    const cSig = AbortSignal.any ? AbortSignal.any([signal, headCtrl.signal]) : signal;
+                    const res = await fetch(finalUrl, {
                       headers: { ...headers, 'Range': `bytes=${rStart}-${rEnd}` },
                       signal: cSig
                     });
+                    clearTimeout(headTimer);
+                    headTimer = null;
                     if (res.ok || res.status === 206) {
                       return await readWithStallTimeout(res, 25000);
                     }
                     lastErr = new Error(`HTTP ${res.status}`);
                   } catch (err) {
+                    if (headTimer) clearTimeout(headTimer);
                     lastErr = err;
                   }
                   if (tries < 2 && !signal.aborted) {
