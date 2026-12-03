@@ -550,6 +550,7 @@ async function raceInstagram(url) {
 
   // Engine 1: Direct Embed Meta CDN Extraction (Ultra-fast, ~300ms)
   const shortcodeMatch = url.match(/\/(reel|p|tv|reels)\/([A-Za-z0-9_-]+)/i);
+  const canonicalUrl = shortcodeMatch ? `https://www.instagram.com/${shortcodeMatch[1].toLowerCase() === 'reels' ? 'reel' : shortcodeMatch[1].toLowerCase()}/${shortcodeMatch[2]}/` : url;
   if (shortcodeMatch && shortcodeMatch[2]) {
     const code = shortcodeMatch[2];
     tasks.push(
@@ -582,14 +583,14 @@ async function raceInstagram(url) {
   }
 
   // Engine: SnapSave Instagram Extractor (Ultra-fast direct CDN, ~350ms)
-  tasks.push(querySnapSave(url, 'Instagram'));
+  tasks.push(querySnapSave(canonicalUrl, 'Instagram'));
 
   // Engine: yt-dlp local extractor
-  tasks.push(queryYtDlp(url, 'Instagram'));
+  tasks.push(queryYtDlp(canonicalUrl, 'Instagram'));
 
   // Engine 2: Siputzx Instagram Open API
   tasks.push(
-    fetch(`https://api.siputzx.my.id/api/d/igdl?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(3500) })
+    fetch(`https://api.siputzx.my.id/api/d/igdl?url=${encodeURIComponent(canonicalUrl)}`, { signal: AbortSignal.timeout(4000) })
       .then(r => r.json())
       .then(data => {
         const items = data.data || data.result;
@@ -671,12 +672,12 @@ async function raceInstagram(url) {
   if (alldl) {
     tasks.push(
       Promise.race([
-        alldl(url, { retries: 1 }).then(r => {
+        alldl(canonicalUrl, { retries: 2 }).then(r => {
           const p = parseRahadData(r, 'Instagram (Rahad)');
           if (p) return p;
           throw new Error('Rahad empty');
         }),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 15000))
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 20000))
       ])
     );
   }
