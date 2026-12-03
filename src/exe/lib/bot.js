@@ -1337,7 +1337,7 @@ class WhatsAppBot extends EventEmitter {
     }
 
     // Auto-detect all media links in message (1-on-1 private chat only)
-    const videoMatch = trimmed.match(/https?:\/\/(?:www\.|vm\.|vt\.|m\.)?(?:tiktok\.com|instagram\.com|youtube\.com|youtu\.be|facebook\.com|fb\.watch|twitter\.com|x\.com|pinterest\.com|pin\.it|capcut\.com|threads\.net|snapchat\.com|likee\.video|kwai\.com|dailymotion\.com|vimeo\.com|muse\.ai|skiv\.com|[^\s]+\.(mp4|mov|webm|mkv))\/?[^\s]*/i);
+    const videoMatch = trimmed.match(/https?:\/\/(?:[a-z0-9-]+\.)?(?:tiktok\.com|instagram\.com|youtube\.com|youtu\.be|facebook\.com|fb\.watch|twitter\.com|x\.com|pinterest\.com|pin\.it|capcut\.com|threads\.net|snapchat\.com|likee\.video|kwai\.com|dailymotion\.com|vimeo\.com|muse\.ai|skiv\.com|[^\s]+\.(mp4|mov|webm|mkv))\/?[^\s]*/i);
     if (videoMatch && !isGroup) {
       try {
         try {
@@ -3934,25 +3934,40 @@ class WhatsAppBot extends EventEmitter {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 300000); // 300s (5m) timeout for large HD files
 
-      // Fast parallel segmented downloader for Range-supporting CDNs (e.g. Muse.ai, Meta CDN)
+      // Fast parallel segmented downloader for Range-supporting CDNs (2MB chunks, 4 workers + per-chunk retry)
       const fetchSegmented = async (url, headers, signal) => {
         try {
           const probe = await fetch(url, {
             headers: { ...headers, 'Range': 'bytes=0-1024' },
-            signal
+            signal: AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(8000)]) : signal
           });
+          try { await probe.body?.cancel(); } catch {}
           if (probe.status === 206) {
             const cr = probe.headers.get('content-range'); // e.g. bytes 0-1024/56035718
             const match = cr && cr.match(/\/(\d+)$/);
             const totalSize = match ? parseInt(match[1], 10) : 0;
 
-            if (totalSize >= 2 * 1024 * 1024 && totalSize <= 95 * 1024 * 1024) {
-              console.log(`[DOWNLOAD] Fast parallel segmented download for ${(totalSize / 1024 / 1024).toFixed(1)} MB stream...`);
-              const chunkSize = 512 * 1024; // 512KB
+            if (totalSize >= 3 * 1024 * 1024 && totalSize <= 95 * 1024 * 1024) {
+              console.log(`[DOWNLOAD] Fast segmented download for ${(totalSize / 1024 / 1024).toFixed(1)} MB stream...`);
+              const chunkSize = 2 * 1024 * 1024; // 2MB chunks (4x fewer HTTP round-trips)
               const numChunks = Math.ceil(totalSize / chunkSize);
               const chunkBuffers = new Array(numChunks);
               let nextChunk = 0;
-              const concurrency = 8; // 8 parallel connections
+              const concurrency = 4; // 4 workers avoids CDN rate-limit/429 drops
+
+              const fetchChunk = async (rStart, rEnd) => {
+                for (let tries = 0; tries < 2; tries++) {
+                  const cSig = AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(25000)]) : signal;
+                  const res = await fetch(url, {
+                    headers: { ...headers, 'Range': `bytes=${rStart}-${rEnd}` },
+                    signal: cSig
+                  });
+                  if (res.ok || res.status === 206) {
+                    return Buffer.from(await res.arrayBuffer());
+                  }
+                  if (tries === 1) throw new Error(`HTTP ${res.status}`);
+                }
+              };
 
               const worker = async () => {
                 while (!signal.aborted) {
@@ -3960,13 +3975,7 @@ class WhatsAppBot extends EventEmitter {
                   if (idx >= numChunks) break;
                   const rStart = idx * chunkSize;
                   const rEnd = Math.min(rStart + chunkSize - 1, totalSize - 1);
-                  const res = await fetch(url, {
-                    headers: { ...headers, 'Range': `bytes=${rStart}-${rEnd}` },
-                    signal
-                  });
-                  if (!res.ok && res.status !== 206) throw new Error(`HTTP ${res.status}`);
-                  const ab = await res.arrayBuffer();
-                  chunkBuffers[idx] = Buffer.from(ab);
+                  chunkBuffers[idx] = await fetchChunk(rStart, rEnd);
                 }
               };
 
@@ -3982,7 +3991,7 @@ class WhatsAppBot extends EventEmitter {
         return null;
       };
 
-      const fetchVideo = async (retries = 2) => {
+      const fetchVideo = async (retries = 1) => {
         // Try parallel segmented fetch first for high throughput
         try {
           const segBuf = await fetchSegmented(videoUrl, cdnHeaders, controller.signal);
@@ -3991,8 +4000,9 @@ class WhatsAppBot extends EventEmitter {
 
         for (let i = 0; i <= retries; i++) {
           try {
+            const singleSig = AbortSignal.any ? AbortSignal.any([controller.signal, AbortSignal.timeout(45000)]) : controller.signal;
             const res = await fetch(videoUrl, {
-              signal: controller.signal,
+              signal: singleSig,
               headers: cdnHeaders
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -4001,7 +4011,7 @@ class WhatsAppBot extends EventEmitter {
             if (b.length > 0) return b;
           } catch (e) {
             if (i === retries) throw e;
-            await new Promise(r => setTimeout(r, 1000));
+            await new Promise(r => setTimeout(r, 400));
           }
         }
         throw new Error('Empty response from media CDN');

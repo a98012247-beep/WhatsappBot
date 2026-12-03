@@ -1143,9 +1143,96 @@ async function raceCapCut(url) {
 }
 
 /**
+ * Fast HLS (.m3u8) -> MP4 stream remuxer via ffmpeg (used when platforms like Muse.ai serve HLS playlists)
+ */
+async function downloadHlsToMp4Buffer(m3u8Url, referer = 'https://muse.ai/', title = 'Muse.ai Video', source = 'Muse.ai (HLS)') {
+  const tmpId = `awax_hls_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const tmpPath = path.join(os.tmpdir(), `${tmpId}.mp4`);
+  try {
+    await execFileAsync('ffmpeg', [
+      '-y',
+      '-headers', `Referer: ${referer}\r\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36\r\n`,
+      '-i', m3u8Url,
+      '-c', 'copy',
+      '-bsf:a', 'aac_adtstoasc',
+      '-movflags', '+faststart',
+      '-fs', '64M',
+      tmpPath
+    ], { timeout: 60000 });
+    if (fs.existsSync(tmpPath)) {
+      const stat = fs.statSync(tmpPath);
+      if (stat.size > 32768 && stat.size <= 95 * 1024 * 1024) {
+        return {
+          success: true,
+          source,
+          title,
+          buffer: fs.readFileSync(tmpPath),
+          videoUrl: null,
+          thumbnail: null
+        };
+      }
+    }
+    throw new Error('HLS remux produced empty file');
+  } finally {
+    try { if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath); } catch {}
+  }
+}
+
+function titleFromMediaUrl(rawUrl, fallback = 'Muse.ai Video') {
+  try {
+    const pathname = new URL(rawUrl).pathname || '';
+    const last = pathname.split('/').filter(Boolean).pop() || '';
+    if (last && /\.(mp4|mov|webm|mkv|m4v|m3u8)$/i.test(last)) {
+      const raw = decodeURIComponent(last)
+        .replace(/\.(mp4|mov|webm|mkv|m4v|m3u8)$/i, '')
+        .replace(/[-_.]+/g, ' ')
+        .trim();
+      if (raw) return raw.replace(/\b\w/g, c => c.toUpperCase());
+    }
+  } catch {}
+  return fallback;
+}
+
+function extractMuseMediaFromHtml(html, fallbackTitle = 'Muse.ai Video') {
+  const normalized = html.replace(/\\u002F/gi, '/').replace(/\\\//g, '/').replace(/&amp;/g, '&');
+  const titleMatch = normalized.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i) ||
+                     normalized.match(/<title>([^<]+)<\/title>/i);
+  const title = (titleMatch?.[1] || fallbackTitle).replace(/[-|]\s*(?:muse\.ai|skiv).*$/i, '').trim() || fallbackTitle;
+  const thumbMatch = normalized.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ||
+                     normalized.match(/<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i);
+  const thumbnail = thumbMatch?.[1] || null;
+
+  // Prefer explicit MP4 links (highest resolution first) before falling back to HLS .m3u8
+  const mp4Candidates = [
+    normalized.match(/<meta[^>]+property=["']og:video(?::secure_url|:url)?["'][^>]+content=["']([^"']+\.mp4[^"']*)["']/i)?.[1],
+    normalized.match(/<meta[^>]+name=["']twitter:player:stream["'][^>]+content=["']([^"']+\.mp4[^"']*)["']/i)?.[1],
+    ...(normalized.match(/https?:\/\/(?:[a-zA-Z0-9_-]+\.)?(?:muse\.ai|skiv\.com)\/[^"'\s<>]+\.mp4(?:\?[^"'\s<>]*)?/gi) || []),
+    normalized.match(/"(?:video_url|download_url|mp4_url|src|url)"\s*:\s*"(https?:\/\/[^"]+\.mp4[^"]*)"/i)?.[1]
+  ].filter(Boolean);
+
+  if (mp4Candidates.length > 0) {
+    const bestMp4 =
+      mp4Candidates.find(u => /1080|high|hd/i.test(u)) ||
+      mp4Candidates.find(u => /720/i.test(u)) ||
+      mp4Candidates[0];
+    return { kind: 'mp4', url: bestMp4, title, thumbnail };
+  }
+
+  const m3u8Candidates = [
+    ...(normalized.match(/https?:\/\/(?:[a-zA-Z0-9_-]+\.)?(?:muse\.ai|skiv\.com)\/[^"'\s<>]+\.m3u8(?:\?[^"'\s<>]*)?/gi) || []),
+    normalized.match(/"(?:hls_url|m3u8|manifest|src|url)"\s*:\s*"(https?:\/\/[^"]+\.m3u8[^"]*)"/i)?.[1]
+  ].filter(Boolean);
+
+  if (m3u8Candidates.length > 0) {
+    return { kind: 'm3u8', url: m3u8Candidates[0], title, thumbnail };
+  }
+
+  return null;
+}
+
+/**
  * Muse.ai / Skiv Fast Video Extractor
- * Supports direct file streams, watch pages (/v/, /w/), embed pages (/e/, /embed/),
- * and cleans up URL filenames into human-readable titles.
+ * Supports direct file/CDN streams (0ms overhead), watch/embed pages (MP4 & HLS .m3u8), and yt-dlp fallback.
  */
 export async function raceMuse(url) {
   if (!url || typeof url !== 'string') {
@@ -1153,119 +1240,71 @@ export async function raceMuse(url) {
   }
 
   const cleanUrl = url.trim();
-  let title = 'Muse.ai Video';
-  let videoUrl = cleanUrl;
-  let thumbnail = null;
+  const parsed = new URL(cleanUrl);
+  const pathname = parsed.pathname || '';
+  const isDirectMedia =
+    /\.(mp4|mov|webm|mkv|m4v)(\?.*)?$/i.test(cleanUrl) ||
+    pathname.includes('/files/') ||
+    /^cdn\.muse\.ai$/i.test(parsed.hostname);
 
-  try {
-    const parsed = new URL(cleanUrl);
-    const pathname = parsed.pathname || '';
+  // 1. Direct file / CDN link: return immediately with 0ms (no blocking HEAD probe)
+  if (isDirectMedia && !/\.m3u8(\?.*)?$/i.test(cleanUrl)) {
+    return {
+      success: true,
+      source: 'Muse.ai',
+      title: titleFromMediaUrl(cleanUrl),
+      videoUrl: cleanUrl,
+      thumbnail: null
+    };
+  }
 
-    // 1. Direct file link: /files/<user>/<video>/<token>/<filename>.mp4
-    if (pathname.includes('/files/')) {
-      const parts = pathname.split('/').filter(Boolean);
-      const last = parts[parts.length - 1] || '';
-      if (last && /\.(mp4|mov|webm|mkv|m4v)$/i.test(last)) {
-        let raw = decodeURIComponent(last).replace(/\.(mp4|mov|webm|mkv|m4v)$/i, '');
-        raw = raw.replace(/[-_.]+/g, ' ').trim();
-        if (raw) {
-          title = raw.replace(/\b\w/g, c => c.toUpperCase());
-        }
-      }
+  if (/\.m3u8(\?.*)?$/i.test(cleanUrl)) {
+    return await downloadHlsToMp4Buffer(cleanUrl, 'https://muse.ai/', titleFromMediaUrl(cleanUrl));
+  }
 
-      // Fast HEAD check for Content-Disposition filename
-      try {
-        const head = await fetch(cleanUrl, {
-          method: 'HEAD',
-          headers: {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-            'Referer': 'https://muse.ai/'
-          },
-          signal: AbortSignal.timeout(3500)
-        });
-        if (head.ok) {
-          const cd = head.headers.get('content-disposition');
-          if (cd) {
-            const m = cd.match(/filename\*?=(?:UTF-8'')?["']?([^"';]+)["']?/i);
-            if (m && m[1]) {
-              const cleanFn = decodeURIComponent(m[1].trim()).replace(/\.(mp4|mov|webm|mkv|m4v)$/i, '');
-              if (cleanFn) {
-                title = cleanFn.replace(/[-_.]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase());
-              }
-            }
-          }
-        }
-      } catch (e) {}
+  // 2. Watch / Embed / Page link: race direct page + /embed/ page + yt-dlp in parallel
+  const slugMatch = pathname.match(/^\/(?:v|e|embed|w|vd|vc)\/([A-Za-z0-9_-]+)/i);
+  const pageUrls = [cleanUrl];
+  if (slugMatch?.[1]) {
+    const embedUrl = `${parsed.origin}/embed/${slugMatch[1]}`;
+    if (!pageUrls.includes(embedUrl)) pageUrls.push(embedUrl);
+  }
 
-      return {
-        success: true,
-        source: 'Muse.ai',
-        title: title || 'Muse.ai Video',
-        videoUrl: cleanUrl,
-        thumbnail: null
-      };
-    }
-
-    // 2. Watch / Embed / Page link: /v/<id>, /w/<id>, /e/<id>, /embed/<id>
-    const pageRes = await fetch(cleanUrl, {
+  const tasks = pageUrls.map(async (pageUrl) => {
+    const res = await fetch(pageUrl, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
         'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
         'Referer': 'https://muse.ai/'
       },
-      signal: AbortSignal.timeout(5000)
+      signal: AbortSignal.timeout(7000)
     });
-
-    if (pageRes.ok) {
-      const html = await pageRes.text();
-
-      // Extract title from og:title or title tag
-      const titleMatch = html.match(/<meta\s+property=["']og:title["']\s+content=["']([^"']+)["']/i) ||
-                         html.match(/<title>([^<]+)<\/title>/i);
-      if (titleMatch && titleMatch[1]) {
-        title = titleMatch[1].replace(/[-|]\s*(?:muse\.ai|skiv).*$/i, '').trim();
-      }
-
-      // Extract thumbnail
-      const thumbMatch = html.match(/<meta\s+property=["']og:image["']\s+content=["']([^"']+)["']/i) ||
-                         html.match(/<meta\s+name=["']twitter:image["']\s+content=["']([^"']+)["']/i);
-      if (thumbMatch && thumbMatch[1]) {
-        thumbnail = thumbMatch[1];
-      }
-
-      // Extract video stream URL
-      const videoMatch = html.match(/<meta\s+property=["']og:video(?::secure_url|:url)?["']\s+content=["']([^"']+)["']/i) ||
-                         html.match(/<meta\s+name=["']twitter:player:stream["']\s+content=["']([^"']+)["']/i) ||
-                         html.match(/https?:\/\/(?:[a-zA-Z0-9_-]+\.)?(?:muse\.ai|skiv\.com)\/files\/[^\s"']+\.(?:mp4|webm)[^\s"']*/i) ||
-                         html.match(/"(?:video_url|download_url|src|url)"\s*:\s*"(https?:\\\/\\\/[^"]+\.mp4[^"]*)"/i);
-
-      if (videoMatch && videoMatch[1]) {
-        const stream = videoMatch[1].replace(/\\\//g, '/');
-        return {
-          success: true,
-          source: 'Muse.ai',
-          title: title || 'Muse.ai Video',
-          videoUrl: stream,
-          thumbnail
-        };
-      }
+    if (!res.ok) throw new Error(`Muse HTTP ${res.status}`);
+    const html = await res.text();
+    const media = extractMuseMediaFromHtml(html);
+    if (!media) throw new Error('No Muse media URL in HTML');
+    if (media.kind === 'm3u8') {
+      const hlsRes = await downloadHlsToMp4Buffer(media.url, pageUrl, media.title);
+      hlsRes.thumbnail = media.thumbnail;
+      return hlsRes;
     }
-  } catch (err) {
-    console.warn('[Muse.ai] Extraction warning:', err.message);
-  }
-
-  // Fallback: return direct URL if it's already on muse.ai or skiv.com
-  if (/muse\.ai|skiv\.com/i.test(cleanUrl)) {
     return {
       success: true,
       source: 'Muse.ai',
-      title: title || 'Muse.ai Video',
-      videoUrl: cleanUrl,
-      thumbnail
+      title: media.title,
+      videoUrl: media.url,
+      thumbnail: media.thumbnail
     };
-  }
+  });
 
-  throw new Error("Couldn't extract video from this Muse.ai link.");
+  // Also race local yt-dlp MuseAI extractor (handles private/dynamic manifests cleanly)
+  tasks.push(downloadYtDlpHd(cleanUrl, 'Muse.ai'));
+
+  try {
+    return await Promise.any(tasks);
+  } catch (err) {
+    throw new Error("Couldn't extract video from this Muse.ai link. Make sure the video is public.");
+  }
 }
 
 async function downloadUniversal(url) {
