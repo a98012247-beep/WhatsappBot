@@ -16,9 +16,41 @@ const CACHE_TTL_MS = 30 * 60 * 1000;
 function getCached(url) {
   const item = videoCache.get(url);
   if (item && Date.now() - item.time < CACHE_TTL_MS) {
-    return item.data;
+    return { ...item.data, cached: true, sourcePageUrl: url };
   }
   return null;
+}
+
+export function invalidateVideoCache(url) {
+  if (url && typeof url === 'string') {
+    videoCache.delete(url.trim());
+  }
+}
+
+function isValidMediaUrl(raw) {
+  if (!raw || typeof raw !== 'string') return false;
+  const trimmed = raw.trim();
+  if (!/^https?:\/\//i.test(trimmed)) return false;
+  try {
+    const u = new URL(trimmed);
+    if (!u.hostname || !u.hostname.includes('.') || !/^[a-z0-9.-]+$/i.test(u.hostname)) return false;
+    if (/^(?:www\.)?snapsave\.app$/i.test(u.hostname) && (!u.pathname || u.pathname === '/')) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function raceValid(tasks) {
+  const checked = tasks.map(p =>
+    Promise.resolve(p).then(res => {
+      if (res && res.success && (res.buffer || isValidMediaUrl(res.videoUrl))) {
+        return res;
+      }
+      throw new Error('Invalid or empty media URL');
+    })
+  );
+  return await Promise.any(checked);
 }
 
 function setCache(url, data) {
@@ -75,7 +107,7 @@ async function querySingleCobalt(srv, url, platform) {
  */
 async function queryCobalt(url, platform = 'Video') {
   const tasks = COBALT_SERVERS.map(srv => querySingleCobalt(srv, url, platform));
-  return await Promise.any(tasks);
+  return await raceValid(tasks);
 }
 
 /**
@@ -152,7 +184,7 @@ async function querySnapSave(url, platform = 'Facebook') {
   for (const [, rowHtml] of rowMatches) {
     const linkM = rowHtml.match(/href\s*=\s*\"([^\"]+)\"/i);
     const link = linkM?.[1];
-    if (!link || link.startsWith('#') || !(link.includes('rapidcdn.app') || link.includes('.mp4') || link.includes('fbcdn.net') || link.includes('cdninstagram.com'))) {
+    if (!link || !isValidMediaUrl(link) || !(link.includes('rapidcdn.app') || link.includes('.mp4') || link.includes('fbcdn.net') || link.includes('cdninstagram.com'))) {
       continue;
     }
     const rowLower = rowHtml.toLowerCase();
@@ -169,7 +201,7 @@ async function querySnapSave(url, platform = 'Facebook') {
   }
 
   const hrefs = [...html.matchAll(/href\s*=\s*\"([^\"]+)\"/g)].map(m => m[1]);
-  const videoUrl = bestUrl || hrefs.find(h => (h.includes('rapidcdn.app') || h.includes('.mp4') || h.includes('fbcdn.net') || h.includes('cdninstagram.com')) && !h.startsWith('#'));
+  const videoUrl = bestUrl || hrefs.find(h => isValidMediaUrl(h) && (h.includes('rapidcdn.app') || h.includes('.mp4') || h.includes('fbcdn.net') || h.includes('cdninstagram.com')));
   if (videoUrl) {
     return {
       success: true,
@@ -390,11 +422,11 @@ export async function downloadVideo(url) {
     result = await downloadUniversal(cleanUrl);
   }
 
-  if (result && (result.videoUrl || result.buffer)) {
+  if (result && (result.buffer || isValidMediaUrl(result.videoUrl))) {
     const elapsed = Date.now() - startTime;
     console.log(`[DOWNLOAD] Link resolved in ${elapsed}ms via ${result.source}`);
     setCache(cleanUrl, result);
-    return result;
+    return { ...result, sourcePageUrl: cleanUrl };
   }
 
   throw new Error('Unable to extract MP4 video from this link. Please make sure the post is public.');
@@ -507,7 +539,7 @@ async function raceTikTok(url) {
   );
 
   try {
-    return await Promise.any(tasks);
+    return await raceValid(tasks);
   } catch (err) {
     throw new Error("Couldn't retrieve MP4 video from this TikTok link. Please make sure it is public.");
   }
@@ -609,18 +641,24 @@ async function raceInstagram(url) {
     Promise.race([
       igdl(url).then(data => {
         if (data.status && data.result && data.result.length > 0) {
-          const valid = data.result.find(i => (typeof i === 'string' && i) || (i && (i.url || i.video))) || data.result[0];
-          const vUrl = typeof valid === 'string' ? valid : (valid.url || valid.video);
-          if (vUrl) {
-            const isImage = /\.(jpe?g|png|webp)($|\?)/i.test(vUrl) || (valid.filename && /\.(jpe?g|png|webp)/i.test(valid.filename));
-            return {
-              success: true,
-              mediaType: isImage ? 'image' : 'video',
-              source: 'Instagram (igdl)',
-              title: 'Instagram Post',
-              videoUrl: typeof vUrl === 'string' ? vUrl : vUrl.url,
-              thumbnail: valid.thumbnail || null
-            };
+          const valid = data.result.find(i => {
+            const u = typeof i === 'string' ? i : (i?.url || i?.video);
+            return isValidMediaUrl(typeof u === 'string' ? u : u?.url);
+          });
+          if (valid) {
+            const vUrl = typeof valid === 'string' ? valid : (valid.url || valid.video);
+            const finalVUrl = typeof vUrl === 'string' ? vUrl : vUrl?.url;
+            if (isValidMediaUrl(finalVUrl)) {
+              const isImage = /\.(jpe?g|png|webp)($|\?)/i.test(finalVUrl) || (valid.filename && /\.(jpe?g|png|webp)/i.test(valid.filename));
+              return {
+                success: true,
+                mediaType: isImage ? 'image' : 'video',
+                source: 'Instagram (igdl)',
+                title: 'Instagram Post',
+                videoUrl: finalVUrl,
+                thumbnail: valid.thumbnail || null
+              };
+            }
           }
         }
         throw new Error('igdl empty');
@@ -644,7 +682,7 @@ async function raceInstagram(url) {
   }
 
   try {
-    return await Promise.any(tasks);
+    return await raceValid(tasks);
   } catch (e) {
     throw new Error("Couldn't extract this Instagram media. Please check that the post or account is public.");
   }
@@ -765,7 +803,7 @@ async function raceTwitter(url) {
   }
 
   try {
-    return await Promise.any(tasks);
+    return await raceValid(tasks);
   } catch (e) {
     throw new Error("Couldn't download this Twitter/X video.");
   }
@@ -856,7 +894,7 @@ async function raceYouTube(url) {
   );
 
   try {
-    return await Promise.any(tasks);
+    return await raceValid(tasks);
   } catch (e) {
     throw new Error("Couldn't download this YouTube video. Age-restricted videos or live streams are not supported.");
   }
@@ -961,7 +999,7 @@ async function raceFacebook(url) {
   }
 
   try {
-    return await Promise.any(tasks);
+    return await raceValid(tasks);
   } catch (e) {
     throw new Error("Couldn't extract Facebook video. Make sure the video or reel is public.");
   }
@@ -1094,7 +1132,7 @@ async function racePinterest(url) {
   }
 
   try {
-    return await Promise.any(tasks);
+    return await raceValid(tasks);
   } catch (e) {
     throw new Error("Couldn't download this Pinterest media.");
   }
@@ -1136,7 +1174,7 @@ async function raceCapCut(url) {
   }
 
   try {
-    return await Promise.any(tasks);
+    return await raceValid(tasks);
   } catch (e) {
     throw new Error("Couldn't download this CapCut video.");
   }
@@ -1301,7 +1339,7 @@ export async function raceMuse(url) {
   tasks.push(downloadYtDlpHd(cleanUrl, 'Muse.ai'));
 
   try {
-    return await Promise.any(tasks);
+    return await raceValid(tasks);
   } catch (err) {
     throw new Error("Couldn't extract video from this Muse.ai link. Make sure the video is public.");
   }

@@ -63,7 +63,7 @@ import {
   RIDDLES,
   getLatestNews
 } from './tools.js';
-import { downloadVideo, downloadAudio, searchAndDownloadSong, searchImage } from './downloader.js';
+import { downloadVideo, downloadAudio, searchAndDownloadSong, searchImage, invalidateVideoCache } from './downloader.js';
 import {
   imageToSticker,
   animToSticker,
@@ -4239,6 +4239,10 @@ class WhatsAppBot extends EventEmitter {
       try {
         await this.sock.sendMessage(jid, { react: { text: '❌', key: msgKey } });
       } catch (e) {}
+    }
+
+    if (videoInfo?.sourcePageUrl) {
+      invalidateVideoCache(videoInfo.sourcePageUrl);
     }
 
     return await this.sendMessage(
