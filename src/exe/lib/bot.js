@@ -3934,12 +3934,38 @@ class WhatsAppBot extends EventEmitter {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 300000); // 300s (5m) timeout for large HD files
 
-      // Fast parallel segmented downloader for Range-supporting CDNs (2MB chunks, 4 workers + per-chunk retry)
+      // Helper: read a Response body with a per-chunk inactivity timeout (never aborts healthy large HD transfers)
+      const readWithStallTimeout = async (res, stallMs = 30000) => {
+        const reader = res.body?.getReader();
+        if (!reader) return Buffer.from(await res.arrayBuffer());
+        const chunks = [];
+        let stallTimer = null;
+        try {
+          while (true) {
+            const readPromise = reader.read();
+            const timeoutPromise = new Promise((_, rej) => {
+              stallTimer = setTimeout(() => rej(new Error(`Stream stalled for ${Math.round(stallMs / 1000)}s`)), stallMs);
+            });
+            const { done, value } = await Promise.race([readPromise, timeoutPromise]);
+            clearTimeout(stallTimer);
+            stallTimer = null;
+            if (done) break;
+            if (value) chunks.push(Buffer.from(value));
+          }
+          return Buffer.concat(chunks);
+        } catch (err) {
+          if (stallTimer) clearTimeout(stallTimer);
+          try { await reader.cancel(); } catch {}
+          throw err;
+        }
+      };
+
+      // Fast parallel segmented downloader for Range-supporting CDNs (1MB chunks, 4 workers + per-chunk retry)
       const fetchSegmented = async (url, headers, signal) => {
         try {
           const probe = await fetch(url, {
             headers: { ...headers, 'Range': 'bytes=0-1024' },
-            signal: AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(8000)]) : signal
+            signal: AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(12000)]) : signal
           });
           try { await probe.body?.cancel(); } catch {}
           if (probe.status === 206) {
@@ -3949,24 +3975,33 @@ class WhatsAppBot extends EventEmitter {
 
             if (totalSize >= 3 * 1024 * 1024 && totalSize <= 95 * 1024 * 1024) {
               console.log(`[DOWNLOAD] Fast segmented download for ${(totalSize / 1024 / 1024).toFixed(1)} MB stream...`);
-              const chunkSize = 2 * 1024 * 1024; // 2MB chunks (4x fewer HTTP round-trips)
+              const chunkSize = 1024 * 1024; // 1MB chunks
               const numChunks = Math.ceil(totalSize / chunkSize);
               const chunkBuffers = new Array(numChunks);
               let nextChunk = 0;
-              const concurrency = 4; // 4 workers avoids CDN rate-limit/429 drops
+              const concurrency = 4;
 
               const fetchChunk = async (rStart, rEnd) => {
-                for (let tries = 0; tries < 2; tries++) {
-                  const cSig = AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(25000)]) : signal;
-                  const res = await fetch(url, {
-                    headers: { ...headers, 'Range': `bytes=${rStart}-${rEnd}` },
-                    signal: cSig
-                  });
-                  if (res.ok || res.status === 206) {
-                    return Buffer.from(await res.arrayBuffer());
+                let lastErr = null;
+                for (let tries = 0; tries < 3; tries++) {
+                  try {
+                    const cSig = AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(60000)]) : signal;
+                    const res = await fetch(url, {
+                      headers: { ...headers, 'Range': `bytes=${rStart}-${rEnd}` },
+                      signal: cSig
+                    });
+                    if (res.ok || res.status === 206) {
+                      return await readWithStallTimeout(res, 25000);
+                    }
+                    lastErr = new Error(`HTTP ${res.status}`);
+                  } catch (err) {
+                    lastErr = err;
                   }
-                  if (tries === 1) throw new Error(`HTTP ${res.status}`);
+                  if (tries < 2 && !signal.aborted) {
+                    await new Promise(r => setTimeout(r, 400 * (tries + 1)));
+                  }
                 }
+                throw lastErr || new Error('Chunk fetch failed');
               };
 
               const worker = async () => {
@@ -3986,7 +4021,7 @@ class WhatsAppBot extends EventEmitter {
             }
           }
         } catch (e) {
-          console.warn('[DOWNLOAD] Segmented fetch note:', e.message);
+          console.warn('[DOWNLOAD] Segmented fetch fallback:', e.message);
         }
         return null;
       };
@@ -3999,19 +4034,24 @@ class WhatsAppBot extends EventEmitter {
         } catch (e) {}
 
         for (let i = 0; i <= retries; i++) {
+          let connectTimer = null;
           try {
-            const singleSig = AbortSignal.any ? AbortSignal.any([controller.signal, AbortSignal.timeout(45000)]) : controller.signal;
+            const connectCtrl = new AbortController();
+            connectTimer = setTimeout(() => connectCtrl.abort(new Error('CDN connect timeout')), 25000);
+            const connectSig = AbortSignal.any ? AbortSignal.any([controller.signal, connectCtrl.signal]) : controller.signal;
             const res = await fetch(videoUrl, {
-              signal: singleSig,
+              signal: connectSig,
               headers: cdnHeaders
             });
+            clearTimeout(connectTimer);
+            connectTimer = null;
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const arrayBuf = await res.arrayBuffer();
-            const b = Buffer.from(arrayBuf);
+            const b = await readWithStallTimeout(res, 30000);
             if (b.length > 0) return b;
           } catch (e) {
+            if (connectTimer) clearTimeout(connectTimer);
             if (i === retries) throw e;
-            await new Promise(r => setTimeout(r, 400));
+            await new Promise(r => setTimeout(r, 500));
           }
         }
         throw new Error('Empty response from media CDN');
