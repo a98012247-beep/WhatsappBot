@@ -437,10 +437,11 @@ export async function downloadVideo(url) {
 let lastTikWmAt = 0;
 
 async function queryTikWm(url, timeoutMs = 5000) {
-  // Respect TikWM's 1 req/sec free limit when burst links arrive back-to-back
-  const waitMs = Math.max(0, 1100 - (Date.now() - lastTikWmAt));
-  if (waitMs > 0) await new Promise(r => setTimeout(r, waitMs));
-  lastTikWmAt = Date.now();
+  // Reserve 1.1s slot before awaiting so concurrent bursts don't hit TikWM's 1 req/s limit simultaneously
+  const now = Date.now();
+  const nextSlot = Math.max(now, lastTikWmAt + 1100);
+  lastTikWmAt = nextSlot;
+  if (nextSlot > now) await new Promise(r => setTimeout(r, nextSlot - now));
 
   const r = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}&hd=1`, {
     signal: AbortSignal.timeout(timeoutMs)
