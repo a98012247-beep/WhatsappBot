@@ -1,3 +1,4 @@
+process.env.YTDL_NO_UPDATE = '1';
 import { ttdl, igdl, fbdown, twitter, youtube, pinterest, capcut, yts } from 'btch-downloader';
 import rahadPkg from 'rahad-all-downloader-v2';
 import { execFile } from 'child_process';
@@ -257,8 +258,10 @@ async function downloadYtDlpHd(url, platform = 'YouTube') {
       'b[height<=1080][ext=mp4]/b[ext=mp4]/b';
 
     const { stdout } = await execFileAsync('yt-dlp', [
+      '-4',
       '--no-playlist',
       '--no-warnings',
+      '--socket-timeout', '15',
       '--concurrent-fragments', '4',
       '--print', 'after_move:%(title)s|||%(height)s',
       '-f', fmt,
@@ -266,7 +269,7 @@ async function downloadYtDlpHd(url, platform = 'YouTube') {
       '--max-filesize', '90M',
       '-o', tmpPath,
       url
-    ], { timeout: 120000 });
+    ], { timeout: 300000 });
 
     if (fs.existsSync(tmpPath)) {
       const stat = fs.statSync(tmpPath);
@@ -843,11 +846,15 @@ async function raceTwitter(url) {
 }
 
 async function raceYouTube(url) {
+  // Canonicalize youtu.be / ?si=... / shorts URLs so third-party extractors don't choke on query params
+  const ytIdMatch = url.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+  const ytCanon = ytIdMatch?.[1] ? `https://www.youtube.com/watch?v=${ytIdMatch[1]}` : url;
+
   // Tier 1: Local yt-dlp 1080p/720p H.264 MP4 mux + Cobalt 1080p (prevents 360p Invidious from winning first)
   try {
-    return await Promise.any([
-      downloadYtDlpHd(url, 'YouTube'),
-      queryCobalt(url, 'YouTube')
+    return await raceValid([
+      downloadYtDlpHd(ytCanon, 'YouTube'),
+      queryCobalt(ytCanon, 'YouTube')
     ]);
   } catch (hdErr) {
     console.warn('[YouTube] HD tier fallback to public APIs:', hdErr?.errors?.[0]?.message || hdErr?.message);
@@ -856,7 +863,6 @@ async function raceYouTube(url) {
   const tasks = [];
 
   // Engine 2: Invidious Pool (prefers 1080p/720p if available)
-  const ytIdMatch = url.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
   if (ytIdMatch && ytIdMatch[1]) {
     const ytid = ytIdMatch[1];
     const invidiousHosts = [
@@ -896,12 +902,12 @@ async function raceYouTube(url) {
   if (alldl) {
     tasks.push(
       Promise.race([
-        alldl(url, { retries: 1 }).then(r => {
+        alldl(ytCanon, { retries: 2 }).then(r => {
           const p = parseRahadData(r, 'YouTube (Rahad)');
           if (p) return p;
           throw new Error('Rahad empty');
         }),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 15000))
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 25000))
       ])
     );
   }
@@ -909,7 +915,7 @@ async function raceYouTube(url) {
   // Engine 4: btch youtube
   tasks.push(
     Promise.race([
-      youtube(url).then(data => {
+      youtube(ytCanon).then(data => {
         if (data.status && (data.mp4 || data.video)) {
           return {
             success: true,
@@ -922,7 +928,7 @@ async function raceYouTube(url) {
         }
         throw new Error('youtube empty');
       }),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 12000))
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 22000))
     ])
   );
 
