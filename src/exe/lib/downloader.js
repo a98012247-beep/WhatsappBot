@@ -434,107 +434,138 @@ export async function downloadVideo(url) {
 
 // --- FAST PARALLEL RACERS ---
 
-async function raceTikTok(url) {
-  // Prefer TikWM &hd=1 (1080p HD no-watermark) first so SD fallback mirrors don't beat it in a race
-  try {
-    const r = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}&hd=1`, { signal: AbortSignal.timeout(3500) });
-    const data = await r.json();
-    if (data.code === 0 && data.data) {
-      const v = data.data;
-      const playUrl = v.hdplay || v.play || v.wmplay;
-      if (playUrl) {
+let lastTikWmAt = 0;
+
+async function queryTikWm(url, timeoutMs = 5000) {
+  // Respect TikWM's 1 req/sec free limit when burst links arrive back-to-back
+  const waitMs = Math.max(0, 1100 - (Date.now() - lastTikWmAt));
+  if (waitMs > 0) await new Promise(r => setTimeout(r, waitMs));
+  lastTikWmAt = Date.now();
+
+  const r = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}&hd=1`, {
+    signal: AbortSignal.timeout(timeoutMs)
+  });
+  const data = await r.json();
+  if (data.code === 0 && data.data) {
+    const v = data.data;
+    if (Array.isArray(v.images) && v.images.length > 0 && !v.hdplay && !v.play) {
+      return {
+        success: true,
+        mediaType: 'image',
+        source: 'TikTok (TikWM Photo)',
+        title: v.title || 'TikTok Photo',
+        videoUrl: v.images[0],
+        thumbnail: v.cover || v.images[0],
+        author: v.author?.nickname || v.author?.unique_id || 'TikTok Creator'
+      };
+    }
+    const playUrl = v.hdplay || v.play || v.wmplay;
+    if (playUrl) {
+      const fullUrl = playUrl.startsWith('http') ? playUrl : `https://www.tikwm.com${playUrl}`;
+      if (isValidMediaUrl(fullUrl)) {
         return {
           success: true,
           source: v.hdplay ? 'TikTok (TikWM HD)' : 'TikTok (TikWM)',
           title: v.title || 'TikTok Video',
-          videoUrl: playUrl.startsWith('http') ? playUrl : `https://www.tikwm.com${playUrl}`,
+          videoUrl: fullUrl,
           thumbnail: v.cover,
           author: v.author?.nickname || v.author?.unique_id || 'TikTok Creator',
           duration: v.duration ? `${v.duration}s` : null
         };
       }
     }
+  }
+  throw new Error(data?.msg || 'TikWM empty');
+}
+
+async function raceTikTok(url) {
+  // Strip noisy tracking params on full TikTok URLs while keeping vm/vt shortlinks intact
+  const ttCanon = url.match(/https?:\/\/(?:www\.|m\.)?tiktok\.com\/@[^/?#]+\/(?:video|photo)\/\d+/i)?.[0] || url;
+
+  // Prefer TikWM &hd=1 (1080p HD no-watermark) first so SD fallback mirrors don't beat it in a race
+  try {
+    return await queryTikWm(ttCanon, 5000);
   } catch {}
 
   const tasks = [];
 
-  // Fallback Engine 1: Local yt-dlp (often returns 1080p/original TikTok stream)
-  tasks.push(queryYtDlp(url, 'TikTok'));
-
-  // Engine 2: Tiklydown fallback API
+  // Fallback Engine 1: Siputzx Fast Open Downloader API (supports hd, sd, and photo slideshows)
   tasks.push(
-    fetch(`https://api.tiklydown.eu.org/api/download?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(3500) })
+    fetch(`https://api.siputzx.my.id/api/d/tiktok?url=${encodeURIComponent(ttCanon)}`, { signal: AbortSignal.timeout(7000) })
       .then(r => r.json())
       .then(data => {
-        const v = data.video?.hd || data.video?.noWatermark || data.video?.url || data.video?.watermark;
-        if (v) {
+        const d = data.data || {};
+        const v = d.video;
+        const vUrl =
+          v?.hd?.url ||
+          (typeof v?.hd === 'string' ? v.hd : null) ||
+          v?.noWatermark?.url ||
+          (typeof v?.noWatermark === 'string' ? v.noWatermark : null) ||
+          v?.sd?.url ||
+          (typeof v?.sd === 'string' ? v.sd : null) ||
+          (typeof v === 'string' ? v : null) ||
+          d.hd ||
+          d.play ||
+          data.result?.video;
+        if (isValidMediaUrl(vUrl)) {
           return {
             success: true,
-            source: 'TikTok (Tiklydown)',
-            title: data.title || 'TikTok Video',
-            videoUrl: v,
-            thumbnail: data.video?.cover || null,
-            author: data.author?.name || null
+            source: v?.hd ? 'TikTok (Siputzx HD)' : 'TikTok (Siputzx API)',
+            title: d.description || d.title || 'TikTok Video',
+            videoUrl: vUrl,
+            thumbnail: d.cover || null
           };
         }
-        throw new Error('Tiklydown empty');
-      })
-  );
-
-  // Engine 3: Siputzx Fast Open Downloader API
-  tasks.push(
-    fetch(`https://api.siputzx.my.id/api/d/tiktok?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(3500) })
-      .then(r => r.json())
-      .then(data => {
-        const v = data.data?.video?.hd || data.data?.hd || data.data?.video?.noWatermark || data.data?.video || data.data?.play || data.result?.video;
-        const vUrl = typeof v === 'string' ? v : (v?.hd || v?.url || v?.no_watermark);
-        if (vUrl) {
+        if (Array.isArray(d.images) && d.images.length > 0 && isValidMediaUrl(d.images[0])) {
           return {
             success: true,
-            source: 'TikTok (Siputzx API)',
-            title: data.data?.title || 'TikTok Video',
-            videoUrl: vUrl,
-            thumbnail: data.data?.cover || null
+            mediaType: 'image',
+            source: 'TikTok (Siputzx Photo)',
+            title: d.description || d.title || 'TikTok Photo',
+            videoUrl: d.images[0],
+            thumbnail: d.cover || d.images[0]
           };
         }
         throw new Error('Siputzx TikTok empty');
       })
   );
 
-  // Engine 4: Cobalt Fast Parallel Pipeline
-  tasks.push(queryCobalt(url, 'TikTok'));
-
-  // Engine 5: Rahad alldl
+  // Fallback Engine 2: Rahad alldl
   if (alldl) {
     tasks.push(
       Promise.race([
-        alldl(url, { retries: 1 }).then(r => {
+        alldl(ttCanon, { retries: 2 }).then(r => {
           const p = parseRahadData(r, 'TikTok (Rahad)');
           if (p) return p;
           throw new Error('Rahad empty');
         }),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 10000))
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 15000))
       ])
     );
   }
 
-  // Engine 6: btch ttdl
+  // Fallback Engine 3: Local yt-dlp HD buffer (carries its own TikTok session cookies so CDN won't 403)
+  tasks.push(downloadYtDlpHd(ttCanon, 'TikTok'));
+
+  // Fallback Engine 4: btch ttdl
   tasks.push(
     Promise.race([
-      ttdl(url).then(data => {
+      ttdl(ttCanon).then(data => {
         if (data.status && (data.hd || (data.video && data.video.length > 0))) {
           const vUrl = data.hd || (Array.isArray(data.video) ? (data.video.find(u => /hd|1080|720/i.test(u)) || data.video[0]) : data.video);
-          return {
-            success: true,
-            source: 'TikTok (ttdl)',
-            title: data.title || 'TikTok Video',
-            videoUrl: vUrl,
-            thumbnail: data.thumbnail
-          };
+          if (isValidMediaUrl(vUrl)) {
+            return {
+              success: true,
+              source: 'TikTok (ttdl)',
+              title: data.title || 'TikTok Video',
+              videoUrl: vUrl,
+              thumbnail: data.thumbnail
+            };
+          }
         }
         throw new Error('ttdl empty');
       }),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 10000))
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 12000))
     ])
   );
 
