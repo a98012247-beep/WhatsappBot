@@ -1,4 +1,6 @@
 process.env.YTDL_NO_UPDATE = '1';
+import dns from 'dns';
+dns.setDefaultResultOrder('ipv4first');
 import { ttdl, igdl, fbdown, twitter, youtube, pinterest, capcut, yts } from 'btch-downloader';
 import rahadPkg from 'rahad-all-downloader-v2';
 import { execFile } from 'child_process';
@@ -412,8 +414,8 @@ export async function downloadVideo(url) {
   else if (/facebook\.com|fb\.watch/i.test(cleanUrl)) {
     result = await raceFacebook(cleanUrl);
   }
-  // 7. Pinterest
-  else if (/pinterest\.com|pin\.it/i.test(cleanUrl)) {
+  // 7. Pinterest (images, GIFs, MP4 video pins, HLS Idea Pins, pin.it shortlinks, regional domains, pinimg CDN)
+  else if (/pinterest\.[a-z.]+|pin\.it|pinimg\.com/i.test(cleanUrl)) {
     result = await racePinterest(cleanUrl);
   }
   // 8. CapCut
@@ -1053,34 +1055,38 @@ async function scrapePinterest(url) {
       'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
       'Accept-Language': 'en-US,en;q=0.9'
     },
-    signal: AbortSignal.timeout(8000)
+    signal: AbortSignal.timeout(12000)
   });
   if (!res.ok) throw new Error(`Pinterest HTTP ${res.status}`);
+  const finalUrl = res.url || url;
   const html = await res.text();
+  const norm = html.replace(/\\u002F/gi, '/').replace(/\\\//g, '/').replace(/&amp;/g, '&');
 
   const rawTitle =
-    html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
-    html.match(/<title>([^<]+)<\/title>/i)?.[1] ||
+    norm.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
+    norm.match(/<title>([^<]+)<\/title>/i)?.[1] ||
     'Pinterest Media';
   const title = rawTitle.replace(/\s*[\|\-–]\s*Pinterest.*$/i, '').trim() || 'Pinterest Media';
 
-  const thumbMatch = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1] || null;
+  const thumbMatch = norm.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1] || null;
   const videoMeta =
-    html.match(/<meta[^>]+property=["']og:video:secure_url["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
-    html.match(/<meta[^>]+property=["']og:video["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
-    html.match(/<meta[^>]+name=["']twitter:player:stream["'][^>]+content=["']([^"']+)["']/i)?.[1];
+    norm.match(/<meta[^>]+property=["']og:video:secure_url["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
+    norm.match(/<meta[^>]+property=["']og:video["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
+    norm.match(/<meta[^>]+name=["']twitter:player:stream["'][^>]+content=["']([^"']+)["']/i)?.[1];
 
   if (videoMeta && /^https?:\/\/.+\.mp4/i.test(videoMeta)) {
     return {
       success: true,
-      source: 'Pinterest (Direct)',
+      mediaType: 'video',
+      source: 'Pinterest (Video)',
       title,
       videoUrl: videoMeta,
       thumbnail: thumbMatch
     };
   }
 
-  const mp4Matches = html.match(/https:\/\/v\d*\.pinimg\.com\/videos\/[^"'\s<>\\]+\.mp4/gi) || [];
+  // 1. Direct MP4 streams from embedded Pinterest JSON / HTML
+  const mp4Matches = norm.match(/https:\/\/v\d*\.pinimg\.com\/videos\/[^"'\s<>\\]+\.mp4(?:\?[^"'\s<>\\]*)?/gi) || [];
   if (mp4Matches.length > 0) {
     const preferred =
       mp4Matches.find(u => /1080p/i.test(u)) ||
@@ -1089,16 +1095,30 @@ async function scrapePinterest(url) {
       mp4Matches[0];
     return {
       success: true,
-      source: 'Pinterest (Direct)',
+      mediaType: 'video',
+      source: 'Pinterest (Video)',
       title,
       videoUrl: preferred,
       thumbnail: thumbMatch
     };
   }
 
-  // Fallback for Image / Photo pins (only from meta tags or embedded JSON, never CSS assets)
-  const jsonOrigImg = html.match(/"orig"\s*:\s*\{\s*"url"\s*:\s*"(https:\/\/i\.pinimg\.com\/originals\/[^"]+)"/i)?.[1];
-  const twitterImg = html.match(/<meta[^>]+name=["']twitter:image:src["'][^>]+content=["']([^"']+)["']/i)?.[1];
+  // 2. HLS (.m3u8) Video / Idea Pins -> remux to MP4 buffer via ffmpeg before falling back to photo
+  const m3u8Matches = norm.match(/https:\/\/v\d*\.pinimg\.com\/videos\/[^"'\s<>\\]+\.m3u8(?:\?[^"'\s<>\\]*)?/gi) || [];
+  if (m3u8Matches.length > 0) {
+    const preferredM3u8 =
+      m3u8Matches.find(u => /720p|1080p|hls/i.test(u)) ||
+      m3u8Matches[0];
+    const hlsRes = await downloadHlsToMp4Buffer(preferredM3u8, finalUrl, title, 'Pinterest (Video HLS)');
+    hlsRes.thumbnail = thumbMatch;
+    return hlsRes;
+  }
+
+  // 3. High-resolution Photo / Wallpaper pins ("orig" object even when width/height precede "url")
+  const jsonOrigImg =
+    norm.match(/"orig"\s*:\s*\{[^}]*"url"\s*:\s*"(https:\/\/i\.pinimg\.com\/[^"]+)"/i)?.[1] ||
+    norm.match(/https:\/\/i\.pinimg\.com\/originals\/[^"'\s<>\\]+\.(?:jpe?g|png|webp|gif)/i)?.[0];
+  const twitterImg = norm.match(/<meta[^>]+name=["']twitter:image:src["'][^>]+content=["']([^"']+)["']/i)?.[1];
   const validPinImg =
     (jsonOrigImg || null) ||
     (thumbMatch && /i\.pinimg\.com/i.test(thumbMatch) && !/pinterest_logo|favicon/i.test(thumbMatch) ? thumbMatch : null) ||
@@ -1119,6 +1139,31 @@ async function scrapePinterest(url) {
 }
 
 async function racePinterest(url) {
+  // Handle direct pinimg CDN URLs immediately (0ms)
+  if (/^https?:\/\/i\.pinimg\.com\//i.test(url)) {
+    return {
+      success: true,
+      source: 'Pinterest (Photo)',
+      mediaType: 'image',
+      title: 'Pinterest Image',
+      videoUrl: url,
+      thumbnail: url
+    };
+  }
+  if (/^https?:\/\/v\d*\.pinimg\.com\//i.test(url)) {
+    if (/\.m3u8(\?|$)/i.test(url)) {
+      return await downloadHlsToMp4Buffer(url, 'https://www.pinterest.com/', 'Pinterest Video', 'Pinterest (Video HLS)');
+    }
+    return {
+      success: true,
+      source: 'Pinterest (Video)',
+      mediaType: 'video',
+      title: 'Pinterest Video',
+      videoUrl: url,
+      thumbnail: null
+    };
+  }
+
   const tasks = [];
   const resolvedUrlPromise = resolveRedirectUrl(url);
 
@@ -1127,25 +1172,25 @@ async function racePinterest(url) {
     resolvedUrlPromise.then(resolved => queryYtDlp(resolved || url, 'Pinterest'))
   );
 
-  // Engine 2: Direct Pinterest HTML / Meta / Video & Image scraper
+  // Engine 2: Direct Pinterest HTML / JSON / HLS / Originals Photo & Video scraper
   tasks.push(
     resolvedUrlPromise.then(resolved => scrapePinterest(resolved || url))
   );
 
-  // Engine 3: Cobalt API
-  tasks.push(queryCobalt(url, 'Pinterest'));
-
-  // Engine 4: btch-downloader (reads wrapped data.result as well as top-level fields)
+  // Engine 3: btch-downloader (prefers video URL before image URL if both exist)
   tasks.push(
     Promise.race([
       pinterest(url).then(data => {
         const res = data?.result && typeof data.result === 'object' ? data.result : data;
-        const mediaUrl = res?.url || res?.video || res?.media || res?.image;
+        const vidUrl = res?.video || res?.mp4 || (typeof res?.url === 'string' && /\.mp4/i.test(res.url) ? res.url : null);
+        const mediaUrl = vidUrl || res?.url || res?.media || res?.image;
         if (data?.status && mediaUrl && typeof mediaUrl === 'string' && mediaUrl.startsWith('http')) {
+          const isImg = !vidUrl && /\.(jpe?g|png|webp)(\?|$)/i.test(mediaUrl);
           return {
             success: true,
+            mediaType: isImg ? 'image' : 'video',
             source: 'Pinterest (btch)',
-            title: res.title || data.title || 'Pinterest Video',
+            title: res.title || data.title || (isImg ? 'Pinterest Image' : 'Pinterest Video'),
             videoUrl: mediaUrl,
             thumbnail: res.thumbnail || null
           };

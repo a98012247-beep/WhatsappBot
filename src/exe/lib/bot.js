@@ -211,8 +211,13 @@ const KNOWN_COMMANDS = new Set([
   'pic',
   'picmeme',
   'pin',
+  'pindl',
+  'pinimage',
+  'pinimg',
   'ping',
   'pinterest',
+  'pinvid',
+  'pinvideo',
   'poetry',
   'poll',
 
@@ -1282,7 +1287,7 @@ class WhatsAppBot extends EventEmitter {
     const GROUP_MEDIA_CMDS = new Set([
       'dl', 'down', 'download', 'video', 'v', 'mp3', 'audio', 'tomp3', 'v2a', 'v2mp3', 'extractaudio',
       'yt', 'ytdl', 'ytmp3', 'ytmp4', 'youtube', 'tt', 'tiktok', 'reel', 'reels', 'ig', 'igdl', 'insta',
-      'fb', 'fbdown', 'facebook', 'tw', 'twitter', 'x', 'pin', 'pinterest', 'capcut', 'snap', 'snapchat',
+      'fb', 'fbdown', 'facebook', 'tw', 'twitter', 'x', 'pin', 'pinterest', 'pindl', 'pinimg', 'pinimage', 'pinvid', 'pinvideo', 'capcut', 'snap', 'snapchat',
       'threads', 'likee', 'kwai', 'vimeo', 'dailymotion', 'muse', 'musedl', 'song', 'music', 'gana'
     ]);
     const hasQuotedMediaOrUrl = !!msg.message?.videoMessage || !!msg.message?.extendedTextMessage?.contextInfo?.quotedMessage;
@@ -1337,7 +1342,7 @@ class WhatsAppBot extends EventEmitter {
     }
 
     // Auto-detect all media links in message (1-on-1 private chat only)
-    const videoMatch = trimmed.match(/https?:\/\/(?:[a-z0-9-]+\.)?(?:tiktok\.com|instagram\.com|youtube\.com|youtu\.be|facebook\.com|fb\.watch|twitter\.com|x\.com|pinterest\.com|pin\.it|capcut\.com|threads\.net|snapchat\.com|likee\.video|kwai\.com|dailymotion\.com|vimeo\.com|muse\.ai|skiv\.com|[^\s]+\.(mp4|mov|webm|mkv))\/?[^\s]*/i);
+    const videoMatch = trimmed.match(/https?:\/\/(?:[a-z0-9-]+\.)?(?:tiktok\.com|instagram\.com|youtube\.com|youtu\.be|facebook\.com|fb\.watch|twitter\.com|x\.com|pinterest\.[a-z.]+|pin\.it|pinimg\.com|capcut\.com|threads\.net|snapchat\.com|likee\.video|kwai\.com|dailymotion\.com|vimeo\.com|muse\.ai|skiv\.com|[^\s]+\.(mp4|mov|webm|mkv))\/?[^\s]*/i);
     if (videoMatch && !isGroup) {
       try {
         try {
@@ -2060,6 +2065,8 @@ class WhatsAppBot extends EventEmitter {
         case 'x':
         case 'pin':
         case 'pinterest':
+        case 'pinvid':
+        case 'pinvideo':
         case 'capcut':
         case 'snapchat':
         case 'snap':
@@ -2092,8 +2099,9 @@ class WhatsAppBot extends EventEmitter {
               `• *${prefix}reel https://www.instagram.com/reel/...*\n` +
               `• *${prefix}yt https://youtu.be/...*\n` +
               `• *${prefix}fb https://www.facebook.com/...*\n` +
+              `• *${prefix}pin https://pin.it/...* (Pinterest photo or video)\n` +
               `• *${prefix}muse https://muse.ai/files/...*\n\n` +
-              `_Supported: TikTok (no watermark), Instagram Reels, YouTube, Facebook, Twitter/X, Pinterest, CapCut, Muse.ai, and direct MP4!_`,
+              `_Supported: TikTok (no watermark), Instagram Reels, YouTube, Facebook, Twitter/X, Pinterest (photos & videos), CapCut, Muse.ai, and direct MP4!_`,
               { allowGroup: true }
             );
             return;

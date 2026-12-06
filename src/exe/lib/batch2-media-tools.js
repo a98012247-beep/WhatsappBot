@@ -228,16 +228,34 @@ function convertFile(text, src, tgt) {
 // ================= HANDLERS =================
 export const HANDLERS = {
   // ---- 1-6. Downloaders ----
-  pindl: safe((ctx, q) => genericDl(ctx, q,
-    '📌 Usage: .pindl <pinterest link>', 'Pinterest',
-    async (url) => {
+  pindl: safe(async (ctx, q) => {
+    let target = q;
+    if (!target && ctx.msg?.message?.extendedTextMessage?.contextInfo?.quotedMessage) {
+      const quoted = ctx.msg.message.extendedTextMessage.contextInfo.quotedMessage;
+      target = quoted.conversation || quoted.extendedTextMessage?.text || quoted.imageMessage?.caption || quoted.videoMessage?.caption || '';
+    }
+    const urlMatch = target ? String(target).match(/https?:\/\/[^\s]+/i) : null;
+    const url = urlMatch?.[0];
+    if (!url) return say(ctx, '📌 *Pinterest Downloader*\n\nUsage: *.pindl <pinterest photo or video link>*\nExample: *.pin https://pin.it/...*');
+
+    if (ctx.bot?.sendVideoFromUrl) {
       try {
+        try { await ctx.bot.sock.sendMessage(ctx.from, { react: { text: '⚡', key: ctx.msg.key } }); } catch {}
+        await say(ctx, '⚡ *Downloading Pinterest media...*');
         const { downloadVideo } = await import('./downloader.js');
         const res = await downloadVideo(url);
-        if (res && (res.videoUrl || res.url)) return res.videoUrl || res.url;
-      } catch {}
-      return pickDirectUrl(await jget('https://api.siputzx.my.id/api/d/pinterest?url=' + encodeURIComponent(url)).catch(() => null));
-    })),
+        await ctx.bot.sendVideoFromUrl(ctx.from, res, ctx.msg?.key, { allowGroup: true });
+        return;
+      } catch (e) {
+        try { await ctx.bot.sock.sendMessage(ctx.from, { react: { text: '❌', key: ctx.msg.key } }); } catch {}
+        return say(ctx, `❌ Couldn't download Pinterest media: ${e.message || 'Make sure the pin is public.'}`);
+      }
+    }
+
+    return genericDl(ctx, url, '📌 Usage: .pindl <pinterest link>', 'Pinterest', async (u) => {
+      return pickDirectUrl(await jget('https://api.siputzx.my.id/api/d/pinterest?url=' + encodeURIComponent(u)).catch(() => null));
+    });
+  }),
 
   redditdl: safe((ctx, q) => genericDl(ctx, q,
     '📌 Usage: .redditdl <reddit post link>', 'Reddit',
