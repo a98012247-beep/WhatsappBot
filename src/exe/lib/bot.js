@@ -469,6 +469,9 @@ class WhatsAppBot extends EventEmitter {
       return;
     }
     this.isInitializing = true;
+    if (!this._bootTimestampSec) {
+      this._bootTimestampSec = Math.floor(Date.now() / 1000);
+    }
 
     if (!fs.existsSync(SESSION_DIR)) {
       fs.mkdirSync(SESSION_DIR, { recursive: true });
@@ -683,16 +686,19 @@ class WhatsAppBot extends EventEmitter {
         }
         if (this._debugUpserts.length > 100) this._debugUpserts.length = 100;
 
-        // Allow 'notify' AND fresh 'append' messages (< 60s old, e.g. arriving right on reconnect)
+        // Ignore stale pre-boot messages on restart so previous work never replays; keep live notify & fresh append
         const nowSec = Math.floor(Date.now() / 1000);
-        const toProcess = type === 'notify'
-          ? messages
-          : (type === 'append'
-              ? messages.filter(m => {
-                  const ts = Number(m?.messageTimestamp || 0);
-                  return ts > 0 && (nowSec - ts) <= 60 && !m?.message?.protocolMessage;
-                })
-              : []);
+        const minAllowedTs = (this._bootTimestampSec || nowSec) - 10;
+        const toProcess = messages.filter(m => {
+          const ts = Number(m?.messageTimestamp || 0);
+          if (type === 'notify') {
+            return ts === 0 || ts >= minAllowedTs;
+          }
+          if (type === 'append') {
+            return ts >= minAllowedTs && (nowSec - ts) <= 60 && !m?.message?.protocolMessage;
+          }
+          return false;
+        });
         if (toProcess.length === 0) return;
 
         if (!this._processedMsgIds) this._processedMsgIds = new Set();
