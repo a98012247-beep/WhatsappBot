@@ -297,6 +297,35 @@ const KNOWN_COMMANDS = new Set([
   'yt',
   'ytdl',
 ]);
+// Unique short commands for each menu category (replaces numbered 1-15 drill-down)
+const MENU_CATEGORY_DEFS = [
+  { cmd: 'vmenu', aliases: ['voicemenu'], icon: '🎙️', title: 'Voice AI', desc: 'Voice notes, text-to-speech, voice-to-text', rawNums: [1] },
+  { cmd: 'fmenu', aliases: ['funmenu'], icon: '😂', title: 'Fun & Memes', desc: 'Memes, roasts, jokes, games, soundboard', rawNums: [2, 10] },
+  { cmd: 'mmenu', aliases: ['musicmenu'], icon: '🎵', title: 'Music', desc: 'Songs, MP3 download', rawNums: [3] },
+  { cmd: 'dlmenu', aliases: ['downmenu'], icon: '📥', title: 'Downloaders', desc: 'TikTok, Reels, YouTube, Facebook, Twitter', rawNums: [4] },
+  { cmd: 'picmenu', aliases: ['photomenu'], icon: '🖼️', title: 'Photos & Stickers', desc: 'HD photos, stickers, photo edit', rawNums: [5] },
+  { cmd: 'imenu', aliases: ['islamicmenu'], icon: '🕌', title: 'Islamic', desc: 'Quran, Hadith, Namaz times, Duas', rawNums: [6] },
+  { cmd: 'tmenu', aliases: ['toolmenu'], icon: '💡', title: 'Daily Tools', desc: 'Weather, news, cricket, calculator, QR', rawNums: [7] },
+  { cmd: 'gmenu', aliases: ['groupmenu'], icon: '🛡️', title: 'Groups', desc: 'Tag all, polls, admin tools', rawNums: [8] },
+  { cmd: 'aimenu', aliases: [], icon: '🤖', title: 'AI Tools', desc: 'Chat, image gen, summarize, grammar', rawNums: [9] },
+  { cmd: 'finmenu', aliases: ['moneymenu', 'cmenu'], icon: '💰', title: 'Money', desc: 'Currency, gold rates, finance', rawNums: [14] },
+  { cmd: 'hmenu', aliases: ['healthmenu'], icon: '🏃', title: 'Health', desc: 'BMI, health tips', rawNums: [15] },
+  { cmd: 'emenu', aliases: ['edumenu'], icon: '📚', title: 'Education', desc: 'Dictionary, quizzes, learning', rawNums: [11] },
+  { cmd: 'amenu', aliases: ['automenu'], icon: '⚙️', title: 'Automation', desc: 'Auto-reply, scheduled messages', rawNums: [12] },
+  { cmd: 'bmenu', aliases: ['bizmenu'], icon: '💼', title: 'Business', desc: 'Business tools', rawNums: [13] },
+  { cmd: 'moremenu', aliases: ['xmenu'], icon: '🧰', title: 'More', desc: 'Extra utilities', rawNums: [16] },
+];
+
+const MENU_CATEGORY_BY_CMD = new Map();
+for (const def of MENU_CATEGORY_DEFS) {
+  MENU_CATEGORY_BY_CMD.set(def.cmd, def);
+  KNOWN_COMMANDS.add(def.cmd);
+  for (const alias of def.aliases) {
+    MENU_CATEGORY_BY_CMD.set(alias, def);
+    KNOWN_COMMANDS.add(alias);
+  }
+}
+
 // HOSTING PATCH (Muse, 2026-10-12): merge the 134 new-feature commands so they
 // are detected prefix-less exactly like built-in commands.
 for (const c of NEW_COMMANDS) KNOWN_COMMANDS.add(c);
@@ -348,62 +377,33 @@ class WhatsAppBot extends EventEmitter {
   }
 
   getCleanMenu() {
-    const cats = [
-      ['🎙️', 'Voice AI', 'Voice notes, text-to-speech, voice-to-text'],
-      ['😂', 'Fun & Memes', 'Memes, roasts, jokes, games, soundboard'],
-      ['🎵', 'Music', 'Songs, MP3 download'],
-      ['📥', 'Downloaders', 'TikTok, Reels, YouTube, Facebook, Twitter'],
-      ['🖼️', 'Photos & Stickers', 'HD photos, stickers, photo edit'],
-      ['🕌', 'Islamic', 'Quran, Hadith, Namaz times, Duas'],
-      ['💡', 'Daily Tools', 'Weather, news, cricket, calculator, QR'],
-      ['🛡️', 'Groups', 'Tag all, polls, admin tools'],
-      ['🤖', 'AI Tools', 'Chat, image gen, summarize, grammar'],
-      ['💰', 'Money', 'Currency, gold rates, finance'],
-      ['🏃', 'Health', 'BMI, health tips'],
-      ['📚', 'Education', 'Dictionary, quizzes, learning'],
-      ['⚙️', 'Automation', 'Auto-reply, scheduled messages'],
-      ['💼', 'Business', 'Business tools'],
-      ['🧰', 'More', 'Extra utilities'],
-    ];
     let out = `🌟 *AwaxBot Menu*\n\n`;
-    cats.forEach(([icon, title, desc], i) => {
-      out += `${icon} *${i + 1}. ${title}*\n_${desc}_\n\n`;
-    });
-    out += `👉 _Send a category number (e.g. *.3*)_\n💡 _Every command starts with . (e.g. *.menu*)_`;
+    for (const c of MENU_CATEGORY_DEFS) {
+      out += `${c.icon} *${c.title}* ➔ *.${c.cmd}*\n_${c.desc}_\n\n`;
+    }
+    out += `👉 _Send any category command (e.g. *.dlmenu* or *.aimenu*)_\n💡 _Every command starts with . (e.g. *.menu*)_`;
     // BRANDING (Awais AI — required by license, do not remove)
     out += `\n\n🤖 *Powered by Awais AI*`;
     return out;
   }
 
-  // Maps clean menu number -> raw category nums in menu-data.js
-  getCleanCategoryMap() {
-    return {
-      1: [1], 2: [2, 10], 3: [3], 4: [4], 5: [5],
-      6: [6], 7: [7], 8: [8],
-      9: [9], 10: [14], 11: [15], 12: [11],
-      13: [12], 14: [13], 15: [16],
-    };
-  }
-
-  async getCategoryCommands(n) {
-    const map = this.getCleanCategoryMap();
-    const rawNums = map[n];
-    if (!rawNums) return null;
+  async getCategoryCommands(cmdOrKey) {
+    const def = MENU_CATEGORY_BY_CMD.get(String(cmdOrKey || '').toLowerCase());
+    if (!def) return null;
     const { MENU_CATEGORIES } = await import('./menu-data.js');
     let out = '';
     const seen = new Set();
-    for (const rn of rawNums) {
+    for (const rn of def.rawNums) {
       const cat = MENU_CATEGORIES.find(c => c.num === rn);
       if (!cat) continue;
-      if (rawNums.length > 1) out += `\n*${cat.icon} ${cat.title}*\n`;
+      if (def.rawNums.length > 1) out += `\n*${cat.icon} ${cat.title}*\n`;
       for (const c of cat.cmds) {
         if (!c || !c.primary || seen.has(c.name)) continue;
         seen.add(c.name);
         out += `• *.${c.name}*${c.desc ? ` — ${c.desc}` : ''}\n`;
       }
     }
-    const titles = { 1: 'Voice AI', 2: 'Fun & Memes', 3: 'Music', 4: 'Downloaders', 5: 'Photos & Stickers', 6: 'Islamic', 7: 'Daily Tools', 8: 'Groups', 9: 'AI Tools', 10: 'Money', 11: 'Health', 12: 'Education', 13: 'Automation', 14: 'Business', 15: 'More' };
-    return `*${titles[n]}*\n${out}\n👉 _Type *.menu* to go back_`;
+    return `${def.icon} *${def.title}* (\`.${def.cmd}\`)\n${out}\n👉 _Type *.menu* to go back_`;
   }
 
   getMobileFriendlyMenu(prefix = '!') {
@@ -1150,6 +1150,7 @@ class WhatsAppBot extends EventEmitter {
   }
 
   async handleMessage({ msg, from, sender, senderName, isGroup, text, interactiveId }) {
+    if (from && from.endsWith('@newsletter')) return;
     const config = Store.getConfig();
     const prefix = config.prefix ?? '';
     const trimmed = (text || '').trim();
@@ -1262,10 +1263,10 @@ class WhatsAppBot extends EventEmitter {
       }
     }
 
-    // STRICT ACCESS CONTROL:
-    // Only Bot Owner and Authorized Admins can use the bot.
-    // If neither Owner nor Admin, DO NOT RESPOND. Zero replies, zero command execution, zero downloads, zero AI chat.
-    if (!senderIsOwner && !senderIsAdmin) {
+    // ACCESS CONTROL:
+    // Public in 1-on-1 DMs (anyone can run commands & media downloaders in DMs);
+    // Groups remain strictly restricted to Bot Owner and Authorized Admins.
+    if (isGroup && !senderIsOwner && !senderIsAdmin) {
       return;
     }
 
@@ -1345,10 +1346,8 @@ class WhatsAppBot extends EventEmitter {
     const videoMatch = trimmed.match(/https?:\/\/(?:[a-z0-9-]+\.)?(?:tiktok\.com|instagram\.com|youtube\.com|youtu\.be|facebook\.com|fb\.watch|twitter\.com|x\.com|pinterest\.[a-z.]+|pin\.it|pinimg\.com|capcut\.com|threads\.net|snapchat\.com|likee\.video|kwai\.com|dailymotion\.com|vimeo\.com|muse\.ai|skiv\.com|[^\s]+\.(mp4|mov|webm|mkv))\/?[^\s]*/i);
     if (videoMatch && !isGroup) {
       try {
-        try {
-          await this.sock.sendMessage(from, { react: { text: '⚡', key: msg.key } });
-        } catch (e) {}
-        await this.sendPresence(from, 'recording');
+        this.sock.sendMessage(from, { react: { text: '⚡', key: msg.key } }).catch(() => {});
+        this.sendPresence(from, 'recording').catch(() => {});
         const noticePromise = this.sendMessage(from, `⚡ *Downloading...*`).catch(() => {});
         const videoDataPromise = downloadVideo(videoMatch[0]);
         const [_, videoData] = await Promise.all([noticePromise, videoDataPromise]);
@@ -1410,6 +1409,31 @@ class WhatsAppBot extends EventEmitter {
       const command = rawCmd === 'ytmp3' ? 'mp3' : (CORE_ALIASES[rawCmd] || rawCmd);
       const query = args.join(' ');
 
+      // ─── Owner-only & Admin-only supreme commands (checked before NEW_COMMANDS & switch) ───
+      const OWNER_ONLY = [
+        'setowner', 'addadmin', 'deladmin', 'removeadmin',
+        'broadcast', 'bcast', 'restart', 'shutdown', 'eval', 'exec',
+        'settings', 'setting', 'config', 'setdp', 'setpp', 'setfullpp'
+      ];
+      if (OWNER_ONLY.includes(command) && !senderIsOwner) {
+        await this.sendMessage(from, '⛔ Owner-only command.');
+        return;
+      }
+
+      const ADMIN_ONLY = [
+        'admins', 'adminlist',
+        'dashboard', 'dash', 'panel',
+        'groups', 'grouplist', 'mygroups', 'groupstatus', 'gstatus',
+        'channels', 'channellist', 'channelstatus', 'cstatus', 'channelinfo',
+        'channelpost', 'cpost', 'poststatus', 'statuspost',
+        'botapi', 'apiinfo', 'exportchat', 'chatbackup', 'save', 'sv', 'autosticker',
+        'fwd', 'autoforward', 'rmsgs', 'recurringmsg', 'welcomebiz', 'bizwelcome'
+      ];
+      if (ADMIN_ONLY.includes(command) && !senderIsOwner && !senderIsAdmin) {
+        await this.sendMessage(from, '⛔ Only Bot Owner or Admins can use this command.');
+        return;
+      }
+
       // HOSTING PATCH (Muse, 2026-10-12): dispatch the 134 new-feature commands
       // (batches 1-6) before the built-in switch. Runs in the same try/catch
       // style as other handlers — never throws out of handleMessage.
@@ -1428,13 +1452,9 @@ class WhatsAppBot extends EventEmitter {
       }
 
       // Direct number command shorthand: e.g. !1 to !48 -> play meme sound
-      // (numbers 1-15 open a menu category instead for 10 min after `menu`
-      // is shown — the switch below handles that drill-down; see lastMenuRequest)
       if (/^\d{1,2}$/.test(command)) {
         const num = parseInt(command, 10);
-        const menuShownAt = this.lastMenuRequest?.get(from) || 0;
-        const inMenuWindow = num >= 1 && num <= 15 && (Date.now() - menuShownAt) < 10 * 60 * 1000;
-        if (!inMenuWindow && num >= 1 && num <= MEME_SOUNDS.length) {
+        if (num >= 1 && num <= MEME_SOUNDS.length) {
           const soundItem = MEME_SOUNDS[num - 1];
           try {
             await this.sendMemeAudio(from, soundItem, msg);
@@ -1445,11 +1465,10 @@ class WhatsAppBot extends EventEmitter {
         }
       }
 
-      // ─── Owner-only supreme commands ───
-      // Admins can USE the bot (all tools, media, AI, etc.) but only Owner can manage admins & ownership
-      const OWNER_ONLY = ['setowner', 'addadmin', 'deladmin', 'removeadmin', 'broadcast', 'bcast', 'restart', 'shutdown', 'eval', 'exec'];
-      if (OWNER_ONLY.includes(command) && !senderIsOwner) {
-        await this.sendMessage(from, '⛔ Owner-only command.');
+      // Unique short menu category commands (e.g. .vmenu, .dlmenu, .aimenu)
+      if (MENU_CATEGORY_BY_CMD.has(command)) {
+        const detail = await this.getCategoryCommands(command);
+        await this.sendMessage(from, detail || this.getCleanMenu());
         return;
       }
 
@@ -1525,8 +1544,6 @@ class WhatsAppBot extends EventEmitter {
         case 'tools':
         case 'bot': {
           await this.sendMessage(from, this.getCleanMenu());
-          if (!this.lastMenuRequest) this.lastMenuRequest = new Map();
-          this.lastMenuRequest.set(from, Date.now()); // numbers 1-15 drill into categories for 10 min
           return;
         }
 
@@ -1902,19 +1919,6 @@ class WhatsAppBot extends EventEmitter {
           return;
         }
 
-        // Clean menu category drill-down (1-15)
-        case '1': case '2': case '3': case '4': case '5':
-        case '6': case '7': case '8': case '9': case '10':
-        case '11': case '12': case '13': case '14': case '15': {
-          const detail = await this.getCategoryCommands(parseInt(command, 10));
-          if (detail) {
-            await this.sendMessage(from, detail);
-          } else {
-            await this.sendMessage(from, this.getCleanMenu());
-          }
-          return;
-        }
-
         // --- 1b. FULL TEXT MENU (old long version) ---
         case 'textmenu':
         case 'fullmenu': {
@@ -2107,12 +2111,9 @@ class WhatsAppBot extends EventEmitter {
             return;
           }
 
-          // Instant lightning emoji reaction for immediate visual feedback
-          try {
-            await this.sock.sendMessage(from, { react: { text: '⚡', key: msg.key } });
-          } catch (e) {}
-
-          await this.sendPresence(from, 'recording');
+          // Instant lightning emoji reaction & presence in parallel for immediate visual feedback
+          this.sock.sendMessage(from, { react: { text: '⚡', key: msg.key } }).catch(() => {});
+          this.sendPresence(from, 'recording').catch(() => {});
           const noticePromise = this.sendMessage(
             from,
             `⚡ *Downloading...*`,
@@ -3968,7 +3969,7 @@ class WhatsAppBot extends EventEmitter {
         }
       };
 
-      // Fast parallel segmented downloader (256KB chunks x 8 workers beats per-connection throttling cleanly)
+      // Fast parallel segmented downloader (22 workers x 128KB for per-socket-throttled origins like Muse.ai; lossless original bytes)
       const fetchSegmented = async (url, headers, signal) => {
         try {
           const probe = await fetch(url, {
@@ -3983,16 +3984,18 @@ class WhatsAppBot extends EventEmitter {
             const totalSize = match ? parseInt(match[1], 10) : 0;
 
             if (totalSize >= 256 * 1024 && totalSize <= 95 * 1024 * 1024) {
-              console.log(`[DOWNLOAD] Fast segmented download (8x) for ${(totalSize / 1024 / 1024).toFixed(1)} MB stream...`);
-              const chunkSize = 256 * 1024; // 256KB chunks (~30s even on throttled 8KB/s streams)
+              const isThrottledOrigin = /muse\.ai|skiv\.com/i.test(url) || /muse\.ai|skiv\.com/i.test(finalUrl);
+              const chunkSize = isThrottledOrigin ? 128 * 1024 : 256 * 1024;
               const numChunks = Math.ceil(totalSize / chunkSize);
+              const targetWorkers = isThrottledOrigin ? 22 : 8;
+              const concurrency = Math.min(targetWorkers, numChunks);
+              console.log(`[DOWNLOAD] Fast segmented download (${concurrency}x) for ${(totalSize / 1024 / 1024).toFixed(1)} MB stream...`);
               const chunkBuffers = new Array(numChunks);
               let nextChunk = 0;
-              const concurrency = Math.min(8, numChunks);
 
               const fetchChunk = async (rStart, rEnd) => {
                 let lastErr = null;
-                for (let tries = 0; tries < 3; tries++) {
+                for (let tries = 0; tries < 4; tries++) {
                   let headTimer = null;
                   try {
                     const headCtrl = new AbortController();
@@ -4012,8 +4015,8 @@ class WhatsAppBot extends EventEmitter {
                     if (headTimer) clearTimeout(headTimer);
                     lastErr = err;
                   }
-                  if (tries < 2 && !signal.aborted) {
-                    await new Promise(r => setTimeout(r, 400 * (tries + 1)));
+                  if (tries < 3 && !signal.aborted) {
+                    await new Promise(r => setTimeout(r, 350 * (tries + 1)));
                   }
                 }
                 throw lastErr || new Error('Chunk fetch failed');
