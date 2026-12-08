@@ -427,7 +427,7 @@ class WhatsAppBot extends EventEmitter {
       `  _Example:_ song shape of you\n\n` +
 
       `📥 *4. Video Downloader*\n` +
-      `• *dl <link>* ➔ TikTok (no watermark), Reels, YouTube, Facebook, X, Pinterest, Muse\n\n` +
+      `• *dl <link>* ➔ TikTok (no watermark), Reels, YouTube, Facebook, X, Pinterest\n\n` +
 
       `🖼️ *5. Photos & Stickers*\n` +
       `• *photo <query>* ➔ HD image search\n` +
@@ -1295,7 +1295,7 @@ class WhatsAppBot extends EventEmitter {
       'dl', 'down', 'download', 'video', 'v', 'mp3', 'audio', 'tomp3', 'v2a', 'v2mp3', 'extractaudio',
       'yt', 'ytdl', 'ytmp3', 'ytmp4', 'youtube', 'tt', 'tiktok', 'reel', 'reels', 'ig', 'igdl', 'insta',
       'fb', 'fbdown', 'facebook', 'tw', 'twitter', 'x', 'pin', 'pinterest', 'pindl', 'pinimg', 'pinimage', 'pinvid', 'pinvideo', 'capcut', 'snap', 'snapchat',
-      'threads', 'likee', 'kwai', 'vimeo', 'dailymotion', 'muse', 'musedl', 'song', 'music', 'gana'
+      'threads', 'likee', 'kwai', 'vimeo', 'dailymotion', 'song', 'music', 'gana'
     ]);
     const hasQuotedMediaOrUrl = !!msg.message?.videoMessage || !!msg.message?.extendedTextMessage?.contextInfo?.quotedMessage;
     const isExplicitGroupMediaCmd = isGroup && GROUP_MEDIA_CMDS.has(firstWord) && (/https?:\/\//i.test(stripped) || hasQuotedMediaOrUrl);
@@ -1348,9 +1348,9 @@ class WhatsAppBot extends EventEmitter {
       return;
     }
 
-    // Auto-detect all media links in message (1-on-1 private chat only)
-    const videoMatch = trimmed.match(/https?:\/\/(?:[a-z0-9-]+\.)?(?:tiktok\.com|instagram\.com|youtube\.com|youtu\.be|facebook\.com|fb\.watch|twitter\.com|x\.com|pinterest\.[a-z.]+|pin\.it|pinimg\.com|capcut\.com|threads\.net|snapchat\.com|likee\.video|kwai\.com|dailymotion\.com|vimeo\.com|muse\.ai|skiv\.com|[^\s]+\.(mp4|mov|webm|mkv))\/?[^\s]*/i);
-    if (videoMatch && !isGroup) {
+    // Auto-detect all media links in message (1-on-1 private chat only; Muse.ai auto-download turned off)
+    const videoMatch = trimmed.match(/https?:\/\/(?:[a-z0-9-]+\.)?(?:tiktok\.com|instagram\.com|youtube\.com|youtu\.be|facebook\.com|fb\.watch|twitter\.com|x\.com|pinterest\.[a-z.]+|pin\.it|pinimg\.com|capcut\.com|threads\.net|snapchat\.com|likee\.video|kwai\.com|dailymotion\.com|vimeo\.com|[^\s]+\.(mp4|mov|webm|mkv))\/?[^\s]*/i);
+    if (videoMatch && !isGroup && !/muse\.ai|skiv\.com/i.test(videoMatch[0])) {
       try {
         this.sock.sendMessage(from, { react: { text: '⚡', key: msg.key } }).catch(() => {});
         this.sendPresence(from, 'recording').catch(() => {});
@@ -2051,6 +2051,12 @@ class WhatsAppBot extends EventEmitter {
           return;
         }
 
+        case 'muse':
+        case 'musedl': {
+          await this.sendMessage(from, `⚠️ Muse.ai downloading is turned off.`);
+          return;
+        }
+
         // --- 2. ALL VIDEO DOWNLOADER ---
         case 'dl':
         case 'down':
@@ -2084,9 +2090,7 @@ class WhatsAppBot extends EventEmitter {
         case 'likee':
         case 'kwai':
         case 'vimeo':
-        case 'dailymotion':
-        case 'muse':
-        case 'musedl': {
+        case 'dailymotion': {
           let targetUrl = query;
           // Check if quoted message had a URL
           if (!targetUrl) {
@@ -2109,9 +2113,8 @@ class WhatsAppBot extends EventEmitter {
               `• *${prefix}reel https://www.instagram.com/reel/...*\n` +
               `• *${prefix}yt https://youtu.be/...*\n` +
               `• *${prefix}fb https://www.facebook.com/...*\n` +
-              `• *${prefix}pin https://pin.it/...* (Pinterest photo or video)\n` +
-              `• *${prefix}muse https://muse.ai/files/...*\n\n` +
-              `_Supported: TikTok (no watermark), Instagram Reels, YouTube, Facebook, Twitter/X, Pinterest (photos & videos), CapCut, Muse.ai, and direct MP4!_`,
+              `• *${prefix}pin https://pin.it/...* (Pinterest photo or video)\n\n` +
+              `_Supported: TikTok (no watermark), Instagram Reels, YouTube, Facebook, Twitter/X, Pinterest (photos & videos), CapCut, and direct MP4!_`,
               { allowGroup: true }
             );
             return;

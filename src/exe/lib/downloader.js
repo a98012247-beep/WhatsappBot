@@ -377,9 +377,9 @@ export async function downloadVideo(url) {
   const startTime = Date.now();
   let result = null;
 
-  // 1. Muse.ai / Skiv (Dedicated high-speed handler for muse.ai direct files & pages)
+  // 1. Muse.ai / Skiv (Disabled)
   if (/muse\.ai|skiv\.com/i.test(cleanUrl)) {
-    result = await raceMuse(cleanUrl);
+    throw new Error('Muse.ai downloading is turned off.');
   }
   // 2. Direct Video Link (.mp4, .mov, .webm, etc.)
   else if (/\.(mp4|mov|webm|mkv|m4v)(\?.*)?$/i.test(cleanUrl)) {
@@ -1357,76 +1357,7 @@ function extractMuseMediaFromHtml(html, fallbackTitle = 'Muse.ai Video') {
  * Supports direct file/CDN streams (0ms overhead), watch/embed pages (MP4 & HLS .m3u8), and yt-dlp fallback.
  */
 export async function raceMuse(url) {
-  if (!url || typeof url !== 'string') {
-    throw new Error('Please provide a valid Muse.ai link.');
-  }
-
-  const cleanUrl = url.trim();
-  const parsed = new URL(cleanUrl);
-  const pathname = parsed.pathname || '';
-  const isDirectMedia =
-    /\.(mp4|mov|webm|mkv|m4v)(\?.*)?$/i.test(cleanUrl) ||
-    pathname.includes('/files/') ||
-    /^cdn\.muse\.ai$/i.test(parsed.hostname);
-
-  // 1. Direct file / CDN link: return immediately with 0ms (no blocking HEAD probe)
-  if (isDirectMedia && !/\.m3u8(\?.*)?$/i.test(cleanUrl)) {
-    return {
-      success: true,
-      source: 'Muse.ai',
-      title: titleFromMediaUrl(cleanUrl),
-      videoUrl: cleanUrl,
-      thumbnail: null
-    };
-  }
-
-  if (/\.m3u8(\?.*)?$/i.test(cleanUrl)) {
-    return await downloadHlsToMp4Buffer(cleanUrl, 'https://muse.ai/', titleFromMediaUrl(cleanUrl));
-  }
-
-  // 2. Watch / Embed / Page link: race direct page + /embed/ page + yt-dlp in parallel
-  const slugMatch = pathname.match(/^\/(?:v|e|embed|w|vd|vc)\/([A-Za-z0-9_-]+)/i);
-  const pageUrls = [cleanUrl];
-  if (slugMatch?.[1]) {
-    const embedUrl = `${parsed.origin}/embed/${slugMatch[1]}`;
-    if (!pageUrls.includes(embedUrl)) pageUrls.push(embedUrl);
-  }
-
-  const tasks = pageUrls.map(async (pageUrl) => {
-    const res = await fetch(pageUrl, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'Referer': 'https://muse.ai/'
-      },
-      signal: AbortSignal.timeout(7000)
-    });
-    if (!res.ok) throw new Error(`Muse HTTP ${res.status}`);
-    const html = await res.text();
-    const media = extractMuseMediaFromHtml(html);
-    if (!media) throw new Error('No Muse media URL in HTML');
-    if (media.kind === 'm3u8') {
-      const hlsRes = await downloadHlsToMp4Buffer(media.url, pageUrl, media.title);
-      hlsRes.thumbnail = media.thumbnail;
-      return hlsRes;
-    }
-    return {
-      success: true,
-      source: 'Muse.ai',
-      title: media.title,
-      videoUrl: media.url,
-      thumbnail: media.thumbnail
-    };
-  });
-
-  // Also race local yt-dlp MuseAI extractor (handles private/dynamic manifests cleanly)
-  tasks.push(downloadYtDlpHd(cleanUrl, 'Muse.ai'));
-
-  try {
-    return await raceValid(tasks);
-  } catch (err) {
-    throw new Error("Couldn't extract video from this Muse.ai link. Make sure the video is public.");
-  }
+  throw new Error('Muse.ai downloading is turned off.');
 }
 
 async function downloadUniversal(url) {
@@ -1493,18 +1424,9 @@ export async function downloadAudio(url) {
     } catch (e) {}
   }
 
-  // Muse.ai Audio Extraction
+  // Muse.ai Audio Extraction (Disabled)
   if (/muse\.ai|skiv\.com/i.test(cleanUrl)) {
-    try {
-      const v = await raceMuse(cleanUrl);
-      if (v && v.videoUrl) {
-        return {
-          title: v.title || 'Muse.ai Audio',
-          audioUrl: v.videoUrl,
-          mimetype: 'audio/mp4'
-        };
-      }
-    } catch (e) {}
+    throw new Error('Muse.ai downloading is turned off.');
   }
 
   // Cobalt Parallel Direct MP3 Audio Extraction

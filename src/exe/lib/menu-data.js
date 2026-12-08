@@ -178,11 +178,6 @@ export const MENU_CATEGORIES = [
     "primary": true
    },
    {
-    "name": "muse",
-    "desc": "Muse.ai video downloader",
-    "primary": true
-   },
-   {
     "name": "togif",
     "desc": "Make GIF from video (reply)",
     "primary": true
